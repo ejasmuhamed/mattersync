@@ -6,6 +6,7 @@ import {type StyleProp, type TextStyle, View, type ViewStyle} from 'react-native
 
 import FormattedDate, {type FormattedDateFormat} from '@components/formatted_date';
 import FormattedText from '@components/formatted_text';
+import {getBubbleTheme} from '@components/post_list/post/bubble/utils';
 import {useTheme} from '@context/theme';
 import {isSameYear, isToday, isYesterday} from '@utils/datetime';
 import {blendColors, changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
@@ -13,11 +14,14 @@ import {typography} from '@utils/typography';
 
 type DateSeparatorProps = {
     date: number | Date;
+
+    /** Sits on the chat wallpaper, so the pill takes the color of the bubbles around it. */
+    onWallpaper?: boolean;
     style?: StyleProp<Intersection<TextStyle, ViewStyle>>;
     timezone?: string | null;
 };
 
-type RecentDateProps = Omit<DateSeparatorProps, 'style'> & {
+type RecentDateProps = Omit<DateSeparatorProps, 'onWallpaper' | 'style'> & {
     style: StyleProp<TextStyle>;
 };
 
@@ -78,13 +82,13 @@ const RecentDate = (props: RecentDateProps) => {
     );
 };
 
-const DateSeparator = (props: DateSeparatorProps) => {
+const DateSeparator = ({onWallpaper = false, ...props}: DateSeparatorProps) => {
     const theme = useTheme();
     const styles = getStyleSheet(theme);
 
     return (
         <View style={[styles.container, props.style as StyleProp<ViewStyle>]}>
-            <View style={styles.pill}>
+            <View style={[styles.pill, onWallpaper && {backgroundColor: getBubbleTheme(theme, false).centerChannelBg}]}>
                 <RecentDate
                     {...props}
                     style={styles.date}

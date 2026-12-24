@@ -29,6 +29,7 @@ type Props = {
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
     return {
         container: {
+            backgroundColor: theme.centerChannelBg,
             borderTopWidth: 1,
             borderBottomWidth: 1,
             borderColor: changeOpacity(theme.centerChannelColor, 0.1),

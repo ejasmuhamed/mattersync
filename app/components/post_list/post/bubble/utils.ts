@@ -22,7 +22,11 @@ const BUBBLE_SCREENS = new Set<AvailableScreens>([Screens.CHANNEL, Screens.THREA
 // Blocks laid out with flex or explicit widths, which collapse inside a bubble that hugs its content.
 const BLOCK_MARKDOWN = /```|~~~|!\[|\$\$|^(?: {4}|\t)|^\s*(?:[-*+]|\d+[.)])\s|^\s*>|^\s*#{1,6}\s|^.*\|.*$/m;
 
+// The warm paper tone behind chats in light themes.
+const LIGHT_WALLPAPER_TINT = '#c8a06a';
+
 type BubbleThemes = {own: Theme; other: Theme};
+type WallpaperColors = {background: string; doodle: string};
 const bubbleThemes = new WeakMap<Theme, BubbleThemes>();
 
 // Deleted posts are not included, unlike isPostEphemeral: they stay on their author's side.
@@ -99,15 +103,27 @@ export const getBubbleWidth = (measuredWidth: number, windowWidth: number, isTab
     return Math.min(Math.floor(paneWidth * BUBBLE_WIDTH_RATIO), MAX_BUBBLE_WIDTH);
 };
 
+/** The chat backdrop: warm in light themes, a shade deeper than the app's background in dark ones. */
+export const getWallpaperColors = (theme: Theme): WallpaperColors => {
+    if (tinyColor(theme.centerChannelBg).isDark()) {
+        const background = blendColors(theme.centerChannelBg, '#000000', 0.35, true);
+        return {background, doodle: blendColors(background, theme.centerChannelColor, 0.09, true)};
+    }
+
+    const background = blendColors(theme.centerChannelBg, LIGHT_WALLPAPER_TINT, 0.22, true);
+    return {background, doodle: blendColors(background, '#6b4a1e', 0.13, true)};
+};
+
 /**
  * The app theme with its background swapped for the bubble's, so fades and overlays inside a bubble blend in.
  */
 export const getBubbleTheme = (theme: Theme, isOwn: boolean): Theme => {
     let themes = bubbleThemes.get(theme);
     if (!themes) {
+        const isDark = tinyColor(theme.centerChannelBg).isDark();
         themes = {
             own: {...theme, centerChannelBg: blendColors(theme.centerChannelBg, theme.buttonBg, 0.16, true)},
-            other: {...theme, centerChannelBg: blendColors(theme.centerChannelBg, theme.centerChannelColor, 0.06, true)},
+            other: {...theme, centerChannelBg: blendColors(theme.centerChannelBg, theme.centerChannelColor, isDark ? 0.08 : 0, true)},
         };
         bubbleThemes.set(theme, themes);
     }

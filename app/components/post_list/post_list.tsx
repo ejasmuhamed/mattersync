@@ -11,10 +11,12 @@ import {scheduleOnRN, scheduleOnUI} from 'react-native-worklets';
 
 import {removePost} from '@actions/local/post';
 import {fetchPostThread, refreshPostsForChannel} from '@actions/remote/post';
+import ChatWallpaper from '@components/post_list/chat_wallpaper';
 import CombinedUserActivity from '@components/post_list/combined_user_activity';
 import DateSeparator from '@components/post_list/date_separator';
 import NewMessagesLine from '@components/post_list/new_message_line';
 import Post from '@components/post_list/post';
+import {isBubbleLocation} from '@components/post_list/post/bubble/utils';
 import ThreadOverview from '@components/post_list/thread_overview';
 import {Events, Screens} from '@constants';
 import {PostTypes} from '@constants/post';
@@ -432,6 +434,7 @@ const PostList = ({
                     <DateSeparator
                         key={item.value}
                         date={getDateForDateLine(item.value)}
+                        onWallpaper={isBubbleLocation(location)}
                         timezone={currentTimezone}
                     />
                 );
@@ -549,6 +552,7 @@ const PostList = ({
 
     return (
         <>
+            {isBubbleLocation(location) && <ChatWallpaper theme={theme}/>}
             <PostConfigProvider>
                 <Animated.View style={[styles.flex, androidExtra]}>
                     <GestureDetector gesture={composedGesture}>

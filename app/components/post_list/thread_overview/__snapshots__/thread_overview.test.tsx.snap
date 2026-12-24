@@ -5,6 +5,7 @@ exports[`ThreadOverview should match snapshot when post is saved and has replies
   style={
     [
       {
+        "backgroundColor": "#ffffff",
         "borderBottomWidth": 1,
         "borderColor": "rgba(63,67,80,0.1)",
         "borderTopWidth": 1,

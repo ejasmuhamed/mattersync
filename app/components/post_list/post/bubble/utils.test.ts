@@ -4,7 +4,7 @@
 import {Post, Preferences, Screens} from '@constants';
 import TestHelper from '@test/test_helper';
 
-import {getBubbleTheme, getBubbleWidth, hasInlineMeta, isBubbleLocation, isOwnBubble, isWideBubble, shouldShowAuthor} from './utils';
+import {getBubbleTheme, getBubbleWidth, getWallpaperColors, hasInlineMeta, isBubbleLocation, isOwnBubble, isWideBubble, shouldShowAuthor} from './utils';
 
 const ME = 'me';
 const wideOptions = {
@@ -121,5 +121,15 @@ describe('getBubbleTheme', () => {
         expect(getBubbleTheme(theme, true)).toBe(own);
         expect(own.centerChannelBg).not.toBe(other.centerChannelBg);
         expect(own.centerChannelColor).toBe(theme.centerChannelColor);
+    });
+});
+
+describe('getWallpaperColors', () => {
+    it.each(Object.entries(Preferences.THEMES))('should set both kinds of bubble apart from the backdrop in %s', (name, theme) => {
+        const {background, doodle} = getWallpaperColors(theme);
+
+        expect(doodle).not.toBe(background);
+        expect(getBubbleTheme(theme, true).centerChannelBg).not.toBe(background);
+        expect(getBubbleTheme(theme, false).centerChannelBg).not.toBe(background);
     });
 });

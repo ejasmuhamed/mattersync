@@ -5,8 +5,10 @@ import React, {type ReactNode} from 'react';
 import {View} from 'react-native';
 
 import {useTheme} from '@context/theme';
-import {blendColors, changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
+
+import {getBubbleTheme} from './utils';
 
 type Props = {
     children: ReactNode;
@@ -32,7 +34,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     },
     pill: {
         alignItems: 'center',
-        backgroundColor: blendColors(theme.centerChannelBg, theme.centerChannelColor, 0.06),
+        backgroundColor: getBubbleTheme(theme, false).centerChannelBg,
         borderRadius: 12,
         maxWidth: '100%',
         paddingHorizontal: 12,
