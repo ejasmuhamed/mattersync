@@ -10,6 +10,9 @@ import {getWallpaperColors} from '@components/post_list/post/bubble/utils';
 import {placements, TILE_HEIGHT, TILE_WIDTH} from './doodles';
 
 type Props = {
+
+    /** Follows the rounded sheet the messages sit on, on screens with a colored header. */
+    isRounded: boolean;
     theme: Theme;
 };
 
@@ -18,16 +21,16 @@ const PATTERN_ID = 'chat_wallpaper';
 const styles = StyleSheet.create({
     container: {
         ...StyleSheet.absoluteFill,
-
-        // Follows the rounded sheet the messages sit on, below the header.
+        overflow: 'hidden',
+    },
+    rounded: {
         borderTopLeftRadius: 12,
         borderTopRightRadius: 12,
-        overflow: 'hidden',
     },
 });
 
 /** The patterned backdrop behind chat bubbles. */
-const ChatWallpaper = ({theme}: Props) => {
+const ChatWallpaper = ({isRounded, theme}: Props) => {
     const {background, doodle} = getWallpaperColors(theme);
 
     return (
@@ -35,7 +38,7 @@ const ChatWallpaper = ({theme}: Props) => {
             accessibilityElementsHidden={true}
             importantForAccessibility='no-hide-descendants'
             pointerEvents='none'
-            style={[styles.container, {backgroundColor: background}]}
+            style={[styles.container, isRounded && styles.rounded, {backgroundColor: background}]}
             testID='chat_wallpaper'
         >
             <Svg

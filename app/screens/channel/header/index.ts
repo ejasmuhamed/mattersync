@@ -95,6 +95,11 @@ const enhanced = withObservables(['channelId'], ({channelId, database}: OwnProps
         distinctUntilChanged(samePhones),
     );
 
+    const dmUserStatus = dmUser.pipe(
+        map((dm) => (dm && !isBot(dm) && !isDeactivated(dm) ? dm.status : undefined)),
+        distinctUntilChanged(),
+    );
+
     const customStatus = dmUser.pipe(
         switchMap((dm) => of$(getUserCustomStatus(dm))),
     );
@@ -168,8 +173,10 @@ const enhanced = withObservables(['channelId'], ({channelId, database}: OwnProps
 
     return {
         canAddBookmarks,
+        channel,
         channelAttributes,
         canCallDMUser,
+        dmUserStatus,
         dmPhoneUserId,
         dmUserPhones,
         channelType,

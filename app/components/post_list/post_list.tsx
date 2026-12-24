@@ -552,7 +552,12 @@ const PostList = ({
 
     return (
         <>
-            {isBubbleLocation(location) && <ChatWallpaper theme={theme}/>}
+            {isBubbleLocation(location) &&
+            <ChatWallpaper
+                isRounded={location !== Screens.CHANNEL}
+                theme={theme}
+            />
+            }
             <PostConfigProvider>
                 <Animated.View style={[styles.flex, androidExtra]}>
                     <GestureDetector gesture={composedGesture}>

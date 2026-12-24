@@ -7,7 +7,6 @@ import {fetchCustomProfileAttributes} from '@actions/remote/custom_profile';
 import {useNavigationHeaderCallButtonForDM} from '@calls/hooks';
 import {getCallsConfig} from '@calls/state';
 import {DefaultCallsConfig} from '@calls/types/calls';
-import NavigationHeader from '@components/navigation_header';
 import {General} from '@constants';
 import {useServerUrl} from '@context/server';
 import {fetchPlaybookRunsForChannel} from '@playbooks/actions/remote/runs';
@@ -15,13 +14,14 @@ import {goToCreateQuickChecklist, goToPlaybookRun, goToPlaybookRuns} from '@play
 import EphemeralStore from '@store/ephemeral_store';
 import {renderWithIntl, waitFor} from '@test/intl-test-helper';
 
+import ChatHeader from './chat_header';
 import ChannelHeader from './header';
 
-jest.mock('@components/navigation_header', () => ({
+jest.mock('./chat_header', () => ({
     __esModule: true,
     default: jest.fn(),
 }));
-jest.mocked(NavigationHeader).mockImplementation((props) => React.createElement('NavigationHeader', {testID: 'navigation-header', ...props}));
+jest.mocked(ChatHeader).mockImplementation((props) => React.createElement('ChatHeader', {testID: 'navigation-header', ...props}));
 
 jest.mock('@actions/remote/custom_profile');
 jest.mock('@screens/navigation');
@@ -84,12 +84,34 @@ describe('ChannelHeader', () => {
     }
 
     function getRightButtons(navHeader: {props: unknown}) {
-        return (navHeader.props as ComponentProps<typeof NavigationHeader>).rightButtons;
+        return (navHeader.props as ComponentProps<typeof ChatHeader>).rightButtons;
     }
 
     function getQuickCallButton(navHeader: {props: unknown}) {
         return getRightButtons(navHeader)?.find((button) => button.testID === navigationHeaderCallButton.testID);
     }
+
+    it('should show whether the other person is online under their name', () => {
+        const props = {...getBaseProps(), channelType: General.DM_CHANNEL, dmUserStatus: 'online'} as ComponentProps<typeof ChannelHeader>;
+        const {getByTestId, rerender} = renderWithIntl(<ChannelHeader {...props}/>);
+        expect(getByTestId('navigation-header').props.subtitle).toBe('Online');
+
+        rerender(
+            <ChannelHeader
+                {...props}
+                customStatus={{text: 'On holiday'} as UserCustomStatus}
+            />,
+        );
+        expect(getByTestId('navigation-header').props.subtitle).toBeUndefined();
+
+        rerender(
+            <ChannelHeader
+                {...props}
+                dmUserStatus={undefined}
+            />,
+        );
+        expect(getByTestId('navigation-header').props.subtitle).toBe('View info');
+    });
 
     it('should show the quick call button in a DM when calls are available', () => {
         const props = getBaseProps();
@@ -197,7 +219,7 @@ describe('ChannelHeader', () => {
 
         const {getByTestId} = renderWithIntl(<ChannelHeader {...props}/>);
 
-        const rightButtons = (getByTestId('navigation-header').props as ComponentProps<typeof NavigationHeader>).rightButtons;
+        const rightButtons = (getByTestId('navigation-header').props as ComponentProps<typeof ChatHeader>).rightButtons;
         expect(rightButtons?.map((button) => button.iconName)).toEqual(['phone', 'dots-horizontal']);
     });
 
@@ -286,7 +308,7 @@ describe('ChannelHeader', () => {
         const {getByTestId} = renderWithIntl(<ChannelHeader {...props}/>);
 
         const navHeader = getByTestId('navigation-header');
-        const playbookButton = (navHeader.props as ComponentProps<typeof NavigationHeader>).rightButtons?.find((button) => button.iconName === 'product-playbooks');
+        const playbookButton = (navHeader.props as ComponentProps<typeof ChatHeader>).rightButtons?.find((button) => button.iconName === 'product-playbooks');
         expect(playbookButton).toBeTruthy();
 
         playbookButton?.onPress();
@@ -304,7 +326,7 @@ describe('ChannelHeader', () => {
         const {getByTestId} = renderWithIntl(<ChannelHeader {...props}/>);
 
         const navHeader = getByTestId('navigation-header');
-        const playbookButton = (navHeader.props as ComponentProps<typeof NavigationHeader>).rightButtons?.find((button) => button.iconName === 'product-playbooks');
+        const playbookButton = (navHeader.props as ComponentProps<typeof ChatHeader>).rightButtons?.find((button) => button.iconName === 'product-playbooks');
         expect(playbookButton).toBeTruthy();
 
         playbookButton?.onPress();
@@ -321,7 +343,7 @@ describe('ChannelHeader', () => {
         const {getByTestId} = renderWithIntl(<ChannelHeader {...props}/>);
 
         const navHeader = getByTestId('navigation-header');
-        const playbookButton = (navHeader.props as ComponentProps<typeof NavigationHeader>).rightButtons?.find((button) => button.iconName === 'product-playbooks');
+        const playbookButton = (navHeader.props as ComponentProps<typeof ChatHeader>).rightButtons?.find((button) => button.iconName === 'product-playbooks');
         expect(playbookButton).toBeTruthy();
         expect(playbookButton?.count).toBe('+');
 

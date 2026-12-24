@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import React, {useCallback, useEffect, useMemo} from 'react';
-import {useIntl} from 'react-intl';
+import {defineMessages, useIntl} from 'react-intl';
 import {DeviceEventEmitter, Platform, Text, View} from 'react-native';
 
 import {fetchCustomProfileAttributes} from '@actions/remote/custom_profile';
@@ -14,15 +14,12 @@ import ChannelAttributeLabels from '@components/channel_attribute_labels';
 import ChannelBanner from '@components/channel_banner';
 import CompassIcon from '@components/compass_icon';
 import CustomStatusEmoji from '@components/custom_status/custom_status_emoji';
-import NavigationHeader from '@components/navigation_header';
 import {ITEM_HEIGHT} from '@components/option_item';
 import OtherMentionsBadge from '@components/other_mentions_badge';
-import RoundedHeaderContext from '@components/rounded_header_context';
 import {Events, General, Screens} from '@constants';
 import {useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
 import {useIsTablet} from '@hooks/device';
-import {useDefaultHeaderHeight} from '@hooks/header';
 import {usePreventDoubleTap} from '@hooks/utils';
 import {fetchPlaybookRunsForChannel} from '@playbooks/actions/remote/runs';
 import {goToCreateQuickChecklist, goToPlaybookRun, goToPlaybookRuns} from '@playbooks/screens/navigation';
@@ -33,15 +30,19 @@ import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
 import ChannelHeaderBookmarks from './bookmarks';
+import ChatHeader from './chat_header';
 import QuickActions, {MARGIN, SEPARATOR_HEIGHT} from './quick_actions';
 
 import type {DialablePhone} from '@calls/types/calls';
 import type {NavigationButtonProps} from '@components/navigation_button';
+import type ChannelModel from '@typings/database/models/servers/channel';
 import type {ResolvedChannelAttribute} from '@utils/channel_attributes';
 
 type ChannelProps = {
     canAddBookmarks: boolean;
     canCallDMUser: boolean;
+    channel?: ChannelModel;
+    dmUserStatus?: string;
     dmPhoneUserId?: string;
     dmUserPhones: DialablePhone[];
     channelId: string;
@@ -72,36 +73,38 @@ type ChannelProps = {
 };
 
 const PHONE_ATTRIBUTES_TTL_MS = 5 * 60 * 1000;
+const statusMessages = defineMessages({
+    away: {id: 'user_status.away', defaultMessage: 'Away'},
+    dnd: {id: 'user_status.dnd', defaultMessage: 'Do Not Disturb'},
+    offline: {id: 'user_status.offline', defaultMessage: 'Offline'},
+    online: {id: 'user_status.online', defaultMessage: 'Online'},
+});
+
 const lastPhoneAttributesFetch = new Map<string, number>();
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     customStatusContainer: {
         flexDirection: 'row',
-        height: 15,
         alignItems: 'center',
-        left: Platform.select({ios: undefined, default: -2}),
-        marginTop: Platform.select({ios: undefined, default: 1}),
     },
     customStatusEmoji: {
         marginRight: 5,
     },
     customStatusText: {
-        alignItems: 'center',
-        height: 15,
+        flexShrink: 1,
     },
     subtitle: {
-        color: changeOpacity(theme.sidebarHeaderTextColor, 0.72),
+        color: changeOpacity(theme.centerChannelColor, 0.72),
         ...typography('Body', 75),
-        lineHeight: 12,
-        marginBottom: 8,
-        marginTop: 2,
-        height: 13,
+        lineHeight: 16,
     },
 }));
 
 const ChannelHeader = ({
     canAddBookmarks,
     canCallDMUser,
+    channel,
+    dmUserStatus,
     dmPhoneUserId,
     dmUserPhones,
     channelId,
@@ -132,7 +135,6 @@ const ChannelHeader = ({
     const isTablet = useIsTablet();
     const theme = useTheme();
     const styles = getStyleSheet(theme);
-    const defaultHeight = useDefaultHeaderHeight();
     const serverUrl = useServerUrl();
 
     const callsConfig = getCallsConfig(serverUrl);
@@ -148,16 +150,17 @@ const ChannelHeader = ({
     const isDMorGM = isTypeDMorGM(channelType);
     const isDM = isDMChannel(channelType);
     const navigationHeaderCallButton = useNavigationHeaderCallButtonForDM(channelId, channelType, dmPhoneUserId, dmUserPhones);
-    const contextStyle = useMemo(() => ({
-        top: defaultHeight,
-    }), [defaultHeight]);
-
     const leftComponent = useMemo(() => {
         if (isTablet || !channelId || !teamId) {
             return undefined;
         }
 
-        return (<OtherMentionsBadge channelId={channelId}/>);
+        return (
+            <OtherMentionsBadge
+                channelId={channelId}
+                isPlain={true}
+            />
+        );
     }, [isTablet, channelId, teamId]);
 
     const onBackPress = useCallback(() => {
@@ -264,19 +267,12 @@ const ChannelHeader = ({
     if (memberCount) {
         subtitle = intl.formatMessage({id: 'channel_header.member_count', defaultMessage: '{count, plural, one {# member} other {# members}}'}, {count: memberCount});
     } else if (!customStatus || !customStatus.text || isCustomStatusExpired) {
-        subtitle = intl.formatMessage({id: 'channel_header.info', defaultMessage: 'View info'});
+        const status = statusMessages[dmUserStatus as keyof typeof statusMessages];
+        subtitle = intl.formatMessage(status ?? {id: 'channel_header.info', defaultMessage: 'View info'});
     }
 
     const subtitleCompanion = useMemo(() => {
-        if (memberCount || !customStatus || !customStatus.text || isCustomStatusExpired) {
-            return (
-                <CompassIcon
-                    color={changeOpacity(theme.sidebarHeaderTextColor, 0.72)}
-                    name='chevron-right'
-                    size={14}
-                />
-            );
-        } else if (customStatus && customStatus.text) {
+        if (!memberCount && customStatus?.text && !isCustomStatusExpired) {
             return (
                 <View style={styles.customStatusContainer}>
                     {isCustomStatusEnabled && Boolean(customStatus.emoji) &&
@@ -301,7 +297,7 @@ const ChannelHeader = ({
         }
 
         return undefined;
-    }, [memberCount, customStatus, isCustomStatusExpired, theme.sidebarHeaderTextColor, styles.customStatusContainer, styles.customStatusEmoji, styles.customStatusText, styles.subtitle, isCustomStatusEnabled]);
+    }, [memberCount, customStatus, isCustomStatusExpired, styles.customStatusContainer, styles.customStatusEmoji, styles.customStatusText, styles.subtitle, isCustomStatusEnabled]);
 
     // Chips take the subtitle line, which is what the design shows and the only
     // line available: the header is a fixed height and cannot grow a third row.
@@ -323,12 +319,12 @@ const ChannelHeader = ({
                 <CompassIcon
                     name='translate'
                     size={16}
-                    color={changeOpacity(theme.sidebarHeaderTextColor, 0.72)}
+                    color={changeOpacity(theme.centerChannelColor, 0.72)}
                 />
             );
         }
         return undefined;
-    }, [isChannelAutotranslated, theme.sidebarHeaderTextColor]);
+    }, [isChannelAutotranslated, theme.centerChannelColor]);
 
     useEffect(() => {
         const asyncEffect = async () => {
@@ -361,8 +357,8 @@ const ChannelHeader = ({
 
     return (
         <>
-            <NavigationHeader
-                isLargeTitle={false}
+            <ChatHeader
+                channel={channel}
                 leftComponent={leftComponent}
                 onBackPress={onBackPress}
                 onTitlePress={onTitlePress}
@@ -374,9 +370,6 @@ const ChannelHeader = ({
                 title={title}
                 titleCompanion={titleCompanion}
             />
-            <View style={contextStyle}>
-                <RoundedHeaderContext/>
-            </View>
             {showBookmarkBar &&
             <ChannelHeaderBookmarks
                 canAddBookmarks={canAddBookmarks}
@@ -387,7 +380,6 @@ const ChannelHeader = ({
                 shouldRenderChannelBanner &&
                 <ChannelBanner
                     channelId={channelId}
-                    isTopItem={!showBookmarkBar}
                 />
             }
         </>

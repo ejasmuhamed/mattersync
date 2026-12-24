@@ -22,8 +22,6 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     },
     content: {
         backgroundColor: theme.centerChannelBg,
-        borderTopLeftRadius: 12,
-        borderTopRightRadius: 12,
     },
     separator: {
         height: 1,

@@ -7,6 +7,7 @@ import {StyleSheet, View} from 'react-native';
 import Badge from '@components/badge';
 import {Screens} from '@constants';
 import {useServerUrl} from '@context/server';
+import {useTheme} from '@context/theme';
 import {subscribeAllServers} from '@database/subscription/servers';
 import {subscribeMentionsByServer} from '@database/subscription/unreads';
 import useDidMount from '@hooks/did_mount';
@@ -17,6 +18,9 @@ import type {UnreadSubscription} from '@typings/database/subscriptions';
 
 type Props = {
     channelId: string;
+
+    /** Shows a plain number that reads on the app's background, instead of a badge made for colored headers. */
+    isPlain?: boolean;
 }
 
 const styles = StyleSheet.create({
@@ -28,9 +32,19 @@ const styles = StyleSheet.create({
         position: 'relative',
         top: 0,
     },
+    plainBadge: {
+        alignSelf: 'center',
+        fontSize: 16,
+        left: 0,
+        lineHeight: 18,
+        minWidth: 0,
+        position: 'relative',
+        top: 0,
+    },
 });
 
-const OtherMentionsBadge = ({channelId}: Props) => {
+const OtherMentionsBadge = ({channelId, isPlain}: Props) => {
+    const theme = useTheme();
     const currentServerUrl = useServerUrl();
     const subscriptions: Map<string, UnreadSubscription> = useRef(new Map()).current;
     const [count, setCount] = useState(0);
@@ -98,6 +112,20 @@ const OtherMentionsBadge = ({channelId}: Props) => {
             subscriptions.clear();
         };
     });
+
+    if (isPlain) {
+        return (
+            <Badge
+                backgroundColor='transparent'
+                borderColor='transparent'
+                color={theme.centerChannelColor}
+                style={styles.plainBadge}
+                type='Small'
+                value={count}
+                visible={count > 0}
+            />
+        );
+    }
 
     return (
         <View style={styles.container}>
