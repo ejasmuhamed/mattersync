@@ -45,14 +45,14 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         width: 56,
     },
     pillFocused: {
-        backgroundColor: changeOpacity(theme.buttonBg, 0.14),
+        backgroundColor: changeOpacity(theme.centerChannelColor, 0.1),
     },
     label: {
         color: changeOpacity(theme.centerChannelColor, 0.64),
         ...typography('Body', 25, 'SemiBold'),
     },
     labelFocused: {
-        color: theme.linkColor,
+        color: theme.centerChannelColor,
     },
     separator: {
         borderTopColor: changeOpacity(theme.centerChannelColor, 0.08),

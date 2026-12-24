@@ -22,6 +22,10 @@ const BUBBLE_SCREENS = new Set<AvailableScreens>([Screens.CHANNEL, Screens.THREA
 // Blocks laid out with flex or explicit widths, which collapse inside a bubble that hugs its content.
 const BLOCK_MARKDOWN = /```|~~~|!\[|\$\$|^(?: {4}|\t)|^\s*(?:[-*+]|\d+[.)])\s|^\s*>|^\s*#{1,6}\s|^.*\|.*$/m;
 
+// The green of the user's own messages.
+const LIGHT_OWN_BUBBLE_TINT = '#52b848';
+const DARK_OWN_BUBBLE_TINT = '#1c9a68';
+
 // The warm paper tone behind chats in light themes.
 const LIGHT_WALLPAPER_TINT = '#c8a06a';
 
@@ -122,7 +126,13 @@ export const getBubbleTheme = (theme: Theme, isOwn: boolean): Theme => {
     if (!themes) {
         const isDark = tinyColor(theme.centerChannelBg).isDark();
         themes = {
-            own: {...theme, centerChannelBg: blendColors(theme.centerChannelBg, theme.buttonBg, 0.16, true)},
+            own: {
+                ...theme,
+                centerChannelBg: isDark ? blendColors(theme.centerChannelBg, DARK_OWN_BUBBLE_TINT, 0.32, true) : blendColors(theme.centerChannelBg, LIGHT_OWN_BUBBLE_TINT, 0.2, true),
+
+                // Links need more contrast on the green than on the app's background.
+                linkColor: blendColors(theme.linkColor, isDark ? '#ffffff' : '#000000', isDark ? 0.4 : 0.2, true),
+            },
             other: {...theme, centerChannelBg: blendColors(theme.centerChannelBg, theme.centerChannelColor, isDark ? 0.08 : 0, true)},
         };
         bubbleThemes.set(theme, themes);

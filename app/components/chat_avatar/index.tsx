@@ -8,7 +8,9 @@ import DmAvatar from '@components/channel_icon/dm_avatar';
 import CompassIcon, {type CompassIconName} from '@components/compass_icon';
 import {General} from '@constants';
 import {useTheme} from '@context/theme';
-import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {makeStyleSheetFromTheme} from '@utils/theme';
+
+import {getChatAvatarColors} from './colors';
 
 import type ChannelModel from '@typings/database/models/servers/channel';
 
@@ -18,10 +20,9 @@ type Props = {
     size: number;
 };
 
-const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
+const getStyleSheet = makeStyleSheetFromTheme(() => ({
     circle: {
         alignItems: 'center',
-        backgroundColor: changeOpacity(theme.buttonBg, 0.12),
         justifyContent: 'center',
     },
 
@@ -64,12 +65,14 @@ const ChatAvatar = ({channel, showStatus = true, size}: Props) => {
         );
     }
 
+    const colors = getChatAvatarColors(channel.id, theme);
+
     return (
-        <View style={[styles.circle, sizeStyle]}>
+        <View style={[styles.circle, sizeStyle, {backgroundColor: colors.background}]}>
             <CompassIcon
                 name={getIconName(channel)}
                 size={size / 2}
-                color={theme.linkColor}
+                color={colors.icon}
             />
         </View>
     );

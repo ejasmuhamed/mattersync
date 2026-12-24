@@ -175,7 +175,7 @@ const Home = ({isFocused, theme, threadCounts}: Props) => {
             <CompassIcon
                 size={BOTTOM_TAB_ICON_SIZE}
                 name='message-text-outline'
-                color={isFocused ? theme.buttonBg : changeOpacity(theme.centerChannelColor, 0.48)}
+                color={isFocused ? theme.centerChannelColor : changeOpacity(theme.centerChannelColor, 0.48)}
             />
             <Badge
                 backgroundColor={theme.buttonBg}

@@ -25,7 +25,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         borderRadius: 20,
     },
     focused: {
-        borderColor: theme.buttonBg,
+        borderColor: theme.centerChannelColor,
     },
     unfocused: {
         borderColor: changeOpacity(theme.centerChannelColor, 0.48),

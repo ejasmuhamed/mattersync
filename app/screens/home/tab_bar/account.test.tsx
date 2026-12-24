@@ -38,7 +38,7 @@ describe('Account', () => {
         );
 
         const container = wrapper.getByTestId('account-container');
-        expect(container.props.style).toContainEqual({borderColor: theme.buttonBg});
+        expect(container.props.style).toContainEqual({borderColor: theme.centerChannelColor});
     });
 
     it('should render correctly when unfocused', () => {

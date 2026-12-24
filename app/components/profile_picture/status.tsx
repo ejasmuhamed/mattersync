@@ -42,7 +42,7 @@ const Status = ({author, statusSize, statusStyle, theme}: Props) => {
     const containerStyle = useMemo(() => ([
         styles.statusWrapper,
         statusStyle,
-        {borderRadius: statusSize / 2},
+        {borderRadius: statusSize},
     ]), [statusSize, statusStyle, styles]);
     const isBot = author && (('isBot' in author) ? author.isBot : author.is_bot);
     if (author?.status && !isBot) {
