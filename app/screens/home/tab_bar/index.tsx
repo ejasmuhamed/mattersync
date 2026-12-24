@@ -2,13 +2,14 @@
 // See LICENSE.txt for license information.
 
 import React, {useEffect, useMemo, useState} from 'react';
-import {DeviceEventEmitter, View, TouchableOpacity} from 'react-native';
+import {defineMessages, useIntl} from 'react-intl';
+import {DeviceEventEmitter, Pressable, Text, View} from 'react-native';
 import Animated, {useAnimatedStyle, withTiming} from 'react-native-reanimated';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {Events, Navigation as NavigationConstants, Screens, View as ViewConstants} from '@constants';
-import {useWindowDimensions} from '@hooks/device';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {typography} from '@utils/typography';
 
 import Account from './account';
 import Home from './home';
@@ -28,32 +29,46 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     },
     outerContainer: {
         backgroundColor: theme.centerChannelBg,
-        boxShadow: '0px -4px 4px rgba(61, 60, 64, 0.08)',
     },
     item: {
         alignItems: 'center',
         flex: 1,
+        gap: 2,
         justifyContent: 'center',
+    },
+    pressed: {
+        opacity: 0.72,
+    },
+    pill: {
+        alignItems: 'center',
+        borderRadius: 15,
+        height: 30,
+        justifyContent: 'center',
+        width: 56,
+    },
+    pillFocused: {
+        backgroundColor: changeOpacity(theme.buttonBg, 0.14),
+    },
+    label: {
+        color: changeOpacity(theme.centerChannelColor, 0.64),
+        ...typography('Body', 25, 'SemiBold'),
+    },
+    labelFocused: {
+        color: theme.linkColor,
     },
     separator: {
         borderTopColor: changeOpacity(theme.centerChannelColor, 0.08),
         borderTopWidth: 0.5,
     },
-    slider: {
-        backgroundColor: theme.buttonBg,
-        borderBottomLeftRadius: 4,
-        borderBottomRightRadius: 4,
-        width: 48,
-        height: 4,
-    },
-    sliderContainer: {
-        height: 4,
-        position: 'absolute',
-        top: 0,
-        left: 10,
-        alignItems: 'center',
-    },
 }));
+
+const labels = defineMessages({
+    [Screens.ACCOUNT]: {id: 'tab_bar.account', defaultMessage: 'You'},
+    [Screens.CHANNEL_LIST]: {id: 'tab_bar.chats', defaultMessage: 'Chats'},
+    [Screens.MENTIONS]: {id: 'tab_bar.mentions', defaultMessage: 'Mentions'},
+    [Screens.SAVED_MESSAGES]: {id: 'tab_bar.saved', defaultMessage: 'Saved'},
+    [Screens.SEARCH]: {id: 'tab_bar.search', defaultMessage: 'Search'},
+});
 
 const TabComponents: Record<string, any> = {
     [Screens.ACCOUNT]: Account,
@@ -65,9 +80,8 @@ const TabComponents: Record<string, any> = {
 
 function TabBar({state, descriptors, navigation, theme}: BottomTabBarProps & {theme: Theme}) {
     const [visible, setVisible] = useState<boolean|undefined>();
-    const {width} = useWindowDimensions();
+    const {formatMessage} = useIntl();
     const tabs = useMemo(() => state.routes.filter((route) => route.name !== 'index'), [state.routes]);
-    const tabWidth = width / tabs.length;
     const style = getStyleSheet(theme);
     const safeareaInsets = useSafeAreaInsets();
 
@@ -111,19 +125,12 @@ function TabBar({state, descriptors, navigation, theme}: BottomTabBarProps & {th
         return () => listner.remove();
     }, [navigation, state]);
 
-    const transform = useAnimatedStyle(() => {
-        const translateX = withTiming(state.index * tabWidth, {duration: 150});
-        return {
-            transform: [{translateX}],
-        };
-    }, [state.index, tabWidth]);
-
     const animatedStyle = useAnimatedStyle(() => {
         if (visible === undefined) {
             return {transform: [{translateY: 0}]};
         }
 
-        const height = visible ? withTiming(0, {duration: 200}) : withTiming(52 + safeareaInsets.bottom, {duration: 150});
+        const height = visible ? withTiming(0, {duration: 200}) : withTiming(ViewConstants.BOTTOM_TAB_HEIGHT + safeareaInsets.bottom, {duration: 150});
         return {
             transform: [{translateY: height}],
         };
@@ -133,19 +140,12 @@ function TabBar({state, descriptors, navigation, theme}: BottomTabBarProps & {th
         <SafeAreaView edges={['bottom']}>
             <Animated.View style={style.outerContainer}>
                 <Animated.View style={[style.container, style.separator, animatedStyle]}>
-                    <Animated.View
-                        style={[
-                            style.sliderContainer,
-                            {width: tabWidth - 20},
-                            transform,
-                        ]}
-                    >
-                        <View style={style.slider}/>
-                    </Animated.View>
                     {tabs.map((route, index) => {
                         const {options} = descriptors[route.key];
 
                         const isFocused = state.index === index;
+                        const message = labels[route.name as keyof typeof labels];
+                        const label = message ? formatMessage(message) : options.title;
 
                         const onPress = () => {
                             const lastTab = state.history[state.history.length - 1];
@@ -182,18 +182,26 @@ function TabBar({state, descriptors, navigation, theme}: BottomTabBarProps & {th
                         };
 
                         return (
-                            <TouchableOpacity
+                            <Pressable
                                 key={route.name}
                                 accessibilityRole='button'
                                 accessibilityState={isFocused ? {selected: true} : {}}
-                                accessibilityLabel={options.tabBarAccessibilityLabel}
+                                accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
                                 testID={options.tabBarButtonTestID}
                                 onPress={onPress}
                                 onLongPress={onLongPress}
-                                style={style.item}
+                                style={({pressed}) => [style.item, pressed && style.pressed]}
                             >
-                                {renderOption()}
-                            </TouchableOpacity>
+                                <View style={[style.pill, isFocused && style.pillFocused]}>
+                                    {renderOption()}
+                                </View>
+                                <Text
+                                    numberOfLines={1}
+                                    style={[style.label, isFocused && style.labelFocused]}
+                                >
+                                    {label}
+                                </Text>
+                            </Pressable>
                         );
                     })}
                 </Animated.View>

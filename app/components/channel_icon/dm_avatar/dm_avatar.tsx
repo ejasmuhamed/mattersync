@@ -18,7 +18,8 @@ type Props = {
     authorId: string;
     author?: UserModel;
     isOnCenterBg?: boolean;
-    style: StyleProp<Intersection<TextStyle, ViewStyle>>;
+    statusStyle?: StyleProp<ViewStyle>;
+    style?: StyleProp<Intersection<TextStyle, ViewStyle>>;
     size: number;
 }
 
@@ -43,6 +44,7 @@ const DmAvatar = ({
     authorId,
     author,
     isOnCenterBg,
+    statusStyle,
     style,
     size,
 }: Props) => {
@@ -71,7 +73,7 @@ const DmAvatar = ({
             size={size}
             showStatus={true}
             statusSize={12}
-            statusStyle={[styles.status, isOnCenterBg && styles.statusOnCenterBg]}
+            statusStyle={[styles.status, isOnCenterBg && styles.statusOnCenterBg, statusStyle]}
             containerStyle={style}
         />
     );

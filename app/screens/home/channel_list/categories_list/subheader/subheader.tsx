@@ -11,6 +11,7 @@ import SearchField from './search_field';
 import UnreadFilter from './unread_filter';
 
 type Props = {
+    hideFilter?: boolean;
     unreadsOnTop: boolean;
 }
 
@@ -21,7 +22,7 @@ const style = StyleSheet.create({
     },
 });
 
-const SubHeader = ({unreadsOnTop}: Props) => {
+const SubHeader = ({hideFilter = false, unreadsOnTop}: Props) => {
     const showFilter = useSharedValue(!unreadsOnTop);
 
     const animatedStyle = useAnimatedStyle(() => ({
@@ -36,9 +37,11 @@ const SubHeader = ({unreadsOnTop}: Props) => {
 
     return (
         <View style={style.container}>
-            <Animated.View style={animatedStyle}>
-                <UnreadFilter/>
-            </Animated.View>
+            {!hideFilter && (
+                <Animated.View style={animatedStyle}>
+                    <UnreadFilter/>
+                </Animated.View>
+            )}
             <SearchField/>
         </View>
     );

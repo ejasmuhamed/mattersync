@@ -22,12 +22,13 @@ exports[`Search Field should match snapshot 1`] = `
   style={
     {
       "backgroundColor": "rgba(255,255,255,0.12)",
-      "borderRadius": 8,
+      "borderRadius": 20,
       "flex": 1,
       "height": 40,
       "justifyContent": "flex-start",
-      "marginVertical": 20,
-      "padding": 8,
+      "marginVertical": 12,
+      "paddingHorizontal": 12,
+      "paddingVertical": 8,
     }
   }
   testID="channel_list_subheader.search_field.button"

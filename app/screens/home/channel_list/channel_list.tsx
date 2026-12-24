@@ -18,7 +18,7 @@ import TeamSidebar from '@components/team_sidebar';
 import {Screens} from '@constants';
 import {HOME_TAB_SCREENS} from '@constants/screens';
 import {useServerUrl} from '@context/server';
-import {useTheme} from '@context/theme';
+import {CustomThemeProvider, useTheme} from '@context/theme';
 import {useIsTablet} from '@hooks/device';
 import useDidUpdate from '@hooks/did_update';
 import PerformanceMetricsManager from '@managers/performance_metrics_manager';
@@ -27,6 +27,7 @@ import {NavigationStore, useCurrentScreen} from '@store/navigation_store';
 import {isMainActivity} from '@utils/helpers';
 import {tryRunAppReview} from '@utils/reviews';
 import {addSentryContext} from '@utils/sentry';
+import {getHomeTheme} from '@utils/theme/home';
 
 import AdditionalTabletView from './additional_tablet_view';
 import CategoriesList from './categories_list';
@@ -71,11 +72,12 @@ let backPressTimeout: NodeJS.Timeout|undefined;
 let hasRendered = false;
 
 const ChannelListScreen = (props: ChannelProps) => {
-    const theme = useTheme();
+    const baseTheme = useTheme();
     const managedConfig = useManagedConfig<ManagedConfig>();
     const intl = useIntl();
 
     const isTablet = useIsTablet();
+    const theme = isTablet ? baseTheme : getHomeTheme(baseTheme);
     const route = useRoute();
     const isFocused = useIsFocused();
     const navigation = useNavigation();
@@ -193,43 +195,47 @@ const ChannelListScreen = (props: ChannelProps) => {
     }, []);
 
     return (
-        <Animated.View
-            entering={FadeIn.duration(350)}
-            style={styles.flex}
-            testID='channel_list.screen'
-        >
-            <Animated.View style={top}/>
-            <ConnectionBanner/>
-            {props.isLicensed &&
-            <AnnouncementBanner/>
-            }
-            <View style={styles.content}>
-                {canAddOtherServers && <Servers/>}
-                <Animated.View
-                    style={[styles.content, animated]}
-                >
-                    <TeamSidebar
-                        iconPad={canAddOtherServers}
-                        hasMoreThanOneTeam={props.hasMoreThanOneTeam}
-                    />
-                    <CategoriesList
-                        iconPad={canAddOtherServers && !props.hasMoreThanOneTeam}
-                        isCRTEnabled={props.isCRTEnabled}
-                        moreThanOneTeam={props.hasMoreThanOneTeam}
-                        hasChannels={props.hasChannels}
-                    />
-                    {isTablet && props.hasChannels &&
-                    <AdditionalTabletView/>
-                    }
-                    {props.showIncomingCalls && !isTablet &&
-                    <FloatingCallContainer
-                        showIncomingCalls={props.showIncomingCalls}
-                        channelsScreen={true}
-                    />
-                    }
-                </Animated.View>
-            </View>
-        </Animated.View>
+        <CustomThemeProvider theme={theme}>
+            <Animated.View
+                entering={FadeIn.duration(350)}
+                style={styles.flex}
+                testID='channel_list.screen'
+            >
+                <Animated.View style={top}/>
+                <ConnectionBanner/>
+                {props.isLicensed &&
+                <AnnouncementBanner/>
+                }
+                <View style={styles.content}>
+                    {canAddOtherServers && <Servers/>}
+                    <Animated.View
+                        style={[styles.content, animated]}
+                    >
+                        {isTablet && (
+                            <TeamSidebar
+                                iconPad={canAddOtherServers}
+                                hasMoreThanOneTeam={props.hasMoreThanOneTeam}
+                            />
+                        )}
+                        <CategoriesList
+                            iconPad={canAddOtherServers && (!isTablet || !props.hasMoreThanOneTeam)}
+                            isCRTEnabled={props.isCRTEnabled}
+                            moreThanOneTeam={props.hasMoreThanOneTeam}
+                            hasChannels={props.hasChannels}
+                        />
+                        {isTablet && props.hasChannels &&
+                        <AdditionalTabletView/>
+                        }
+                        {props.showIncomingCalls && !isTablet &&
+                        <FloatingCallContainer
+                            showIncomingCalls={props.showIncomingCalls}
+                            channelsScreen={true}
+                        />
+                        }
+                    </Animated.View>
+                </View>
+            </Animated.View>
+        </CustomThemeProvider>
     );
 };
 

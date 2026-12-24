@@ -11,6 +11,7 @@ import AgentsButton from '@agents/components/agents_button';
 import {ROW_HEIGHT} from '@components/channel_item/channel_item';
 import DraftsButton from '@components/drafts_buttton';
 import Loading from '@components/loading';
+import TeamStrip from '@components/team_sidebar/team_strip';
 import ThreadsButton from '@components/threads_button';
 import {Events, Screens} from '@constants';
 import {TABLET_SIDEBAR_WIDTH, TEAM_SIDEBAR_WIDTH} from '@constants/view';
@@ -26,6 +27,7 @@ import {logDebug} from '@utils/log';
 import {makeStyleSheetFromTheme} from '@utils/theme';
 
 import Categories from './categories';
+import ChatList from './chat_list';
 import ChannelListHeader from './header';
 import LoadChannelsError from './load_channels_error';
 import SubHeader from './subheader';
@@ -219,6 +221,27 @@ const CategoriesList = ({
             return (<LoadChannelsError/>);
         }
 
+        if (!isTablet) {
+            return (
+                <SafeAreaView
+                    edges={edges}
+                    style={styles.flex}
+                >
+                    <ChatList
+                        header={
+                            <>
+                                <SubHeader hideFilter={true}/>
+                                {threadButtonComponent}
+                                {draftsButtonComponent}
+                                {agentsButtonComponent}
+                                {playbooksButtonComponent}
+                            </>
+                        }
+                    />
+                </SafeAreaView>
+            );
+        }
+
         const components = [threadButtonComponent, draftsButtonComponent, agentsButtonComponent, playbooksButtonComponent,
             <Categories
                 key='categories'
@@ -248,6 +271,7 @@ const CategoriesList = ({
     return (
         <Animated.View style={[styles.container, tabletStyle]}>
             <ChannelListHeader iconPad={iconPad}/>
+            {!isTablet && moreThanOneTeam && <TeamStrip theme={theme}/>}
             {content}
         </Animated.View>
     );

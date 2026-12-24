@@ -55,7 +55,7 @@ const observeCategoryChannels = (category: CategoryModel, myChannels: Observable
     );
 };
 
-const observeCategoryData = (
+export const observeCategoryData = (
     category: CategoryModel,
     database: Database,
     currentUserId: string,
@@ -214,7 +214,7 @@ const processCategoriesData = (categoriesData: CategoryData[], unreadsOnTopValue
     return {items, unreadChannelIds};
 };
 
-const filterManagedDuplicates = (categoriesData: CategoryData[]): CategoryData[] => {
+export const filterManagedDuplicates = (categoriesData: CategoryData[]): CategoryData[] => {
     const managedChannelIds = new Set<string>();
     for (const catData of categoriesData) {
         if (catData.category.id.startsWith(MANAGED_LOCAL_CATEGORY_PREFIX)) {
@@ -308,7 +308,7 @@ const observeFlattenedCategoriesNormal = (
     );
 };
 
-const sortCategories = (categories: CategoryModel[]) => {
+export const sortCategories = (categories: CategoryModel[]) => {
     return categories.sort((a, b) => a.sortOrder - b.sortOrder);
 };
 
