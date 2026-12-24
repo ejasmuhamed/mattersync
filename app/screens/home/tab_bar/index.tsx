@@ -33,7 +33,6 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         alignItems: 'center',
         flex: 1,
         gap: 2,
-        justifyContent: 'center',
     },
     pressed: {
         opacity: 0.72,
@@ -86,6 +85,9 @@ function TabBar({state, descriptors, navigation, theme}: BottomTabBarProps & {th
     const highlightedRouteName = currentRouteName === Screens.SAVED_MESSAGES ? Screens.CHANNEL_LIST : currentRouteName;
     const style = getStyleSheet(theme);
     const safeareaInsets = useSafeAreaInsets();
+
+    // Where the screen has a home indicator the tabs can sit lower, reaching into the space kept free for it.
+    const itemSpacing = {paddingTop: safeareaInsets.bottom ? 12 : 4};
 
     useEffect(() => {
         const event = DeviceEventEmitter.addListener(Events.TAB_BAR_VISIBLE, (show) => {
@@ -192,7 +194,7 @@ function TabBar({state, descriptors, navigation, theme}: BottomTabBarProps & {th
                                 testID={options.tabBarButtonTestID}
                                 onPress={onPress}
                                 onLongPress={onLongPress}
-                                style={({pressed}) => [style.item, pressed && style.pressed]}
+                                style={({pressed}) => [style.item, itemSpacing, pressed && style.pressed]}
                             >
                                 <View style={[style.pill, isFocused && style.pillFocused]}>
                                     {renderOption()}
