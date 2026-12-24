@@ -24,7 +24,8 @@ import {navigateBack, navigateToScreen, navigateToScreenWithBaseRoute} from '@sc
 import CallbackStore from '@store/callback_store';
 import {getCurrentMomentForTimezone, getRoundedTime} from '@utils/helpers';
 import {logDebug} from '@utils/log';
-import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {makeStyleSheetFromTheme} from '@utils/theme';
+import {getGroupedColors} from '@utils/theme/grouped';
 import {
     getTimezone,
     getUserCustomStatus,
@@ -55,23 +56,23 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
     return {
         container: {
             flex: 1,
-            backgroundColor: changeOpacity(theme.centerChannelColor, 0.03),
+            backgroundColor: getGroupedColors(theme).background,
         },
         contentContainerStyle: {
             height: '99%',
         },
         scrollView: {
             flex: 1,
-            paddingTop: 32,
+            paddingHorizontal: 16,
+            paddingTop: 24,
         },
         separator: {
             marginTop: 32,
         },
         block: {
-            borderBottomColor: changeOpacity(theme.centerChannelColor, 0.1),
-            borderBottomWidth: 1,
-            borderTopColor: changeOpacity(theme.centerChannelColor, 0.1),
-            borderTopWidth: 1,
+            backgroundColor: getGroupedColors(theme).card,
+            borderRadius: 12,
+            overflow: 'hidden',
         },
         flex: {flex: 1},
     };

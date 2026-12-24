@@ -36,11 +36,12 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
         flex: {flex: 1},
         containerStyle: {
             flexDirection: 'row',
-            marginTop: 30,
+            marginTop: 16,
             alignSelf: 'center',
         },
         keywordLabelStyle: {
             marginTop: 4,
+            marginBottom: 16,
             color: changeOpacity(theme.centerChannelColor, 0.64),
             ...typography('Body', 75, 'Regular'),
         },

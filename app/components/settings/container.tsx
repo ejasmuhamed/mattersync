@@ -7,6 +7,7 @@ import {type Edge, SafeAreaView} from 'react-native-safe-area-context';
 
 import {useTheme} from '@context/theme';
 import {makeStyleSheetFromTheme} from '@utils/theme';
+import {getGroupedColors} from '@utils/theme/grouped';
 
 const edges: Edge[] = ['left', 'right', 'bottom'];
 
@@ -14,14 +15,14 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
     return {
         container: {
             flex: 1,
-            backgroundColor: theme.centerChannelBg,
+            backgroundColor: getGroupedColors(theme).background,
         },
 
         // Padding on scroll content, not the ScrollView frame, so the scroll indicator stays at the safe-area edge.
         contentContainerStyle: {
-            marginTop: 8,
             flexGrow: 1,
-            paddingHorizontal: 20,
+            paddingHorizontal: 16,
+            paddingVertical: 16,
         },
     };
 });

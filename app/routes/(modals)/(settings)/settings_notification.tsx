@@ -3,19 +3,18 @@
 
 import {useIntl} from 'react-intl';
 
-import {useTheme} from '@context/theme';
-import {getHeaderOptions, useNavigationHeader} from '@hooks/navigation_header';
+import {useNavigationHeader, useSettingsHeaderOptions} from '@hooks/navigation_header';
 import SettingsNotificationsScreen from '@screens/settings/notifications';
 
 export default function SettingsNotificationsRoute() {
     const intl = useIntl();
-    const theme = useTheme();
+    const settingsHeaderOptions = useSettingsHeaderOptions('close.notification_settings.button');
 
     useNavigationHeader({
         showWhenPushed: true,
         headerOptions: {
             headerTitle: intl.formatMessage({id: 'settings.notifications', defaultMessage: 'Notifications'}),
-            ...getHeaderOptions(theme),
+            ...settingsHeaderOptions,
         },
     });
 

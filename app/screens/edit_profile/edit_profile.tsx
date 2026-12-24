@@ -20,6 +20,7 @@ import useAndroidHardwareBackHandler from '@hooks/android_back_handler';
 import {usePreventDoubleTap} from '@hooks/utils';
 import {logError} from '@utils/log';
 import {changeOpacity} from '@utils/theme';
+import {getGroupedColors} from '@utils/theme/grouped';
 import {typography} from '@utils/typography';
 import {isCustomFieldReadOnly} from '@utils/user';
 
@@ -39,7 +40,7 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     top: {
-        marginVertical: 32,
+        marginVertical: 24,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -357,7 +358,7 @@ const EditProfile = ({
             }
             <SafeAreaView
                 edges={edges}
-                style={styles.flex}
+                style={[styles.flex, {backgroundColor: getGroupedColors(theme).background}]}
                 testID='edit_profile.screen'
             >
                 {content}

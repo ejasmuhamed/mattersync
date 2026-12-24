@@ -3,19 +3,18 @@
 
 import {useIntl} from 'react-intl';
 
-import {useTheme} from '@context/theme';
-import {getHeaderOptions, useNavigationHeader} from '@hooks/navigation_header';
+import {useNavigationHeader, useSettingsHeaderOptions} from '@hooks/navigation_header';
 import SettingsDisplayScreen from '@screens/settings/display';
 
 export default function SettingsDisplayRoute() {
     const intl = useIntl();
-    const theme = useTheme();
+    const settingsHeaderOptions = useSettingsHeaderOptions('close.display_settings.button');
 
     useNavigationHeader({
         showWhenPushed: true,
         headerOptions: {
             headerTitle: intl.formatMessage({id: 'settings.display', defaultMessage: 'Display'}),
-            ...getHeaderOptions(theme),
+            ...settingsHeaderOptions,
         },
     });
 

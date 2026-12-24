@@ -22,7 +22,7 @@ const services: Record<string, string> = {
 const getStyleSheet = makeStyleSheetFromTheme((theme) => {
     return {
         container: {
-            marginTop: 2,
+            paddingBottom: 10,
         },
         text: {
             ...typography('Body', 75),
@@ -40,7 +40,6 @@ type EmailSettingsProps = {
     isDisabled: boolean;
     label: string;
     theme: Theme;
-    isTablet: boolean;
 }
 
 const EmailField = ({
@@ -52,7 +51,6 @@ const EmailField = ({
     isDisabled,
     label,
     theme,
-    isTablet,
 }: EmailSettingsProps) => {
     const intl = useIntl();
     const service = services[authService];
@@ -69,8 +67,6 @@ const EmailField = ({
             id: 'user.edit_profile.email.web_client',
             defaultMessage: 'Email must be updated using a web client or desktop application.'}, {email, service});
     }
-
-    const descContainer = [style.container, {paddingHorizontal: isTablet ? 42 : 20}];
 
     return (
         <>
@@ -89,7 +85,7 @@ const EmailField = ({
                 value={email}
             />
             <View
-                style={descContainer}
+                style={style.container}
             >
                 <Text
                     style={style.text}

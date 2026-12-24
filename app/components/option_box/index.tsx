@@ -29,7 +29,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     container: {
         alignItems: 'center',
         backgroundColor: changeOpacity(theme.centerChannelColor, 0.04),
-        borderRadius: 4,
+        borderRadius: 12,
         flex: 1,
         maxHeight: OPTIONS_HEIGHT,
         justifyContent: 'center',

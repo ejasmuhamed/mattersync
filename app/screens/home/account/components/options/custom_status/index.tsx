@@ -6,14 +6,14 @@ import {DeviceEventEmitter, TouchableOpacity, View} from 'react-native';
 
 import {updateLocalCustomStatus} from '@actions/local/user';
 import {unsetCustomStatus} from '@actions/remote/user';
+import CompassIcon from '@components/compass_icon';
 import {Events, Screens} from '@constants';
 import {SET_CUSTOM_STATUS_FAILURE} from '@constants/custom_status';
 import {useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
 import {usePreventDoubleTap} from '@hooks/utils';
 import {navigateToScreen} from '@screens/navigation';
-import {makeStyleSheetFromTheme} from '@utils/theme';
-import {typography} from '@utils/typography';
+import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {getUserCustomStatus, isCustomStatusExpired as checkCustomStatusIsExpired} from '@utils/user';
 
 import CustomLabel from './custom_label';
@@ -23,15 +23,14 @@ import type UserModel from '@typings/database/models/servers/user';
 
 const getStyleSheet = makeStyleSheetFromTheme((theme) => {
     return {
-        label: {
-            color: theme.centerChannelColor,
-            ...typography('Body', 200),
-            textAlignVertical: 'center',
-            includeFontPadding: false,
+        arrow: {
+            color: changeOpacity(theme.centerChannelColor, 0.32),
         },
         body: {
             flexDirection: 'row',
-            marginVertical: 18,
+            alignItems: 'center',
+            minHeight: 48,
+            paddingVertical: 8,
         },
     };
 });
@@ -97,6 +96,13 @@ const CustomStatus = ({isTablet, currentUser}: CustomStatusProps) => {
                     onClearCustomStatus={clearCustomStatus}
                     showRetryMessage={showRetryMessage}
                 />
+                {!isStatusSet &&
+                <CompassIcon
+                    name='chevron-right'
+                    size={24}
+                    style={styles.arrow}
+                />
+                }
             </View>
         </TouchableOpacity>
     );

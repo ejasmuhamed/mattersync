@@ -3,19 +3,18 @@
 
 import {useIntl} from 'react-intl';
 
-import {useTheme} from '@context/theme';
-import {getHeaderOptions, useNavigationHeader} from '@hooks/navigation_header';
+import {useNavigationHeader, useSettingsHeaderOptions} from '@hooks/navigation_header';
 import SettingsAdvancedScreen from '@screens/settings/advanced';
 
 export default function SettingsAdvancedRoute() {
     const intl = useIntl();
-    const theme = useTheme();
+    const settingsHeaderOptions = useSettingsHeaderOptions('close.advanced_settings.button');
 
     useNavigationHeader({
         showWhenPushed: true,
         headerOptions: {
             headerTitle: intl.formatMessage({id: 'settings.advanced_settings', defaultMessage: 'Advanced Settings'}),
-            ...getHeaderOptions(theme),
+            ...settingsHeaderOptions,
         },
     });
 

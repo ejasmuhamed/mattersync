@@ -14,6 +14,7 @@ import {CST, CUSTOM_STATUS_TIME_PICKER_INTERVALS_IN_MINUTES, CustomStatusDuratio
 import {useTheme} from '@context/theme';
 import {usePreventDoubleTap} from '@hooks/utils';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {getGroupedColors} from '@utils/theme/grouped';
 import {getTimezone} from '@utils/user';
 
 import type UserModel from '@typings/database/models/servers/user';
@@ -34,7 +35,7 @@ type Props = {
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
     return {
         container: {
-            backgroundColor: theme.centerChannelBg,
+            backgroundColor: getGroupedColors(theme).card,
             display: 'flex',
             flexDirection: 'row',
             padding: 10,

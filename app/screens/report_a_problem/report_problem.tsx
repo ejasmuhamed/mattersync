@@ -7,7 +7,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 
 import {savePreference} from '@actions/remote/preference';
 import Button from '@components/button';
-import MenuDivider from '@components/menu_divider';
+import SettingCard from '@components/settings/card';
 import SettingOption from '@components/settings/option';
 import {Preferences, Screens} from '@constants';
 import {DEFAULT_REPORT_A_PROBLEM_EMAIL} from '@constants/report_a_problem';
@@ -18,6 +18,7 @@ import {navigateBack} from '@screens/navigation';
 import {logDebug} from '@utils/log';
 import {emailLogs, getDefaultReportAProblemLink, shareLogs} from '@utils/share_logs';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {getGroupedColors} from '@utils/theme/grouped';
 import {typography} from '@utils/typography';
 import {tryOpenURL} from '@utils/url';
 
@@ -43,8 +44,8 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => ({
     ...getCommonStyleSheet(theme),
     container: {
         flex: 1,
-        backgroundColor: theme.centerChannelBg,
-        paddingVertical: Platform.select({ios: 20, default: 0}),
+        backgroundColor: getGroupedColors(theme).background,
+        paddingVertical: Platform.select({ios: 16, default: 0}),
         gap: 20,
     },
     body: {
@@ -52,7 +53,10 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => ({
     },
     content: {
         gap: 16,
-        paddingHorizontal: 20,
+        paddingHorizontal: 16,
+    },
+    card: {
+        paddingVertical: 12,
     },
     detailsTitle: {
         ...typography('Heading', 200, 'SemiBold'),
@@ -169,30 +173,33 @@ const ReportProblem = ({
                             {descriptionText}
                         </Text>
                     </View>
-                    <MenuDivider/>
-                    <CopyMetadata
-                        metadata={metadata}
-                        componentId={Screens.REPORT_PROBLEM}
-                    />
+                    <SettingCard style={styles.card}>
+                        <CopyMetadata
+                            metadata={metadata}
+                            componentId={Screens.REPORT_PROBLEM}
+                        />
+                    </SettingCard>
                     {allowDownloadLogs && (
                         <>
-                            <MenuDivider/>
-                            <SettingOption
-                                label={intl.formatMessage({
-                                    id: 'screen.report_problem.enable_log_attachments',
-                                    defaultMessage: 'Enable app log attachments',
-                                })}
-                                description={intl.formatMessage({
-                                    id: 'screen.report_problem.enable_log_attachments.description',
-                                    defaultMessage: 'Show an option to attach app logs in the file attachment menu',
-                                })}
-                                selected={attachLogsToggle}
-                                type='toggle'
-                                action={handleToggleAttachLogs}
-                                testID='report_problem.enable_log_attachments'
-                            />
-                            <MenuDivider/>
-                            <AppLogs/>
+                            <SettingCard>
+                                <SettingOption
+                                    label={intl.formatMessage({
+                                        id: 'screen.report_problem.enable_log_attachments',
+                                        defaultMessage: 'Enable app log attachments',
+                                    })}
+                                    description={intl.formatMessage({
+                                        id: 'screen.report_problem.enable_log_attachments.description',
+                                        defaultMessage: 'Show an option to attach app logs in the file attachment menu',
+                                    })}
+                                    selected={attachLogsToggle}
+                                    type='toggle'
+                                    action={handleToggleAttachLogs}
+                                    testID='report_problem.enable_log_attachments'
+                                />
+                            </SettingCard>
+                            <SettingCard style={styles.card}>
+                                <AppLogs/>
+                            </SettingCard>
                         </>
                     )}
                 </ScrollView>

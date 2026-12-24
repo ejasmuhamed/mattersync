@@ -15,8 +15,10 @@ import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
 import type {LimitRestrictedInfo} from '@calls/observers';
+import type {StyleProp, ViewStyle} from 'react-native';
 
 export interface Props {
+    containerStyle?: StyleProp<ViewStyle>;
     serverUrl: string;
     channelId: string;
     isACallInCurrentChannel: boolean;
@@ -32,7 +34,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     container: {
         alignItems: 'center',
         backgroundColor: changeOpacity(theme.buttonBg, 0.08),
-        borderRadius: 4,
+        borderRadius: 12,
         flex: 1,
         maxHeight: OPTIONS_HEIGHT,
         justifyContent: 'center',
@@ -50,6 +52,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
 }));
 
 const ChannelInfoStartCallButton = ({
+    containerStyle,
     serverUrl,
     channelId,
     isACallInCurrentChannel,
@@ -120,6 +123,7 @@ const ChannelInfoStartCallButton = ({
 
     return (
         <OptionBox
+            containerStyle={containerStyle}
             onPress={onPress}
             text={text}
             iconName={icon}

@@ -8,6 +8,8 @@ import {useTheme} from '@context/theme';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
+import SettingCard from './card';
+
 import type {MessageDescriptor} from 'react-intl';
 
 type SectionText = {
@@ -31,21 +33,19 @@ type SettingBlockProps = {
 const getStyleSheet = makeStyleSheetFromTheme((theme) => {
     return {
         container: {
-            marginBottom: 30,
-        },
-        contentContainerStyle: {
-            marginBottom: 0,
+            marginBottom: 24,
         },
         header: {
-            color: theme.centerChannelColor,
-            ...typography('Heading', 300, 'SemiBold'),
+            color: changeOpacity(theme.centerChannelColor, 0.64),
+            ...typography('Body', 100, 'SemiBold'),
             marginBottom: 8,
-            marginTop: 12,
+            marginHorizontal: 16,
         },
         footer: {
-            marginTop: 10,
-            fontSize: 12,
-            color: changeOpacity(theme.centerChannelColor, 0.5),
+            marginTop: 8,
+            marginHorizontal: 16,
+            ...typography('Body', 75),
+            color: changeOpacity(theme.centerChannelColor, 0.64),
         },
     };
 });
@@ -70,9 +70,9 @@ const SettingBlock = ({
                 style={[styles.header, headerStyles]}
             />
             }
-            <View style={[styles.contentContainerStyle, containerStyles]}>
+            <SettingCard style={containerStyles}>
                 {children}
-            </View>
+            </SettingCard>
             {(footerText && !disableFooter) &&
             <FormattedText
                 defaultMessage={footerText.defaultMessage}

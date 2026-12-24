@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import React, {useCallback, useEffect, useState} from 'react';
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle} from 'react-native';
 import Animated, {Easing, interpolate, interpolateColor, useAnimatedStyle, useSharedValue, withTiming} from 'react-native-reanimated';
 import {scheduleOnRN} from 'react-native-worklets';
 
@@ -18,6 +18,7 @@ type OptionBoxProps = {
     animatedColor: string;
     animatedIconName: CompassIconName;
     animatedText: string;
+    containerStyle?: StyleProp<ViewStyle>;
     iconName: CompassIconName;
     onAnimationEnd?: () => void;
     onPress: () => void;
@@ -29,7 +30,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     container: {
-        borderRadius: 4,
+        borderRadius: 12,
         flex: 1,
         maxHeight: OPTIONS_HEIGHT,
         minWidth: 60,
@@ -51,7 +52,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
 
 const AnimatedOptionBox = ({
     animatedBackgroundColor, animatedColor, animatedIconName, animatedText,
-    iconName, onAnimationEnd, onPress, testID, text,
+    containerStyle, iconName, onAnimationEnd, onPress, testID, text,
 }: OptionBoxProps) => {
     const theme = useTheme();
     const styles = getStyleSheet(theme);
@@ -122,7 +123,7 @@ const AnimatedOptionBox = ({
             testID={testID}
         >
             {({pressed}) => (
-                <View style={[styles.container, styles.background, pressed && {backgroundColor: changeOpacity(theme.buttonBg, 0.16)}]}>
+                <View style={[styles.container, styles.background, containerStyle, pressed && {backgroundColor: changeOpacity(theme.buttonBg, 0.16)}]}>
                     <Animated.View style={[styles.container, backgroundStyle]}>
                         <Animated.View style={[StyleSheet.absoluteFill, styles.center, optionStyle]}>
                             <CompassIcon

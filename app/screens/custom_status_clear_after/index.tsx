@@ -16,7 +16,8 @@ import useAndroidHardwareBackHandler from '@hooks/android_back_handler';
 import {observeCurrentUser} from '@queries/servers/user';
 import {navigateBack} from '@screens/navigation';
 import CallbackStore from '@store/callback_store';
-import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {makeStyleSheetFromTheme} from '@utils/theme';
+import {getGroupedColors} from '@utils/theme/grouped';
 
 import ClearAfterMenuItem from './components/clear_after_menu_item';
 
@@ -34,18 +35,16 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
     return {
         container: {
             flex: 1,
-            backgroundColor: changeOpacity(theme.centerChannelColor, 0.03),
+            backgroundColor: getGroupedColors(theme).background,
+            paddingHorizontal: 16,
         },
         mainView: {
             flex: 1,
-            paddingTop: 32,
-            paddingBottom: 32,
+            paddingVertical: 24,
         },
         block: {
-            borderBottomColor: changeOpacity(theme.centerChannelColor, 0.1),
-            borderBottomWidth: 1,
-            borderTopColor: changeOpacity(theme.centerChannelColor, 0.1),
-            borderTopWidth: 1,
+            borderRadius: 12,
+            overflow: 'hidden',
         },
     };
 });

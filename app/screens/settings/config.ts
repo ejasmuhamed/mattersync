@@ -3,6 +3,7 @@
 
 import {defineMessages, type IntlShape} from 'react-intl';
 
+import {ACCOUNT_OUTLINE_IMAGE} from '@constants/profile';
 import {typography} from '@utils/typography';
 
 import type {CompassIconName} from '@components/compass_icon';
@@ -25,6 +26,10 @@ type SettingConfigDetails = {
 }
 
 const messages = defineMessages({
+    profile: {
+        defaultMessage: 'Your Profile',
+        id: 'account.your_profile',
+    },
     download_logs: {
         defaultMessage: 'Download app logs',
         id: 'general_settings.download_logs',
@@ -88,6 +93,12 @@ const messages = defineMessages({
 });
 
 export const SettingOptionConfig: Record<string, SettingConfigDetails> = {
+    profile: {
+        defaultMessage: messages.profile.defaultMessage,
+        id: messages.profile.id,
+        icon: ACCOUNT_OUTLINE_IMAGE,
+        testID: messages.profile.id,
+    },
     notification: {
         defaultMessage: messages.notifications.defaultMessage,
         id: messages.notifications.id,
@@ -115,16 +126,19 @@ export const SettingOptionConfig: Record<string, SettingConfigDetails> = {
     help: {
         defaultMessage: messages.help.defaultMessage,
         id: messages.help.id,
+        icon: 'help-circle-outline',
         testID: messages.help.id,
     },
     report_problem: {
         defaultMessage: messages.report_problem.defaultMessage,
         id: messages.report_problem.id,
+        icon: 'alert-circle-outline',
         testID: messages.report_problem.id,
     },
     download_logs: {
         defaultMessage: messages.download_logs.defaultMessage,
         id: messages.download_logs.id,
+        icon: 'download-outline',
         testID: messages.download_logs.id,
     },
 };

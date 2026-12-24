@@ -28,11 +28,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     link: {
         color: theme.linkColor,
         overflow: 'hidden',
-        flex: 2,
         ...typography('Body', 200),
-    },
-    button: {
-        flex: 2,
     },
 }));
 
@@ -59,7 +55,6 @@ const UserProfileLink = ({description, linkType, testID, title, userId}: Props) 
     return (
         <TouchableOpacity
             onPress={openURL}
-            style={styles.button}
         >
             <Text
                 style={styles.link}

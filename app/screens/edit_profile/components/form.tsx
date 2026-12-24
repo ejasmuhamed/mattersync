@@ -5,6 +5,8 @@ import React, {useCallback, useMemo} from 'react';
 import {defineMessages, type MessageDescriptor, useIntl} from 'react-intl';
 import {Keyboard, StyleSheet, View} from 'react-native';
 
+import MenuDivider from '@components/menu_divider';
+import SettingCard from '@components/settings/card';
 import {useTheme} from '@context/theme';
 import useFieldRefs from '@hooks/field_refs';
 import {getErrorMessage} from '@utils/errors';
@@ -67,12 +69,9 @@ const FIELDS: {[id: string]: MessageDescriptor} = defineMessages({
 });
 
 const styles = StyleSheet.create({
-    footer: {
-        height: 40,
-        width: '100%',
-    },
-    separator: {
-        height: 15,
+    card: {
+        marginBottom: 24,
+        marginHorizontal: 16,
     },
 });
 
@@ -218,7 +217,8 @@ const ProfileForm = ({
         }
     }), [canSave, userProfileFields, submitUser, getRef]);
 
-    const hasDisabledFields = Object.values(userProfileFields).filter((field) => field.isDisabled).length > 0;
+    // The email field explains on its own why it can't be changed.
+    const hasDisabledFields = Object.entries(userProfileFields).some(([key, field]) => key !== EMAIL_FIELD && field.isDisabled);
 
     const fieldConfig: FieldConfig = {
         blurOnSubmit: false,
@@ -268,7 +268,6 @@ const ProfileForm = ({
             onChange={onUpdateField}
             onFocusNextField={onFocusNextField}
             theme={theme}
-            isTablet={Boolean(isTablet)}
         />);
 
     const renderCustomAttribute = (key: string, notLast: boolean) => {
@@ -320,20 +319,26 @@ const ProfileForm = ({
         return renderStandardAttribute(key, notLast);
     };
 
-    const renderAllAttributes = formKeys.map((key, index) => {
-        const notLast = index < (formKeys.length - 1);
-        return (
-            <View key={key}>
-                {renderAttribute(key, notLast)}
-                {notLast && <View style={styles.separator}/>}
-            </View>);
-    });
+    const lastKey = formKeys[formKeys.length - 1];
+    const renderCard = (keys: string[]) => (keys.length > 0 &&
+        <SettingCard style={styles.card}>
+            {keys.map((key) => (
+                <View key={key}>
+                    {renderAttribute(key, key !== lastKey)}
+                    <MenuDivider
+                        marginBottom={0}
+                        marginTop={0}
+                    />
+                </View>
+            ))}
+        </SettingCard>
+    );
 
     return (
         <>
             {hasDisabledFields && <DisabledFields isTablet={isTablet}/>}
-            {renderAllAttributes}
-            <View style={styles.footer}/>
+            {renderCard(formKeys.filter((key) => !key.startsWith(CUSTOM_ATTRS_PREFIX)))}
+            {renderCard(formKeys.filter((key) => key.startsWith(CUSTOM_ATTRS_PREFIX)))}
         </>
     );
 };

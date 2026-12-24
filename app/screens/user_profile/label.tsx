@@ -5,7 +5,7 @@ import React from 'react';
 import {Text, View} from 'react-native';
 
 import {useTheme} from '@context/theme';
-import {makeStyleSheetFromTheme} from '@utils/theme';
+import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
 import UserProfileLink from './label_link';
@@ -20,22 +20,18 @@ type Props = {
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     container: {
-        marginVertical: 8,
-        flexDirection: 'row',
-        alignItems: 'center',
+        borderBottomColor: changeOpacity(theme.centerChannelColor, 0.08),
+        borderBottomWidth: 1,
+        gap: 2,
+        paddingVertical: 8,
     },
     description: {
         color: theme.centerChannelColor,
-        flex: 2,
         ...typography('Body', 200),
     },
     title: {
-        color: theme.centerChannelColor,
-        flex: 1,
-        marginRight: 20,
-        height: '100%',
-        alignItems: 'flex-start',
-        ...typography('Body', 100, 'SemiBold'),
+        color: changeOpacity(theme.centerChannelColor, 0.64),
+        ...typography('Body', 75),
     },
 }));
 

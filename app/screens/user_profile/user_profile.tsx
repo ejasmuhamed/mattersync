@@ -53,9 +53,10 @@ type Props = {
 }
 
 const TITLE_HEIGHT = 118;
+const CENTERED_TITLE_HEIGHT = 200;
 const OPTIONS_HEIGHT = 82;
 const SINGLE_OPTION_HEIGHT = 68;
-const LABEL_HEIGHT = 58;
+const LABEL_HEIGHT = 60;
 const EXTRA_HEIGHT = 60;
 const MANAGE_ICON_HEIGHT = 72;
 
@@ -150,7 +151,7 @@ const UserProfile = ({
     const headerText = manageMode ? formatMessage(messages.manageMember) : undefined;
 
     const snapPoints = useMemo(() => {
-        let title = TITLE_HEIGHT;
+        let title = headerText ? TITLE_HEIGHT : CENTERED_TITLE_HEIGHT;
 
         if (headerText) {
             title += HEADER_TEXT_HEIGHT;

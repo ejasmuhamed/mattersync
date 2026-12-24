@@ -1,8 +1,9 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import {useRoute} from '@react-navigation/native';
 import {useNavigation, useRouter} from 'expo-router';
-import React, {useEffect, useLayoutEffect} from 'react';
+import React, {useEffect, useLayoutEffect, useMemo} from 'react';
 import {Platform, View} from 'react-native';
 
 import NavigationButton from '@components/navigation_button';
@@ -178,6 +179,21 @@ export function getModalHeaderOptions(theme: Theme, onClose: () => void, testID?
             </View>
         ),
     };
+}
+
+/**
+ * Settings pages open either straight from the You tab, where they start the modal and need a
+ * close button, or from another settings page, where the regular back button applies.
+ */
+export function useSettingsHeaderOptions(testID: string): NativeStackNavigationOptions {
+    const theme = useTheme();
+    const navigation = useNavigation();
+    const route = useRoute();
+    const startsModal = navigation.getState()?.routes[0]?.key === route.key;
+
+    return useMemo(() => (
+        startsModal ? getModalHeaderOptions(theme, navigateBack, testID) : getHeaderOptions(theme)
+    ), [startsModal, testID, theme]);
 }
 
 export function getBottomSheetHeaderOptions(): NativeStackNavigationOptions {

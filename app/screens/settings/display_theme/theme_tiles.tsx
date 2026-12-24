@@ -43,7 +43,6 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
             marginBottom: 30,
             flexDirection: 'row',
             flexWrap: 'wrap',
-            backgroundColor: theme.centerChannelBg,
             gap: TILE_PADDING,
         },
     };
@@ -73,14 +72,14 @@ export const ThemeTile = ({
 
     const layoutStyle = useMemo(() => {
         const tilesPerLine = isTablet ? 4 : 2;
-        const fullWidth = deviceWidth - 40;
+        const fullWidth = deviceWidth - 32;
 
         return {
             container: {
-                width: (fullWidth / tilesPerLine) - TILE_PADDING,
+                width: (fullWidth - (TILE_PADDING * (tilesPerLine - 1))) / tilesPerLine,
             },
             thumbnail: {
-                width: (fullWidth / tilesPerLine) - (TILE_PADDING),
+                width: (fullWidth - (TILE_PADDING * (tilesPerLine - 1))) / tilesPerLine,
             },
         };
     }, [isTablet, deviceWidth]);

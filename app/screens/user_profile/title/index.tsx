@@ -71,6 +71,17 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     tablet: {
         marginTop: 20,
     },
+    centered: {
+        alignItems: 'center',
+        flexDirection: 'column',
+    },
+    centeredDetails: {
+        alignItems: 'center',
+        flex: 0,
+        marginLeft: 0,
+        marginTop: 12,
+        maxWidth: '100%',
+    },
 }));
 
 const UserProfileTitle = ({
@@ -146,7 +157,7 @@ const UserProfileTitle = ({
                     {headerText}
                 </Text>
             }
-            <View style={[styles.container, isTablet && styles.tablet]}>
+            <View style={[styles.container, !headerText && styles.centered, isTablet && styles.tablet]}>
                 <GalleryInit galleryIdentifier={galleryIdentifier}>
                     <Animated.View style={galleryStyles}>
                         <TouchableOpacity onPress={onGestureEvent}>
@@ -160,7 +171,7 @@ const UserProfileTitle = ({
                         </TouchableOpacity>
                     </Animated.View>
                 </GalleryInit>
-                <View style={styles.details}>
+                <View style={[styles.details, !headerText && styles.centeredDetails]}>
                     <UserProfileTag
                         isBot={user.isBot || Boolean(userIconOverride || usernameOverride)}
                         isChannelAdmin={isChannelAdmin}

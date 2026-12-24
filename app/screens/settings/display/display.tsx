@@ -4,6 +4,7 @@
 import React, {useCallback} from 'react';
 import {defineMessage, useIntl} from 'react-intl';
 
+import SettingBlock from '@components/settings/block';
 import SettingContainer from '@components/settings/container';
 import SettingItem from '@components/settings/item';
 import {Screens} from '@constants';
@@ -82,34 +83,36 @@ const Display = ({currentUser, hasMilitaryTimeFormat, isCRTEnabled, isCRTSwitchE
 
     return (
         <SettingContainer testID='display_settings'>
-            {isThemeSwitchingEnabled && (
+            <SettingBlock>
+                {isThemeSwitchingEnabled && (
+                    <SettingItem
+                        optionName='theme'
+                        onPress={goToThemeSettings}
+                        info={theme.type!}
+                        testID='display_settings.theme.option'
+                    />
+                )}
                 <SettingItem
-                    optionName='theme'
-                    onPress={goToThemeSettings}
-                    info={theme.type!}
-                    testID='display_settings.theme.option'
+                    optionName='clock'
+                    onPress={goToClockDisplaySettings}
+                    info={intl.formatMessage(hasMilitaryTimeFormat ? TIME_FORMAT[1] : TIME_FORMAT[0])}
+                    testID='display_settings.clock_display.option'
                 />
-            )}
-            <SettingItem
-                optionName='clock'
-                onPress={goToClockDisplaySettings}
-                info={intl.formatMessage(hasMilitaryTimeFormat ? TIME_FORMAT[1] : TIME_FORMAT[0])}
-                testID='display_settings.clock_display.option'
-            />
-            <SettingItem
-                optionName='timezone'
-                onPress={goToTimezoneSettings}
-                info={intl.formatMessage(timezone.useAutomaticTimezone ? TIMEZONE_FORMAT[0] : TIMEZONE_FORMAT[1])}
-                testID='display_settings.timezone.option'
-            />
-            {isCRTSwitchEnabled && (
                 <SettingItem
-                    optionName='crt'
-                    onPress={goToCRTSettings}
-                    info={intl.formatMessage(isCRTEnabled ? CRT_FORMAT[0] : CRT_FORMAT[1])}
-                    testID='display_settings.crt.option'
+                    optionName='timezone'
+                    onPress={goToTimezoneSettings}
+                    info={intl.formatMessage(timezone.useAutomaticTimezone ? TIMEZONE_FORMAT[0] : TIMEZONE_FORMAT[1])}
+                    testID='display_settings.timezone.option'
                 />
-            )}
+                {isCRTSwitchEnabled && (
+                    <SettingItem
+                        optionName='crt'
+                        onPress={goToCRTSettings}
+                        info={intl.formatMessage(isCRTEnabled ? CRT_FORMAT[0] : CRT_FORMAT[1])}
+                        testID='display_settings.crt.option'
+                    />
+                )}
+            </SettingBlock>
         </SettingContainer>
     );
 };

@@ -10,6 +10,7 @@ import CustomStatusExpiry from '@components/custom_status/custom_status_expiry';
 import FormattedText from '@components/formatted_text';
 import {CST} from '@constants/custom_status';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {getGroupedColors} from '@utils/theme/grouped';
 
 import type {Moment} from 'moment-timezone';
 
@@ -36,7 +37,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
         inputContainer: {
             justifyContent: 'center',
             height: 48,
-            backgroundColor: theme.centerChannelBg,
+            backgroundColor: getGroupedColors(theme).card,
         },
         expiryTime: {
             position: 'absolute',

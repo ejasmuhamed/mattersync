@@ -8,6 +8,7 @@ import {type Edge, SafeAreaView} from 'react-native-safe-area-context';
 import ChannelActions from '@components/channel_actions';
 import ChannelBookmarks from '@components/channel_bookmarks';
 import ChannelInfoAttributes from '@components/channel_info_attributes';
+import SettingCard from '@components/settings/card';
 import {General, Screens} from '@constants';
 import {useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
@@ -15,7 +16,8 @@ import useAndroidHardwareBackHandler from '@hooks/android_back_handler';
 import {useFetchRenderPermissions} from '@hooks/render_permissions';
 import {navigateBack} from '@screens/navigation';
 import {isTypeDMorGM} from '@utils/channel';
-import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {makeStyleSheetFromTheme} from '@utils/theme';
+import {getGroupedColors} from '@utils/theme/grouped';
 
 import ChannelInfoAppBindings from './app_bindings';
 import DestructiveOptions from './destructive_options';
@@ -42,16 +44,15 @@ const edges: Edge[] = ['bottom', 'left', 'right'];
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     content: {
-        paddingHorizontal: 20,
-        paddingBottom: 16,
+        paddingHorizontal: 16,
+        paddingBottom: 24,
     },
     flex: {
         flex: 1,
+        backgroundColor: getGroupedColors(theme).background,
     },
-    separator: {
-        height: 1,
-        backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
-        marginVertical: 8,
+    card: {
+        marginTop: 24,
     },
 }));
 
@@ -124,27 +125,29 @@ const ChannelInfo = ({
                     />
                     {!isDMorGM && <ChannelInfoAttributes channelId={channelId}/>}
                     <Extra channelId={channelId}/>
-                    <View style={styles.separator}/>
-                    <Options
-                        channelId={channelId}
-                        type={type}
-                        callsEnabled={isCallsEnabledInChannel}
-                        canManageMembers={canManageMembers}
-                        isCRTEnabled={isCRTEnabled}
-                        isPlaybooksEnabled={isPlaybooksEnabled}
-                        hasChannelSettingsActions={hasChannelSettingsActions}
-                        isAutotranslationEnabledForThisChannel={isAutotranslationEnabledForThisChannel}
-                        channelDisplayName={channelDisplayName}
-                    />
-                    <View style={styles.separator}/>
-                    <ChannelInfoAppBindings
-                        channelId={channelId}
-                        serverUrl={serverUrl}
-                        dismissChannelInfo={onPressed}
-                    />
-                    <DestructiveOptions
-                        channelId={channelId}
-                    />
+                    <SettingCard style={styles.card}>
+                        <Options
+                            channelId={channelId}
+                            type={type}
+                            callsEnabled={isCallsEnabledInChannel}
+                            canManageMembers={canManageMembers}
+                            isCRTEnabled={isCRTEnabled}
+                            isPlaybooksEnabled={isPlaybooksEnabled}
+                            hasChannelSettingsActions={hasChannelSettingsActions}
+                            isAutotranslationEnabledForThisChannel={isAutotranslationEnabledForThisChannel}
+                            channelDisplayName={channelDisplayName}
+                        />
+                        <ChannelInfoAppBindings
+                            channelId={channelId}
+                            serverUrl={serverUrl}
+                            dismissChannelInfo={onPressed}
+                        />
+                    </SettingCard>
+                    <SettingCard style={styles.card}>
+                        <DestructiveOptions
+                            channelId={channelId}
+                        />
+                    </SettingCard>
                 </ScrollView>
             </SafeAreaView>
         </View>

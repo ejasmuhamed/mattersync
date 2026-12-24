@@ -5,6 +5,7 @@ import React, {useCallback, useMemo, useState} from 'react';
 import {useIntl} from 'react-intl';
 
 import {updateMe} from '@actions/remote/user';
+import SettingBlock from '@components/settings/block';
 import SettingContainer from '@components/settings/container';
 import SettingOption from '@components/settings/option';
 import SettingSeparator from '@components/settings/separator';
@@ -91,24 +92,26 @@ const DisplayTimezone = ({currentUser}: DisplayTimezoneProps) => {
 
     return (
         <SettingContainer testID='timezone_display_settings'>
-            <SettingOption
-                action={updateAutomaticTimezone}
-                description={toggleDesc}
-                label={intl.formatMessage({id: 'settings_display.timezone.automatically', defaultMessage: 'Set automatically'})}
-                selected={userTimezone.useAutomaticTimezone}
-                testID='timezone_display_settings.automatic.option'
-                type='toggle'
-            />
-            <SettingSeparator/>
-            {!userTimezone.useAutomaticTimezone && (
+            <SettingBlock>
                 <SettingOption
-                    action={goToSelectTimezone}
-                    info={getTimezoneRegion(userTimezone.manualTimezone)}
-                    label={intl.formatMessage({id: 'settings_display.timezone.manual', defaultMessage: 'Change timezone'})}
-                    testID='timezone_display_settings.manual.option'
-                    type='arrow'
+                    action={updateAutomaticTimezone}
+                    description={toggleDesc}
+                    label={intl.formatMessage({id: 'settings_display.timezone.automatically', defaultMessage: 'Set automatically'})}
+                    selected={userTimezone.useAutomaticTimezone}
+                    testID='timezone_display_settings.automatic.option'
+                    type='toggle'
                 />
-            )}
+                <SettingSeparator/>
+                {!userTimezone.useAutomaticTimezone && (
+                    <SettingOption
+                        action={goToSelectTimezone}
+                        info={getTimezoneRegion(userTimezone.manualTimezone)}
+                        label={intl.formatMessage({id: 'settings_display.timezone.manual', defaultMessage: 'Change timezone'})}
+                        testID='timezone_display_settings.manual.option'
+                        type='arrow'
+                    />
+                )}
+            </SettingBlock>
         </SettingContainer>
     );
 };

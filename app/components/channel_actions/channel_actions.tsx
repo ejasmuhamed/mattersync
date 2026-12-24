@@ -11,8 +11,10 @@ import FavoriteBox from '@components/channel_actions/favorite_box';
 import MutedBox from '@components/channel_actions/mute_box';
 import SetHeaderBox from '@components/channel_actions/set_header_box';
 import {useServerUrl} from '@context/server';
+import {useTheme} from '@context/theme';
 import {dismissBottomSheet} from '@screens/navigation';
 import {isDMChannel, isTypeDMorGM} from '@utils/channel';
+import {getGroupedColors} from '@utils/theme/grouped';
 
 type Props = {
     channelId: string;
@@ -46,6 +48,8 @@ const ChannelActions = ({
     testID,
 }: Props) => {
     const serverUrl = useServerUrl();
+    const theme = useTheme();
+    const boxStyle = inModal ? {backgroundColor: getGroupedColors(theme).card} : undefined;
 
     const onCopyLinkAnimationEnd = useCallback(() => {
         if (!inModal) {
@@ -62,12 +66,14 @@ const ChannelActions = ({
         <View style={styles.wrapper}>
             <FavoriteBox
                 channelId={channelId}
+                containerStyle={boxStyle}
                 showSnackBar={!inModal}
                 testID={testID}
             />
             <View style={styles.separator}/>
             <MutedBox
                 channelId={channelId}
+                containerStyle={boxStyle}
                 showSnackBar={!inModal}
                 testID={testID}
             />
@@ -75,6 +81,7 @@ const ChannelActions = ({
             {isDMOrGM &&
                 <SetHeaderBox
                     channelId={channelId}
+                    containerStyle={boxStyle}
                     inModal={inModal}
                     testID={`${testID}.set_header.action`}
                 />
@@ -82,6 +89,7 @@ const ChannelActions = ({
             {canManageMembers &&
                 <AddMembersBox
                     channelId={channelId}
+                    containerStyle={boxStyle}
                     inModal={inModal}
                     testID={`${testID}.add_members.action`}
                 />
@@ -91,6 +99,7 @@ const ChannelActions = ({
                     <View style={styles.separator}/>
                     <CopyChannelLinkBox
                         channelId={channelId}
+                        containerStyle={boxStyle}
                         onAnimationEnd={onCopyLinkAnimationEnd}
                         testID={`${testID}.copy_channel_link.action`}
                     />
@@ -100,6 +109,7 @@ const ChannelActions = ({
                 <>
                     <View style={styles.separator}/>
                     <ChannelInfoStartCallButton
+                        containerStyle={boxStyle}
                         serverUrl={serverUrl}
                         channelId={channelId}
                         dismissChannelInfo={dismissChannelInfo}

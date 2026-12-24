@@ -21,7 +21,6 @@ type Props = {
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     container: {
         alignItems: 'center',
-        flexDirection: 'row',
     },
     displayName: {
         flexDirection: 'row',
@@ -29,16 +28,18 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         alignItems: 'center',
     },
     position: {
-        color: changeOpacity(theme.centerChannelColor, 0.72),
+        color: changeOpacity(theme.centerChannelColor, 0.64),
+        textAlign: 'center',
         ...typography('Body', 200),
     },
     titleContainer: {
-        flex: 1,
-        marginLeft: 16,
+        alignItems: 'center',
+        marginTop: 12,
+        maxWidth: '100%',
     },
     title: {
         color: theme.centerChannelColor,
-        ...typography('Heading', 700, 'SemiBold'),
+        ...typography('Heading', 600, 'SemiBold'),
         flexShrink: 1,
     },
 }));
@@ -59,10 +60,10 @@ const DirectMessage = ({
         >
             <ProfilePicture
                 author={user}
-                size={64}
-                iconSize={64}
+                size={112}
+                iconSize={112}
                 showStatus={true}
-                statusSize={24}
+                statusSize={28}
                 testID={`${directMessageUserTestId}.profile_picture`}
             />
             <View style={styles.titleContainer}>

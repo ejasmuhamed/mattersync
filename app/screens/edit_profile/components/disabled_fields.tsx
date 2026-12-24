@@ -28,7 +28,7 @@ const DisabledFields = ({isTablet}: Props) => {
     const styles = getStyleSheet(theme);
 
     const containerStyle = useMemo(() => ({
-        paddingHorizontal: isTablet ? 42 : 20,
+        paddingHorizontal: isTablet ? 42 : 16,
         marginBottom: 16,
     }), [isTablet]);
 

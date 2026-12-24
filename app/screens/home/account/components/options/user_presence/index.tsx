@@ -6,6 +6,7 @@ import {useIntl} from 'react-intl';
 import {TouchableOpacity, View} from 'react-native';
 
 import {setStatus} from '@actions/remote/user';
+import CompassIcon from '@components/compass_icon';
 import FormattedText from '@components/formatted_text';
 import SlideUpPanelItem, {ITEM_HEIGHT} from '@components/slide_up_panel_item';
 import StatusLabel from '@components/status_label';
@@ -37,10 +38,15 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
         },
         body: {
             flexDirection: 'row',
-            marginTop: 18,
+            alignItems: 'center',
+            minHeight: 48,
         },
         spacer: {
+            flex: 1,
             marginLeft: 16,
+        },
+        arrow: {
+            color: changeOpacity(theme.centerChannelColor, 0.32),
         },
         listHeader: {
             marginBottom: 12,
@@ -169,6 +175,11 @@ const UserStatus = ({currentUser}: Props) => {
                 <StatusLabel
                     labelStyle={[styles.label, styles.spacer]}
                     status={currentUser.status}
+                />
+                <CompassIcon
+                    name='chevron-right'
+                    size={24}
+                    style={styles.arrow}
                 />
             </View>
         </TouchableOpacity>

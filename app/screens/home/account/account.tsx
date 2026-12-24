@@ -12,6 +12,7 @@ import {useTheme} from '@context/theme';
 import useAndroidHomeTabBackHandler from '@hooks/android_home_tab_back_handler';
 import {useIsTablet} from '@hooks/device';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {getGroupedColors} from '@utils/theme/grouped';
 
 import AccountOptions from './components/options';
 import AccountTabletView from './components/tablet_view';
@@ -27,17 +28,13 @@ type AccountScreenProps = {
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
     return {
-        flex: {
+        container: {
             flex: 1,
+            backgroundColor: getGroupedColors(theme).background,
         },
         flexRow: {
             flex: 1,
             flexDirection: 'row',
-        },
-        divider: {
-            backgroundColor: changeOpacity(theme.centerChannelColor, 0.2),
-            height: 1,
-            marginHorizontal: 15,
         },
         tabletContainer: {
             backgroundColor: theme.centerChannelBg,
@@ -47,7 +44,10 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
             borderLeftWidth: 1,
             borderLeftColor: changeOpacity(theme.centerChannelColor, 0.16),
         },
-        totalHeight: {height: '100%'},
+        content: {
+            paddingHorizontal: 16,
+            paddingBottom: 24,
+        },
     };
 });
 
@@ -93,10 +93,11 @@ const AccountScreen = ({currentUser, enableCustomUserStatuses, showFullName}: Ac
         <ScrollView
             alwaysBounceVertical={false}
             style={tabletSidebarStyle}
-            contentContainerStyle={styles.totalHeight}
+            contentContainerStyle={[styles.content, {paddingTop: insets.top + 16}]}
             testID='account.scroll_view'
         >
             <AccountUserInfo
+                isTablet={isTablet}
                 user={currentUser}
                 showFullName={showFullName}
                 theme={theme}
@@ -105,27 +106,22 @@ const AccountScreen = ({currentUser, enableCustomUserStatuses, showFullName}: Ac
                 enableCustomUserStatuses={enableCustomUserStatuses}
                 isTablet={isTablet}
                 user={currentUser}
-                theme={theme}
             />
         </ScrollView>
     ) : null;
 
     return (
         <View
-            style={styles.flex}
+            style={styles.container}
             testID='account.screen'
         >
-            <View style={[{height: insets.top, flexDirection: 'row', backgroundColor: theme.sidebarBg}]}>
-                <View style={[styles.flex, tabletSidebarStyle]}/>
-                {isTablet && <View style={styles.tabletContainer}/>}
-            </View>
             <Animated.View
                 onLayout={onLayout}
                 style={[styles.flexRow, animated]}
             >
                 {content}
                 {isTablet &&
-                    <View style={[styles.tabletContainer, styles.tabletDivider]}>
+                    <View style={[styles.tabletContainer, styles.tabletDivider, {paddingTop: insets.top}]}>
                         <AccountTabletView/>
                     </View>
                 }

@@ -7,6 +7,7 @@ import {View} from 'react-native';
 import FormattedText from '@components/formatted_text';
 import CustomStatusSuggestion from '@screens/custom_status/components/custom_status_suggestion';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {typography} from '@utils/typography';
 
 type Props = {
     onHandleClear: (status: UserCustomStatus) => void;
@@ -18,20 +19,17 @@ type Props = {
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
     return {
         separator: {
-            marginTop: 32,
+            marginTop: 24,
         },
         title: {
-            fontSize: 17,
-            marginBottom: 12,
-            color: changeOpacity(theme.centerChannelColor, 0.5),
+            ...typography('Body', 100, 'SemiBold'),
+            marginBottom: 8,
+            color: changeOpacity(theme.centerChannelColor, 0.64),
             marginLeft: 16,
-            textTransform: 'uppercase',
         },
         block: {
-            borderBottomColor: changeOpacity(theme.centerChannelColor, 0.1),
-            borderBottomWidth: 1,
-            borderTopColor: changeOpacity(theme.centerChannelColor, 0.1),
-            borderTopWidth: 1,
+            borderRadius: 12,
+            overflow: 'hidden',
         },
     };
 });

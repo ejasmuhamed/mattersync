@@ -8,9 +8,9 @@ import {View} from 'react-native';
 import {fetchStatusInBatch, updateMe} from '@actions/remote/user';
 import FloatingTextInput from '@components/floating_input/floating_text_input_label';
 import FormattedText from '@components/formatted_text';
+import SettingCard from '@components/settings/card';
 import SettingContainer from '@components/settings/container';
 import SettingOption from '@components/settings/option';
-import SettingSeparator from '@components/settings/separator';
 import {General, Screens} from '@constants';
 import {useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
@@ -85,14 +85,15 @@ const NotificationAutoResponder = ({currentUser}: NotificationAutoResponderProps
     return (
         <SettingContainer testID='auto_responder_notification_settings'>
             <View style={styles.container}>
-                <SettingOption
-                    label={intl.formatMessage({id: 'notification_settings.auto_responder.to.enable', defaultMessage: 'Enable automatic replies'})}
-                    action={setAutoResponderActive}
-                    testID='auto_responder_notification_settings.enable_automatic_replies.option'
-                    type='toggle'
-                    selected={autoResponderActive}
-                />
-                <SettingSeparator/>
+                <SettingCard>
+                    <SettingOption
+                        label={intl.formatMessage({id: 'notification_settings.auto_responder.to.enable', defaultMessage: 'Enable automatic replies'})}
+                        action={setAutoResponderActive}
+                        testID='auto_responder_notification_settings.enable_automatic_replies.option'
+                        type='toggle'
+                        selected={autoResponderActive}
+                    />
+                </SettingCard>
                 {autoResponderActive && (
                     <FloatingTextInput
                         label={intl.formatMessage(label)}

@@ -7,6 +7,7 @@ import React, {useCallback} from 'react';
 import {useIntl} from 'react-intl';
 import {Platform, StyleSheet, Text, View} from 'react-native';
 
+import ChatAvatar from '@components/chat_avatar';
 import SlideUpPanelItem, {ITEM_HEIGHT} from '@components/slide_up_panel_item';
 import {SNACK_BAR_TYPE} from '@constants/snack_bar';
 import {ANDROID_33, OS_VERSION} from '@constants/versions';
@@ -17,19 +18,28 @@ import {showSnackBar} from '@utils/snack_bar';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
+import type ChannelModel from '@typings/database/models/servers/channel';
+
 type Props = {
+    channel?: ChannelModel;
     displayName?: string;
     purpose?: string;
 }
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
+    avatar: {
+        alignItems: 'center',
+        marginBottom: 12,
+    },
     title: {
         color: theme.centerChannelColor,
-        ...typography('Heading', 700, 'SemiBold'),
+        textAlign: 'center',
+        ...typography('Heading', 600, 'SemiBold'),
     },
     purpose: {
         color: changeOpacity(theme.centerChannelColor, 0.72),
         marginTop: 8,
+        textAlign: 'center',
         ...typography('Body', 200),
     },
 }));
@@ -40,7 +50,7 @@ const style = StyleSheet.create({
     },
 });
 
-const PublicPrivate = ({displayName, purpose}: Props) => {
+const PublicPrivate = ({channel, displayName, purpose}: Props) => {
     const intl = useIntl();
     const theme = useTheme();
     const managedConfig = useManagedConfig<ManagedConfig>();
@@ -86,6 +96,14 @@ const PublicPrivate = ({displayName, purpose}: Props) => {
 
     return (
         <>
+            {channel &&
+            <View style={styles.avatar}>
+                <ChatAvatar
+                    channel={channel}
+                    size={96}
+                />
+            </View>
+            }
             <Text
                 style={styles.title}
                 testID={`${publicPrivateTestId}.display_name`}

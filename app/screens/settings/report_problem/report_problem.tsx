@@ -39,9 +39,7 @@ const ReportProblem = ({
             <SettingItem
                 onPress={onPress}
                 optionName='download_logs'
-                separator={false}
                 testID='settings.download_logs.option'
-                type='link'
             />
         );
     }
@@ -54,9 +52,7 @@ const ReportProblem = ({
         <SettingItem
             onPress={onPress}
             optionName='report_problem'
-            separator={false}
             testID='settings.report_problem.option'
-            type='link'
         />
     );
 };

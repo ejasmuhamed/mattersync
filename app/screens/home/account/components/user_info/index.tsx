@@ -2,84 +2,99 @@
 // See LICENSE.txt for license information.
 
 import React from 'react';
-import {Text, View} from 'react-native';
+import {useIntl} from 'react-intl';
+import {Pressable, Text} from 'react-native';
 
 import ProfilePicture from '@components/profile_picture';
-import {makeStyleSheetFromTheme} from '@utils/theme';
+import usePressableOpacityStyle from '@hooks/use_pressable_opacity';
+import {openEditProfile} from '@screens/home/account/utils';
+import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {getGroupedColors} from '@utils/theme/grouped';
+import {typography} from '@utils/typography';
 
 import type UserModel from '@typings/database/models/servers/user';
 
 type Props = {
+    isTablet: boolean;
     user: UserModel;
     showFullName: boolean;
     theme: Theme;
 };
 
+const PICTURE_SIZE = 112;
+
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
+    const {background} = getGroupedColors(theme);
+
     return {
         container: {
-            backgroundColor: theme.sidebarBg,
-            paddingBottom: 20,
-            top: 0,
-            paddingTop: 22,
-            paddingLeft: 20,
+            alignItems: 'center',
+            paddingBottom: 24,
         },
-        statusStyle: {
-            right: 10,
-            bottom: 10,
-            borderColor: theme.sidebarBg,
-            backgroundColor: theme.sidebarBg,
+        status: {
+            right: 6,
+            bottom: 6,
+            borderColor: background,
+            backgroundColor: background,
         },
-        textFullName: {
-            fontSize: 28,
-            lineHeight: 36,
-            color: theme.sidebarText,
-            fontFamily: 'Metropolis-SemiBold',
-            marginTop: 16,
+        name: {
+            color: theme.centerChannelColor,
+            marginTop: 12,
+            textAlign: 'center',
+            ...typography('Heading', 700, 'SemiBold'),
         },
-        textUserName: {
-            fontSize: 16,
-            lineHeight: 24,
-            color: theme.sidebarText,
-            fontFamily: 'OpenSans',
-            marginTop: 4,
+        username: {
+            color: changeOpacity(theme.centerChannelColor, 0.64),
+            marginTop: 2,
+            textAlign: 'center',
+            ...typography('Body', 200),
         },
     };
 });
 
-const AccountUserInfo = ({user, showFullName, theme}: Props) => {
+const AccountUserInfo = ({isTablet, user, showFullName, theme}: Props) => {
+    const intl = useIntl();
     const styles = getStyleSheet(theme);
+    const pressableStyle = usePressableOpacityStyle(styles.container);
     const nickName = user.nickname ? ` (${user.nickname})` : '';
-    const title = `${user.firstName} ${user.lastName}${nickName}`;
-    const userName = `@${user.username}`;
-    const accountUserInfoTestId = `account.user_info.${user.id}`;
+    const fullName = `${user.firstName} ${user.lastName}${nickName}`.trim();
+    const showName = showFullName && Boolean(fullName);
+    const testID = `account.user_info.${user.id}`;
 
     return (
-        <View style={styles.container}>
+        <Pressable
+            accessibilityHint={intl.formatMessage({id: 'account.your_profile', defaultMessage: 'Your Profile'})}
+            accessibilityRole='button'
+            onPress={() => openEditProfile(isTablet)}
+            style={pressableStyle}
+            testID={testID}
+        >
             <ProfilePicture
-                size={120}
+                size={PICTURE_SIZE}
                 iconSize={28}
                 showStatus={true}
                 author={user}
-                statusStyle={styles.statusStyle}
+                statusStyle={styles.status}
                 statusSize={24}
-                testID={`${accountUserInfoTestId}.profile_picture`}
+                testID={`${testID}.profile_picture`}
             />
-            {showFullName &&
+            {showName &&
             <Text
-                style={styles.textFullName}
-                testID={`${accountUserInfoTestId}.display_name`}
+                numberOfLines={2}
+                style={styles.name}
+                testID={`${testID}.display_name`}
             >
-                {title}
+                {fullName}
             </Text>
             }
             <Text
-                style={showFullName ? styles.textUserName : styles.textFullName}
-                testID={`${accountUserInfoTestId}.username`}
+                numberOfLines={1}
+                style={showName ? styles.username : styles.name}
+                testID={`${testID}.username`}
             >
-                {`${userName}`}
+                {`@${user.username}`}
             </Text>
-        </View>
+        </Pressable>
     );
 };
 

@@ -8,6 +8,7 @@ import {Platform, TextInput, View} from 'react-native';
 import ClearButton from '@components/custom_status/clear_button';
 import {CUSTOM_STATUS_TEXT_CHARACTER_LIMIT} from '@constants/custom_status';
 import {changeOpacity, getKeyboardAppearanceFromTheme, makeStyleSheetFromTheme} from '@utils/theme';
+import {getGroupedColors} from '@utils/theme/grouped';
 import {typography} from '@utils/typography';
 
 import CustomStatusEmoji from './custom_status_emoji';
@@ -50,7 +51,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
             justifyContent: 'center',
             alignItems: 'center',
             height: 80,
-            backgroundColor: theme.centerChannelBg,
+            backgroundColor: getGroupedColors(theme).card,
             flexDirection: 'row',
         },
     };

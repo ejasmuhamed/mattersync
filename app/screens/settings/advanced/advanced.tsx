@@ -5,6 +5,7 @@ import React, {useCallback, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {Alert, Pressable, type PressableStateCallbackType} from 'react-native';
 
+import SettingBlock from '@components/settings/block';
 import SettingContainer from '@components/settings/container';
 import SettingOption from '@components/settings/option';
 import SettingSeparator from '@components/settings/separator';
@@ -84,34 +85,36 @@ const AdvancedSettings = ({
 
     return (
         <SettingContainer testID='advanced_settings'>
-            <Pressable
-                onPress={onPressDeleteData}
-                disabled={!hasData}
-                style={pressedStyleFn}
-            >
-                <SettingOption
-                    destructive={true}
-                    icon='trash-can-outline'
-                    info={getFormattedFileSize(dataSize || 0)}
-                    label={intl.formatMessage({id: 'settings.advanced.delete_data', defaultMessage: 'Delete local files'})}
-                    testID='advanced_settings.delete_data.option'
-                    type='none'
-                />
-                <SettingSeparator/>
-            </Pressable>
-            {isDevMode && (
+            <SettingBlock>
                 <Pressable
-                    onPress={onPressComponentLibrary}
-                    style={pressedStyleDevFn}
+                    onPress={onPressDeleteData}
+                    disabled={!hasData}
+                    style={pressedStyleFn}
                 >
                     <SettingOption
-                        label={intl.formatMessage({id: 'settings.advanced.component_library', defaultMessage: 'Component library'})}
-                        testID='advanced_settings.component_library.option'
+                        destructive={true}
+                        icon='trash-can-outline'
+                        info={getFormattedFileSize(dataSize || 0)}
+                        label={intl.formatMessage({id: 'settings.advanced.delete_data', defaultMessage: 'Delete local files'})}
+                        testID='advanced_settings.delete_data.option'
                         type='none'
                     />
                     <SettingSeparator/>
                 </Pressable>
-            )}
+                {isDevMode && (
+                    <Pressable
+                        onPress={onPressComponentLibrary}
+                        style={pressedStyleDevFn}
+                    >
+                        <SettingOption
+                            label={intl.formatMessage({id: 'settings.advanced.component_library', defaultMessage: 'Component library'})}
+                            testID='advanced_settings.component_library.option'
+                            type='none'
+                        />
+                        <SettingSeparator/>
+                    </Pressable>
+                )}
+            </SettingBlock>
         </SettingContainer>
     );
 };

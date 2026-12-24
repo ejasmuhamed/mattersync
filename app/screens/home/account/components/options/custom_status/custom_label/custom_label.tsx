@@ -24,13 +24,8 @@ type CustomLabelProps = {
 
 const getStyleSheet = makeStyleSheetFromTheme((theme) => {
     return {
-        clearButton: {
-            position: 'absolute',
-            top: 4,
-            right: 14,
-        },
         customStatusTextContainer: {
-            width: '70%',
+            flex: 1,
             marginLeft: 16,
         },
         customStatusExpiryText: {
@@ -39,9 +34,6 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
             color: changeOpacity(theme.centerChannelColor, 0.35),
         },
         retryMessage: {
-            position: 'absolute',
-            top: 25,
-            left: 40,
             color: theme.errorTextColor,
             ...typography('Body', 100),
         },
@@ -70,17 +62,17 @@ const CustomLabel = ({customStatus, isCustomStatusExpirySupported, isStatusSet, 
                         testID={`account.custom_status.custom_status_duration.${customStatus.duration}.custom_status_expiry`}
                     />
                 )}
+                {showRetryMessage && (
+                    <FormattedText
+                        id={'custom_status.failure_message'}
+                        defaultMessage='Failed to update status. Try again'
+                        style={styles.retryMessage}
+                        testID='account.custom_status.failure_message'
+                    />
+                )}
             </View>
-            {showRetryMessage && (
-                <FormattedText
-                    id={'custom_status.failure_message'}
-                    defaultMessage='Failed to update status. Try again'
-                    style={styles.retryMessage}
-                    testID='account.custom_status.failure_message'
-                />
-            )}
             {isStatusSet && (
-                <View style={styles.clearButton}>
+                <View>
                     <ClearButton
                         handlePress={onClearCustomStatus}
                         theme={theme}

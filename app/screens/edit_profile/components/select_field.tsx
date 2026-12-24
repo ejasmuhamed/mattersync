@@ -3,30 +3,19 @@
 
 import React, {useCallback, useMemo} from 'react';
 import {useIntl} from 'react-intl';
-import {View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 
 import AutocompleteSelector from '@components/autocomplete_selector';
 import {Screens} from '@constants';
-import {useTheme} from '@context/theme';
-import {useIsTablet} from '@hooks/device';
 import {logError} from '@utils/log';
-import {makeStyleSheetFromTheme} from '@utils/theme';
 import {getSelectedOptionIds} from '@utils/user';
 
 import type {SelectFieldProps} from '@typings/screens/edit_profile';
 
-const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
-    return {
-        container: {
-            marginVertical: 8,
-            paddingHorizontal: 20,
-            width: '100%',
-            backgroundColor: theme.centerChannelBg,
-        },
-        tabletContainer: {
-            paddingHorizontal: 42,
-        },
-    };
+const styles = StyleSheet.create({
+    container: {
+        paddingVertical: 10,
+    },
 });
 
 const SelectField = ({
@@ -41,10 +30,7 @@ const SelectField = ({
     isOptional = false,
     isMultiselect = false,
 }: SelectFieldProps) => {
-    const theme = useTheme();
     const intl = useIntl();
-    const isTablet = useIsTablet();
-    const styles = getStyleSheet(theme);
 
     let formattedLabel = label;
     if (isOptional) {
@@ -98,11 +84,6 @@ const SelectField = ({
         onFocusNextField(fieldKey);
     }, [fieldKey, onValueChange, onFocusNextField]);
 
-    const containerStyle = useMemo(() => [
-        styles.container,
-        isTablet && styles.tabletContainer,
-    ], [isTablet, styles]);
-
     const placeholder = useMemo(() => {
         if (isMultiselect) {
             return intl.formatMessage({
@@ -118,7 +99,7 @@ const SelectField = ({
 
     return (
         <View
-            style={containerStyle}
+            style={styles.container}
             testID={testID}
         >
             <AutocompleteSelector

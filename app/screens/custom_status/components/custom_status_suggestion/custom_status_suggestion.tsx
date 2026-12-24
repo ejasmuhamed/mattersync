@@ -11,6 +11,7 @@ import Emoji from '@components/emoji';
 import {CST} from '@constants/custom_status';
 import {usePreventDoubleTap} from '@hooks/utils';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {getGroupedColors} from '@utils/theme/grouped';
 import {typography} from '@utils/typography';
 
 type Props = {
@@ -29,7 +30,7 @@ type Props = {
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
     return {
         container: {
-            backgroundColor: theme.centerChannelBg,
+            backgroundColor: getGroupedColors(theme).card,
             flexDirection: 'row',
             minHeight: 50,
             alignItems: 'center',

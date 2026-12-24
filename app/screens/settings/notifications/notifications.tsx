@@ -6,6 +6,7 @@ import {defineMessages, useIntl} from 'react-intl';
 import {Notifications as RNNotifications} from 'react-native-notifications';
 
 import {getCallsConfig} from '@calls/state';
+import SettingBlock from '@components/settings/block';
 import SettingContainer from '@components/settings/container';
 import SettingItem from '@components/settings/item';
 import {General, Screens} from '@constants';
@@ -131,39 +132,41 @@ const Notifications = ({
                 <NotificationsDisabledNotice
                     testID='notifications-disabled-notice'
                 />}
-            <SettingItem
-                onPress={goToNotificationSettingsMentions}
-                optionName='mentions'
-                label={intl.formatMessage(isCRTEnabled ? mentionTexts.callsOn : mentionTexts.callsOff)}
-                testID='notification_settings.mentions.option'
-            />
-            <SettingItem
-                optionName='push_notification'
-                onPress={goToNotificationSettingsPush}
-                testID='notification_settings.push_notifications.option'
-            />
-            {callsRingingEnabled &&
+            <SettingBlock>
                 <SettingItem
-                    optionName='call_notification'
-                    onPress={goToNotificationSettingsCall}
-                    info={intl.formatMessage(callsNotificationsOn ? mentionTexts.callsOn : mentionTexts.callsOff)}
-                    testID='notification_settings.call_notifications.option'
+                    onPress={goToNotificationSettingsMentions}
+                    optionName='mentions'
+                    label={intl.formatMessage(isCRTEnabled ? mentionTexts.crtOn : mentionTexts.crtOff)}
+                    testID='notification_settings.mentions.option'
                 />
-            }
-            <SettingItem
-                optionName='email'
-                onPress={goToEmailSettings}
-                info={intl.formatMessage(getEmailIntervalTexts(emailIntervalPref))}
-                testID='notification_settings.email_notifications.option'
-            />
-            {enableAutoResponder && (
                 <SettingItem
-                    onPress={goToNotificationAutoResponder}
-                    optionName='automatic_dm_replies'
-                    info={currentUser?.status === General.OUT_OF_OFFICE && notifyProps.auto_responder_active === 'true' ? 'On' : 'Off'}
-                    testID='notification_settings.automatic_replies.option'
+                    optionName='push_notification'
+                    onPress={goToNotificationSettingsPush}
+                    testID='notification_settings.push_notifications.option'
                 />
-            )}
+                {callsRingingEnabled &&
+                    <SettingItem
+                        optionName='call_notification'
+                        onPress={goToNotificationSettingsCall}
+                        info={intl.formatMessage(callsNotificationsOn ? mentionTexts.callsOn : mentionTexts.callsOff)}
+                        testID='notification_settings.call_notifications.option'
+                    />
+                }
+                <SettingItem
+                    optionName='email'
+                    onPress={goToEmailSettings}
+                    info={intl.formatMessage(getEmailIntervalTexts(emailIntervalPref))}
+                    testID='notification_settings.email_notifications.option'
+                />
+                {enableAutoResponder && (
+                    <SettingItem
+                        onPress={goToNotificationAutoResponder}
+                        optionName='automatic_dm_replies'
+                        info={currentUser?.status === General.OUT_OF_OFFICE && notifyProps.auto_responder_active === 'true' ? 'On' : 'Off'}
+                        testID='notification_settings.automatic_replies.option'
+                    />
+                )}
+            </SettingBlock>
             <SendTestNotificationNotice
                 serverVersion={serverVersion}
                 userId={currentUser?.id || ''}

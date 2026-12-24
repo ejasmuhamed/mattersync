@@ -104,16 +104,18 @@ const NotificationCall = ({currentUser}: Props) => {
 
     return (
         <SettingContainer testID='call_notification_settings'>
-            <SettingOption
-                label={intl.formatMessage({
-                    id: 'notification_settings.calls.enable_sound',
-                    defaultMessage: 'Notification sound for incoming calls',
-                })}
-                action={selectNotificationOnOff}
-                testID='notification_settings.calls.enable_sound.option'
-                type='toggle'
-                selected={callsMobileSound}
-            />
+            <SettingBlock>
+                <SettingOption
+                    label={intl.formatMessage({
+                        id: 'notification_settings.calls.enable_sound',
+                        defaultMessage: 'Notification sound for incoming calls',
+                    })}
+                    action={selectNotificationOnOff}
+                    testID='notification_settings.calls.enable_sound.option'
+                    type='toggle'
+                    selected={callsMobileSound}
+                />
+            </SettingBlock>
             {callsMobileSound && (
                 <SettingBlock footerText={footerText}>
                     <SettingOption

@@ -21,11 +21,6 @@ MockAutocompleteSelector.mockImplementation((props: any) =>
     React.createElement('AutocompleteSelector', {...props}),
 );
 
-// Mock the useIsTablet hook
-jest.mock('@hooks/device', () => ({
-    useIsTablet: jest.fn(() => false),
-}));
-
 describe('SelectField', () => {
     const mockOptions: DialogOption[] = [
         {value: 'option1', text: 'Option 1'},
@@ -113,43 +108,6 @@ describe('SelectField', () => {
 
             const selector = screen.getByTestId('test_field.selector');
             expect(selector.props.disabled).toBe(true);
-        });
-    });
-
-    describe('Tablet Layout', () => {
-        it('should apply tablet styles when on tablet', () => {
-            const {useIsTablet} = require('@hooks/device');
-            useIsTablet.mockReturnValue(true);
-
-            renderWithIntl(<SelectField {...baseProps}/>);
-
-            const container = screen.getByTestId('test_field');
-            expect(container.props.style).toEqual(
-                expect.arrayContaining([
-                    expect.objectContaining({
-                        paddingHorizontal: 20,
-                    }),
-                    expect.objectContaining({
-                        paddingHorizontal: 42,
-                    }),
-                ]),
-            );
-        });
-
-        it('should not apply tablet styles when not on tablet', () => {
-            const {useIsTablet} = require('@hooks/device');
-            useIsTablet.mockReturnValue(false);
-
-            renderWithIntl(<SelectField {...baseProps}/>);
-
-            const container = screen.getByTestId('test_field');
-            expect(container.props.style).not.toEqual(
-                expect.arrayContaining([
-                    expect.objectContaining({
-                        paddingHorizontal: 42,
-                    }),
-                ]),
-            );
         });
     });
 

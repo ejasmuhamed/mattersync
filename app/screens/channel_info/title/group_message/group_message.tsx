@@ -25,6 +25,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     },
     title: {
         color: theme.centerChannelColor,
+        textAlign: 'center',
         ...typography('Heading', 600, 'SemiBold'),
     },
 }));

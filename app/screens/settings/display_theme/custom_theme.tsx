@@ -4,8 +4,8 @@
 import React from 'react';
 import {useIntl} from 'react-intl';
 
+import SettingCard from '@components/settings/card';
 import SettingOption from '@components/settings/option';
-import SettingSeparator from '@components/settings/separator';
 import {useTheme} from '@context/theme';
 
 type CustomThemeProps = {
@@ -17,8 +17,7 @@ const CustomTheme = ({setTheme, displayTheme}: CustomThemeProps) => {
     const theme = useTheme();
 
     return (
-        <>
-            <SettingSeparator isGroupSeparator={true}/>
+        <SettingCard>
             <SettingOption
                 action={setTheme}
                 type='select'
@@ -28,7 +27,7 @@ const CustomTheme = ({setTheme, displayTheme}: CustomThemeProps) => {
                 testID='theme_display_settings.custom.option'
                 isRadioCheckmark={true}
             />
-        </>
+        </SettingCard>
     );
 };
 

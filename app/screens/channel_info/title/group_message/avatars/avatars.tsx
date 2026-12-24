@@ -10,6 +10,7 @@ import ExpoImage from '@components/expo_image';
 import {useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
 import {makeStyleSheetFromTheme} from '@utils/theme';
+import {getGroupedColors} from '@utils/theme/grouped';
 import {getLastPictureUpdate} from '@utils/user';
 
 import type UserModel from '@typings/database/models/servers/user';
@@ -22,10 +23,14 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     container: {
         alignItems: 'center',
         flexDirection: 'row',
+        justifyContent: 'center',
         marginBottom: 8,
     },
+    overlap: {
+        marginLeft: -12,
+    },
     profile: {
-        borderColor: theme.centerChannelBg,
+        borderColor: getGroupedColors(theme).background,
         borderRadius: 24,
         borderWidth: 2,
         height: 48,
@@ -45,7 +50,7 @@ const GroupAvatars = ({users}: Props) => {
             <ExpoImage
                 id={`user-${u.id}-${lastPictureUpdateAt}`}
                 key={pictureUrl + i.toString()}
-                style={[styles.profile, {transform: [{translateX: -(i * 12)}]}]}
+                style={[styles.profile, i > 0 && styles.overlap]}
                 source={{uri: buildAbsoluteUrl(serverUrl, pictureUrl)}}
             />
         );

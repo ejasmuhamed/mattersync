@@ -5,7 +5,7 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {of as of$} from 'rxjs';
 import {switchMap} from 'rxjs/operators';
 
-import {observeChannelInfo} from '@queries/servers/channel';
+import {observeChannel, observeChannelInfo} from '@queries/servers/channel';
 
 import PublicPrivate from './public_private';
 
@@ -20,6 +20,7 @@ const enhanced = withObservables(['channelId'], ({channelId, database}: Props) =
     const purpose = channelInfo.pipe(switchMap((ci) => of$(ci?.purpose)));
 
     return {
+        channel: observeChannel(database, channelId),
         purpose,
     };
 });

@@ -12,6 +12,7 @@ import useAndroidHardwareBackHandler from '@hooks/android_back_handler';
 import useDidUpdate from '@hooks/did_update';
 import {usePreventDoubleTap} from '@hooks/utils';
 import {navigateBack} from '@screens/navigation';
+import {getOriginalTheme} from '@utils/theme/home';
 
 import CustomTheme from './custom_theme';
 import {ThemeTiles} from './theme_tiles';
@@ -23,7 +24,7 @@ type DisplayThemeProps = {
 }
 const DisplayTheme = ({allowedThemeKeys, currentTeamId, currentUserId}: DisplayThemeProps) => {
     const serverUrl = useServerUrl();
-    const theme = useTheme();
+    const theme = getOriginalTheme(useTheme());
     const [customTheme, setCustomTheme] = useState(theme.type?.toLowerCase() === 'custom' ? theme : undefined);
 
     const handleThemeChange = usePreventDoubleTap(useCallback(async (themeSelected: string) => {
