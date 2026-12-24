@@ -9,6 +9,7 @@ import {fetchRecentMentions} from '@actions/remote/search';
 import DateSeparator from '@components/post_list/date_separator';
 import PostWithChannelInfo from '@components/post_with_channel_info';
 import {Screens} from '@constants';
+import {PostConfigProvider} from '@context/post_config';
 import {useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
 import {useClearViewableItemsOnUnmount} from '@hooks/in_viewport';
@@ -121,19 +122,21 @@ const RecentMentions = ({appsEnabled, currentUser, customEmojiNames, mentions, c
             style={styles.flex}
             testID='recent_mentions.screen'
         >
-            <FlatList
-                contentContainerStyle={styles.content}
-                ListEmptyComponent={renderEmptyList()}
-                data={posts}
-                showsVerticalScrollIndicator={false}
-                indicatorStyle='black'
-                onRefresh={handleRefresh}
-                refreshing={refreshing}
-                renderItem={renderItem}
-                removeClippedSubviews={true}
-                onViewableItemsChanged={onViewableItemsChanged}
-                testID='recent_mentions.post_list.flat_list'
-            />
+            <PostConfigProvider>
+                <FlatList
+                    contentContainerStyle={styles.content}
+                    ListEmptyComponent={renderEmptyList()}
+                    data={posts}
+                    showsVerticalScrollIndicator={false}
+                    indicatorStyle='black'
+                    onRefresh={handleRefresh}
+                    refreshing={refreshing}
+                    renderItem={renderItem}
+                    removeClippedSubviews={true}
+                    onViewableItemsChanged={onViewableItemsChanged}
+                    testID='recent_mentions.post_list.flat_list'
+                />
+            </PostConfigProvider>
         </View>
     );
 };

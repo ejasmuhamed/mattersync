@@ -9,6 +9,7 @@ import {type Edge, SafeAreaView} from 'react-native-safe-area-context';
 import Post from '@components/post_list/post';
 import Tag from '@components/tag';
 import {Screens} from '@constants';
+import {PostConfigProvider} from '@context/post_config';
 import {useTheme} from '@context/theme';
 import useAndroidHardwareBackHandler from '@hooks/android_back_handler';
 import {navigateBack} from '@screens/navigation';
@@ -126,19 +127,21 @@ function ShowTranslation({
             style={style.container}
             testID='show_translation.screen'
         >
-            <ScrollView
-                contentContainerStyle={style.content}
-                showsVerticalScrollIndicator={true}
-            >
-                {renderMessageBlock(
-                    originalLanguage,
-                    true,
-                )}
-                {renderMessageBlock(
-                    intl.locale,
-                    false,
-                )}
-            </ScrollView>
+            <PostConfigProvider>
+                <ScrollView
+                    contentContainerStyle={style.content}
+                    showsVerticalScrollIndicator={true}
+                >
+                    {renderMessageBlock(
+                        originalLanguage,
+                        true,
+                    )}
+                    {renderMessageBlock(
+                        intl.locale,
+                        false,
+                    )}
+                </ScrollView>
+            </PostConfigProvider>
         </SafeAreaView>
     );
 }

@@ -3,7 +3,7 @@
 
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useIntl} from 'react-intl';
-import {Platform, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {type Edge, SafeAreaView} from 'react-native-safe-area-context';
 
 import {searchFiles} from '@actions/remote/search';
@@ -50,8 +50,7 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     searchBar: {
-        marginLeft: 20,
-        marginRight: Platform.select({ios: 12, default: 20}),
+        marginHorizontal: 20,
         marginTop: 20,
     },
     noPaddingTop: {paddingTop: 0},

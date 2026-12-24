@@ -3,7 +3,7 @@
 
 import React, {useCallback, useEffect, useState} from 'react';
 import {defineMessages, useIntl} from 'react-intl';
-import {Keyboard, Platform, View} from 'react-native';
+import {Keyboard, View} from 'react-native';
 import {SafeAreaView, type Edge} from 'react-native-safe-area-context';
 
 import {makeDirectChannel, makeGroupChannel} from '@actions/remote/channel';
@@ -67,8 +67,7 @@ const getStyleFromTheme = makeStyleSheetFromTheme((theme: Theme) => {
             marginRight: 12,
         },
         searchBar: {
-            marginLeft: 12,
-            marginRight: Platform.select({ios: 4, default: 12}),
+            marginHorizontal: 12,
             marginVertical: 12,
         },
         loadingContainer: {

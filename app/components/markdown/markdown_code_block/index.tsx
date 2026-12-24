@@ -38,6 +38,8 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
             borderColor: changeOpacity(theme.centerChannelColor, 0.15),
             borderRadius: 3,
             borderWidth: StyleSheet.hairlineWidth,
+        },
+        content: {
             flexDirection: 'row',
         },
         code: {
@@ -50,18 +52,10 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
             marginTop: 2,
         },
         language: {
-            alignItems: 'center',
-            backgroundColor: theme.sidebarHeaderBg,
-            justifyContent: 'center',
-            opacity: 0.8,
-            padding: 6,
-            position: 'absolute',
-            right: 0,
-            top: 0,
-        },
-        languageText: {
-            color: theme.sidebarHeaderTextColor,
-            fontSize: 12,
+            color: changeOpacity(theme.centerChannelColor, 0.64),
+            fontSize: 11,
+            paddingHorizontal: 10,
+            paddingTop: 6,
         },
     };
 });
@@ -168,11 +162,9 @@ const MarkdownCodeBlock = ({language = '', content, textStyle, theme}: MarkdownC
 
             if (languageDisplayName) {
                 return (
-                    <View style={style.language}>
-                        <Text style={style.languageText}>
-                            {languageDisplayName}
-                        </Text>
-                    </View>
+                    <Text style={style.language}>
+                        {languageDisplayName}
+                    </Text>
                 );
             }
         }
@@ -208,17 +200,19 @@ const MarkdownCodeBlock = ({language = '', content, textStyle, theme}: MarkdownC
                     style={style.container}
                     pointerEvents='none'
                 >
-                    <View>
-                        <View style={style.code}>
-                            <SyntaxHighlighter
-                                code={codeContent}
-                                language={getHighlightLanguageFromNameOrAlias(language)}
-                                textStyle={textStyle}
-                            />
-                        </View>
-                        {renderPlusMoreLines()}
-                    </View>
                     {renderLanguageBlock()}
+                    <View style={style.content}>
+                        <View>
+                            <View style={style.code}>
+                                <SyntaxHighlighter
+                                    code={codeContent}
+                                    language={getHighlightLanguageFromNameOrAlias(language)}
+                                    textStyle={textStyle}
+                                />
+                            </View>
+                            {renderPlusMoreLines()}
+                        </View>
+                    </View>
                 </View>
             </TouchableOpacity>
         </>

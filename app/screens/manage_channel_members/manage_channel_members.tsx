@@ -4,7 +4,7 @@
 import {useNavigation} from 'expo-router';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {defineMessages, useIntl} from 'react-intl';
-import {DeviceEventEmitter, Keyboard, Platform, StyleSheet, View} from 'react-native';
+import {DeviceEventEmitter, Keyboard, StyleSheet, View} from 'react-native';
 import {SafeAreaView, type Edge} from 'react-native-safe-area-context';
 
 import {fetchChannelMemberships} from '@actions/remote/channel';
@@ -46,8 +46,7 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     searchBar: {
-        marginLeft: 12,
-        marginRight: Platform.select({ios: 4, default: 12}),
+        marginHorizontal: 12,
         marginVertical: 12,
     },
     flatBottomBanner: {
@@ -56,8 +55,7 @@ const styles = StyleSheet.create({
     },
     listContainer: {
         flex: 1,
-        marginLeft: 12,
-        marginRight: Platform.select({ios: 4, default: 12}),
+        marginHorizontal: 12,
     },
 });
 

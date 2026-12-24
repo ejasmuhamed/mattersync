@@ -21,6 +21,9 @@ jest.mock('@hooks/android_back_handler', () => ({
     __esModule: true,
     default: jest.fn(),
 }));
+jest.mock('@context/post_config', () => ({
+    PostConfigProvider: ({children}: {children: React.ReactNode}) => children,
+}));
 jest.mock('@utils/post', () => ({
     getPostTranslation: jest.fn(),
 }));

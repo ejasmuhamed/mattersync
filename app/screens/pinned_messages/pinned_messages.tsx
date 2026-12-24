@@ -69,7 +69,9 @@ function SavedMessages({
     useClearViewableItemsOnUnmount(Screens.PINNED_MESSAGES);
     const serverUrl = useServerUrl();
 
-    const data = useMemo(() => selectOrderedPosts(posts, 0, false, '', '', false, currentTimezone, false), [currentTimezone, posts]);
+    // The posts come newest first. Going through them oldest first and flipping the result keeps
+    // the newest on top with each date above its messages.
+    const data = useMemo(() => selectOrderedPosts([...posts].reverse(), 0, false, '', '', false, currentTimezone, false).reverse(), [currentTimezone, posts]);
 
     useDidMount(() => {
         fetchPinnedPosts(serverUrl, channelId).finally(() => {

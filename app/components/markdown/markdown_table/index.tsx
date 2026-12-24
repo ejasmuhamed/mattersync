@@ -18,6 +18,9 @@ import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 const MAX_HEIGHT = 300;
 const MAX_PREVIEW_COLUMNS = 5;
 
+// The expand button sits over the corner of the table, so most of its row can be taken back.
+const EXPAND_ROW_OVERLAP = 20;
+
 type MarkdownTableProps = {
     children: ReactNode;
     numColumns: number;
@@ -30,6 +33,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
         },
         expandButton: {
             height: 34,
+            marginBottom: -EXPAND_ROW_OVERLAP,
             width: 34,
         },
         iconContainer: {
@@ -78,8 +82,8 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
         },
         moreBelow: {
             bottom: Platform.select({
-                ios: 34,
-                android: 33.75,
+                ios: 34 - EXPAND_ROW_OVERLAP,
+                android: 33.75 - EXPAND_ROW_OVERLAP,
             }),
             height: 20,
             position: 'absolute',

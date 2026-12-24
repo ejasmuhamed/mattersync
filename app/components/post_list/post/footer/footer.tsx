@@ -64,8 +64,8 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
         },
         followingButtonContainer: {
             ...followingButtonContainerBase,
-            backgroundColor: changeOpacity(theme.buttonBg, 0.08),
-            borderRadius: 4,
+            backgroundColor: theme.centerChannelBg,
+            borderRadius: 16,
         },
         following: {
             color: theme.buttonBg,

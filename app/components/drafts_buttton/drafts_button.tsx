@@ -11,7 +11,6 @@ import {
 } from '@components/channel_item/channel_item';
 import CompassIcon from '@components/compass_icon';
 import FormattedText from '@components/formatted_text';
-import {HOME_PADDING} from '@constants/view';
 import {useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
 import {useIsTablet} from '@hooks/device';
@@ -26,11 +25,20 @@ type DraftListProps = {
     scheduledPostHasError: boolean;
 };
 
+// Lines the row up with the pictures and names of the chats below it.
+const ICON_WIDTH = 52;
+const ROW_PADDING = 16;
+
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
+    container: {
+        gap: 12,
+        paddingHorizontal: ROW_PADDING,
+    },
     icon: {
         color: changeOpacity(theme.sidebarText, 0.5),
         fontSize: 24,
-        marginRight: 12,
+        textAlign: 'center',
+        width: ICON_WIDTH,
     },
     iconActive: {
         color: theme.sidebarText,
@@ -40,6 +48,10 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     },
     text: {
         flex: 1,
+    },
+    name: {
+        color: theme.sidebarText,
+        ...typography('Body', 200, 'SemiBold'),
     },
     countContainer: {
         display: 'flex',
@@ -92,10 +104,10 @@ const DraftsButton: React.FC<DraftListProps> = ({
     const [containerStyle, iconStyle, textStyle] = useMemo(() => {
         const container = [
             styles.container,
-            HOME_PADDING,
+            customStyles.container,
             isActive && styles.activeItem,
             isActive && {
-                paddingLeft: HOME_PADDING.paddingLeft - styles.activeItem.borderLeftWidth,
+                paddingLeft: ROW_PADDING - styles.activeItem.borderLeftWidth,
             },
             {minHeight: ROW_HEIGHT},
         ];
@@ -108,6 +120,7 @@ const DraftsButton: React.FC<DraftListProps> = ({
         const text = [
             customStyles.text,
             styles.text,
+            customStyles.name,
             isActive && styles.textActive,
         ];
 

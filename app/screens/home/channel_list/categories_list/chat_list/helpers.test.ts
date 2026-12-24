@@ -43,6 +43,11 @@ describe('getPostPreview', () => {
         expect(getPostPreview(post, [])).toEqual({attachment: undefined, text: 'Hello code there'});
     });
 
+    it('should show the cells of a table without its markup', () => {
+        const post = TestHelper.fakePostModel({message: 'Totals\n\n| Metric | Q1 |\n|:---|---:|\n| Revenue | 1200 |\n\n---\na | b'});
+        expect(getPostPreview(post, []).text).toBe('Totals Metric, Q1 Revenue, 1200 a | b');
+    });
+
     it.each([
         ['voice', {name: 'voice-message-abc.m4a', mimeType: 'audio/mp4'}],
         ['image', {name: 'a.png', mimeType: 'image/png'}],

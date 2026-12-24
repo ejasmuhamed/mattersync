@@ -3,7 +3,7 @@
 
 import React, {useCallback, useState} from 'react';
 import {defineMessage, useIntl} from 'react-intl';
-import {Keyboard, Platform, View} from 'react-native';
+import {Keyboard, View} from 'react-native';
 import {SafeAreaView, type Edge} from 'react-native-safe-area-context';
 
 import {addMembersToChannel} from '@actions/remote/channel';
@@ -75,14 +75,12 @@ const getStyleFromTheme = makeStyleSheetFromTheme((theme: Theme) => {
             flex: 1,
         },
         searchBar: {
-            marginLeft: 12,
-            marginRight: Platform.select({ios: 4, default: 12}),
+            marginHorizontal: 12,
             marginVertical: 12,
         },
         listContainer: {
             flex: 1,
-            marginLeft: 12,
-            marginRight: Platform.select({ios: 4, default: 12}),
+            marginHorizontal: 12,
         },
         loadingContainer: {
             alignItems: 'center',

@@ -39,6 +39,9 @@ type PreviewFile = {name: string; mimeType: string};
 const VOICE_MESSAGE_PREFIX = 'voice-message-';
 const MAX_PREVIEW_LENGTH = 160;
 
+// Enough of the message to still fill the preview once the markup is gone.
+const MAX_PREVIEW_SOURCE = 600;
+
 export const sortChats = (chats: Chat[]) => {
     return [...chats].sort((a, b) => b.lastPostAt - a.lastPostAt);
 };
@@ -107,6 +110,16 @@ const getAttachment = (files: PreviewFile[]): PreviewAttachment | undefined => {
     return 'file';
 };
 
+// The dashes under a table's header, or a line across the message.
+const RULE_LINE = /^[ \t|:-]*-{3}[ \t|:-]*$/gm;
+const TABLE_ROW = /^[ \t]*\|(.+)\|[ \t]*$/gm;
+
+const flattenTables = (message: string) => {
+    return message.
+        replace(RULE_LINE, '').
+        replace(TABLE_ROW, (_, row: string) => row.split('|').map((cell) => cell.trim()).filter(Boolean).join(', '));
+};
+
 export const getPostPreview = (post: PostModel, files: PreviewFile[]): {attachment?: PreviewAttachment; text: string} => {
     // Showing the content in the list would defeat the purpose of burn-on-read.
     if (isBoRPost(post)) {
@@ -115,6 +128,6 @@ export const getPostPreview = (post: PostModel, files: PreviewFile[]): {attachme
 
     return {
         attachment: getAttachment(files),
-        text: post.message.slice(0, MAX_PREVIEW_LENGTH).replace(/```\w*/g, ' ').replace(/\s+/g, ' ').trim(),
+        text: flattenTables(post.message.slice(0, MAX_PREVIEW_SOURCE)).slice(0, MAX_PREVIEW_LENGTH).replace(/```\w*/g, ' ').replace(/\s+/g, ' ').trim(),
     };
 };
