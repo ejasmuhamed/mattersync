@@ -27,6 +27,7 @@ import WatermarkContainer from '@screens/watermark';
 import EphemeralStore from '@store/ephemeral_store';
 import {NavigationStore, useCurrentScreen} from '@store/navigation_store';
 
+import type {ParamListBase, RouteProp} from '@react-navigation/native';
 import type {NativeStackNavigationOptions} from '@react-navigation/native-stack';
 import type {AvailableScreens} from '@typings/screens/navigation';
 
@@ -38,6 +39,13 @@ const loginFlowScreens = new Set<AvailableScreens>([
     Screens.MFA,
     Screens.FORGOT_PASSWORD,
 ]);
+
+// Pages people browse into slide in from the side, so swiping back leaves them.
+// Everything else in the group is a form or a picker, and opens over the current screen.
+const opensFromSide = (route: RouteProp<ParamListBase>) => {
+    const firstPage = (route.params as {screen?: string} | undefined)?.screen ?? '';
+    return firstPage.startsWith(`${Screens.SETTINGS}/`) || firstPage === `${Screens.CHANNEL_INFO}/index`;
+};
 
 const styles = StyleSheet.create({
     gestureHandlerRootView: {
@@ -167,11 +175,14 @@ export default function RootLayout() {
         ...Platform.select({android: {statusBarBackgroundColor: theme.sidebarBg, statusBarTranslucent: true, statusBarStyle: tinycolor(theme.sidebarBg).isLight() ? 'dark' : 'light'}}),
     }), [theme.centerChannelBg, theme.sidebarBg]);
 
-    const modalScreenOptions = useMemo<NativeStackNavigationOptions>(() => ({
-        presentation: 'modal',
-        animation: 'slide_from_bottom',
-        headerShown: false,
-    }), []);
+    const modalScreenOptions = useCallback(({route}: {route: RouteProp<ParamListBase>}): NativeStackNavigationOptions => {
+        const fromSide = opensFromSide(route);
+        return {
+            presentation: fromSide ? 'card' : 'modal',
+            animation: fromSide ? 'default' : 'slide_from_bottom',
+            headerShown: false,
+        };
+    }, []);
 
     const bottomSheetScreenOptions = useMemo<NativeStackNavigationOptions>(() => ({
         presentation: 'transparentModal',

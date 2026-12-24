@@ -6,7 +6,7 @@ import React, {useState, useCallback, useEffect} from 'react';
 import {useIntl} from 'react-intl';
 import {View} from 'react-native';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-controller';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import {SafeAreaView, type Edge} from 'react-native-safe-area-context';
 
 import FloatingAutocompleteSelector from '@components/floating_input/floating_autocomplete_selector';
 import FloatingTextInput from '@components/floating_input/floating_text_input_label';
@@ -33,6 +33,8 @@ export type Props = {
     currentTeamId: string;
     channelId?: string;
 }
+
+const edges: Edge[] = ['bottom', 'left', 'right'];
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
     return {
@@ -155,7 +157,10 @@ function StartARun({
     }, []);
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView
+            edges={edges}
+            style={styles.container}
+        >
             <KeyboardAwareScrollView
                 style={styles.content}
                 contentContainerStyle={styles.contentContainer}

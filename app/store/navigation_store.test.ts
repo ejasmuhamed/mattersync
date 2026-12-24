@@ -174,6 +174,21 @@ describe('NavigationStore', () => {
         });
     });
 
+    describe('isShowing', () => {
+        it('should match only the screen on top with the same params', () => {
+            const thread = {key: 'thread-2', name: 'thread', params: {rootId: 'a', extra: 'x'}};
+            const open = {key: '0', index: 1, routeNames: [], type: 'stack', stale: false, routes: [{key: 'channel-1', name: 'channel'}, thread]};
+            NavigationStore.updateFromNavigationState(open as ExpoNavigationState);
+
+            expect(NavigationStore.isShowing(Screens.THREAD, {rootId: 'a'})).toBe(true);
+            expect(NavigationStore.isShowing(Screens.THREAD, {rootId: 'b'})).toBe(false);
+            expect(NavigationStore.isShowing(Screens.CHANNEL, {})).toBe(false);
+
+            NavigationStore.reset();
+            expect(NavigationStore.isShowing(Screens.THREAD, {rootId: 'a'})).toBe(false);
+        });
+    });
+
     describe('isModalOpen', () => {
         it('should return true when modals group is in stack', () => {
             const navState = createNavigationState([

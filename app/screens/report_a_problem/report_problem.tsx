@@ -3,7 +3,7 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {View, Text, ScrollView, Platform} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import {SafeAreaView, type Edge} from 'react-native-safe-area-context';
 
 import {savePreference} from '@actions/remote/preference';
 import Button from '@components/button';
@@ -39,6 +39,8 @@ type Props = {
     isFreeEdition: boolean;
     metadata: ReportAProblemMetadata;
 }
+
+const edges: Edge[] = ['bottom', 'left', 'right'];
 
 const getStyleSheet = makeStyleSheetFromTheme((theme) => ({
     ...getCommonStyleSheet(theme),
@@ -157,6 +159,7 @@ const ReportProblem = ({
 
     return (
         <SafeAreaView
+            edges={edges}
             style={styles.container}
             testID='report_problem.screen'
         >

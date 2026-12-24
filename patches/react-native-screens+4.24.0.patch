@@ -1,0 +1,90 @@
+diff --git a/node_modules/react-native-screens/ios/RNSScreenStack.mm b/node_modules/react-native-screens/ios/RNSScreenStack.mm
+index effc07f..9f5689f 100644
+--- a/node_modules/react-native-screens/ios/RNSScreenStack.mm
++++ b/node_modules/react-native-screens/ios/RNSScreenStack.mm
+@@ -213,6 +213,10 @@ @implementation RNSScreenStackView {
+   __weak RNSScreenStackManager *_manager;
+   BOOL _updateScheduled;
+   UIPanGestureRecognizer *_sinkEventsPanGestureRecognizer;
++  // used only with the native back gestures on iOS 26
++  __weak UIScrollView *_glidingListUnderTouch;
++  __weak UITouch *_popTouch;
++  CGPoint _popTouchStart;
+ #ifdef RCT_NEW_ARCH_ENABLED
+   /// Screens that are subject of `ShadowViewMutation::Type::Delete` mutation
+   /// in current transaction. This vector should be populated when we receive notification via
+@@ -943,6 +947,15 @@ - (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gestureRecognizer
+           ![self isInGestureResponseDistance:gestureRecognizer topScreen:topScreen]) {
+         return NO;
+       }
++
++      // The list already follows this touch, so only a clearly sideways movement may leave the screen.
++      // The gesture itself reports neither translation nor its current location yet, so ask the touch.
++      if (_glidingListUnderTouch != nil && [self isNativePopGestureRecognizer:gestureRecognizer]) {
++        CGPoint location = [_popTouch locationInView:self];
++        if (fabs(location.y - _popTouchStart.y) >= fabs(location.x - _popTouchStart.x)) {
++          return NO;
++        }
++      }
+     }
+ #endif // check for iOS >= 26
+ 
+@@ -1234,12 +1247,58 @@ - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceive
+ 
+ - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch;
+ {
++#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
++  if (@available(iOS 26, *)) {
++    if ([self isNativePopGestureRecognizer:gestureRecognizer]) {
++      _glidingListUnderTouch = [self findGlidingList:touch.view];
++      _popTouch = touch;
++      _popTouchStart = [touch locationInView:self];
++    }
++  }
++#endif // check for iOS >= 26
+   return [self gestureRecognizer:gestureRecognizer shouldReceivePressOrTouchEvent:touch];
+ }
+ 
++- (BOOL)isNativePopGestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
++{
++#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
++  if (@available(iOS 26, *)) {
++    return gestureRecognizer == _controller.interactivePopGestureRecognizer ||
++        gestureRecognizer == _controller.interactiveContentPopGestureRecognizer;
++  }
++#endif // check for iOS >= 26
++  return NO;
++}
++
++- (nullable UIScrollView *)findGlidingList:(UIView *)view
++{
++  for (UIView *current = view; current != nil && current != self; current = current.superview) {
++    if ([current isKindOfClass:[UIScrollView class]]) {
++      UIScrollView *scrollView = (UIScrollView *)current;
++      if (scrollView.isDecelerating && ![self scrollViewHasHorizontalPart:scrollView]) {
++        return scrollView;
++      }
++    }
++  }
++  return nil;
++}
++
+ - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
+     shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer
+ {
++#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0)
++  if (@available(iOS 26, *)) {
++    // A list that is still gliding claims a touch the moment it lands, before any priority between the
++    // gestures is considered. Without this, swiping back would only stop the glide. Libraries may add their
++    // own recognizers to the view that wraps the list, and those start together with it.
++    UIScrollView *glidingList = _glidingListUnderTouch;
++    if (glidingList != nil && [self isNativePopGestureRecognizer:gestureRecognizer] &&
++        (otherGestureRecognizer.view == glidingList || otherGestureRecognizer.view == glidingList.superview)) {
++      return YES;
++    }
++  }
++#endif // check for iOS >= 26
++
+   if ([gestureRecognizer isKindOfClass:[RNSPanGestureRecognizer class]] &&
+       [self isScrollViewPanGestureRecognizer:otherGestureRecognizer]) {
+     RNSPanGestureRecognizer *panGestureRecognizer = (RNSPanGestureRecognizer *)gestureRecognizer;

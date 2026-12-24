@@ -11,6 +11,11 @@ interface NavigationState {
     screenStack: AvailableScreens[];
 }
 
+type VisibleRoute = {
+    screen: AvailableScreens;
+    params: Record<string, unknown>;
+}
+
 const initialState: NavigationState = {
     screenStack: [],
 };
@@ -19,6 +24,7 @@ class NavigationStoreSingleton {
     private stateSubject = new BehaviorSubject<NavigationState>(initialState);
     private screenSubject = new BehaviorSubject<AvailableScreens | undefined>(undefined);
     private tosOpen = false;
+    private visibleRoute: VisibleRoute | undefined;
 
     // Observable access
     state$ = this.stateSubject.asObservable();
@@ -31,6 +37,13 @@ class NavigationStoreSingleton {
 
     getVisibleScreen() {
         return this.state.screenStack[this.state.screenStack.length - 1];
+    }
+
+    /** Whether the given screen is the one on top, showing the same params. */
+    isShowing(screenId: AvailableScreens, params: Record<string, string>) {
+        const route = this.visibleRoute;
+        return route?.screen === screenId &&
+            Object.keys(params).every((key) => route.params[key] === params[key]);
     }
 
     getScreensInStack() {
@@ -50,12 +63,15 @@ class NavigationStoreSingleton {
         this.stateSubject.next(initialState);
         this.screenSubject.next(undefined);
         this.tosOpen = false;
+        this.visibleRoute = undefined;
     }
 
     updateFromNavigationState(navState: ExpoNavigationState | undefined) {
         if (!navState) {
             return;
         }
+
+        this.visibleRoute = this.findVisibleRoute(navState);
 
         // Update screenStack with current screens
         const screenStack: AvailableScreens[] = [];
@@ -155,6 +171,18 @@ class NavigationStoreSingleton {
     }
 
     // Private methods
+    private findVisibleRoute(navState: ExpoNavigationState): VisibleRoute | undefined {
+        let state: ExpoNavigationState | undefined = navState;
+        let route: NavigationRoute<ParamListBase, string> | undefined;
+        while (state) {
+            route = state.routes[state.index ?? state.routes.length - 1];
+            state = route?.state as ExpoNavigationState | undefined;
+        }
+
+        const screen = route && this.getScreenIdFromRouteKey(route.key);
+        return screen ? {screen, params: {...route?.params}} : undefined;
+    }
+
     private extractScreenIds(state: ExpoNavigationState, screenStack: AvailableScreens[]) {
         if (!state) {
             return;

@@ -6,6 +6,7 @@ import React, {type ComponentProps, type ReactElement} from 'react';
 import {Text, type ViewProps} from 'react-native';
 
 import Header from '@components/navigation_header/header';
+import {Preferences} from '@constants';
 import {fireEvent, renderWithIntlAndTheme} from '@test/intl-test-helper';
 import {advanceTimers, disableFakeTimers, enableFakeTimers} from '@test/timer_helpers';
 
@@ -15,6 +16,7 @@ import {
     getLoginFlowHeaderOptions,
     getLoginModalHeaderOptions,
     getModalHeaderOptions,
+    getSidePageHeaderOptions,
     useAppNavigationHeader,
     useNavigationHeader,
 } from './navigation_header';
@@ -506,6 +508,19 @@ describe('navigation_header', () => {
             expect(result.headerTitleStyle).toHaveProperty('fontSize');
             expect(result.headerTitleStyle).toHaveProperty('fontWeight');
             expect(result.headerTitleStyle).toHaveProperty('color', '#ffffff');
+        });
+    });
+
+    describe('getSidePageHeaderOptions', () => {
+        it('should open from the side with a button that goes back', () => {
+            const onBack = jest.fn();
+            const options = getSidePageHeaderOptions(Preferences.THEMES.denim, onBack, 'back.button');
+            const button = (options.headerLeft?.({}) as ReactElement<ViewProps>).props.children as ReactElement<NavigationButtonProps>;
+
+            expect(options.presentation).toBe('card');
+            expect(button.props.testID).toBe('back.button');
+            button.props.onPress();
+            expect(onBack).toHaveBeenCalledTimes(1);
         });
     });
 

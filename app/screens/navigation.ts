@@ -52,6 +52,35 @@ export function getExpoRouterPath(screen: AvailableScreens, props?: any): string
     return `/(authenticated)/${screen}`;
 }
 
+// How long a push may take to show up in the navigation state.
+const PUSH_SETTLE_TIME = 500;
+let lastPush = {key: '', time: 0};
+
+// Once a screen is being left, opening it again is a new request.
+function forgetLastPush() {
+    lastPush = {key: '', time: 0};
+}
+
+/**
+ * Screens such as threads load data before they open, so a second tap can ask for the screen that
+ * is already there. Stacking a copy would make going back look like it did nothing.
+ */
+function pushOnce(screen: AvailableScreens, pathname: string, params: Record<string, string>) {
+    if (SCREENS_AS_BOTTOM_SHEET.has(screen)) {
+        router.push({pathname, params});
+        return;
+    }
+
+    const key = `${pathname}${JSON.stringify(params)}`;
+    const now = Date.now();
+    if ((lastPush.key === key && now - lastPush.time < PUSH_SETTLE_TIME) || NavigationStore.isShowing(screen, params)) {
+        return;
+    }
+
+    router.push({pathname, params});
+    lastPush = {key, time: now};
+}
+
 /**
  * Navigation adapter that works with both RNN and Expo Router
  * Tries Expo Router first, falls back to RNN if not available
@@ -76,7 +105,7 @@ export function navigateToScreen(screen: AvailableScreens, props?: Record<string
                 if (reset) {
                     router.replace({pathname: route, params});
                 } else {
-                    router.push({pathname: route, params});
+                    pushOnce(screen, route, params);
                 }
                 return true;
             }
@@ -95,7 +124,7 @@ export function navigateToScreenWithBaseRoute(baseRoute: string, screen: Availab
         if (reset) {
             router.replace({pathname, params});
         } else {
-            router.push({pathname, params});
+            pushOnce(screen, pathname, params);
         }
     } catch (e) {
         logError('navigateToScreenWithBaseRoute: Expo Router navigation failed', e);
@@ -103,6 +132,7 @@ export function navigateToScreenWithBaseRoute(baseRoute: string, screen: Availab
 }
 
 export async function navigateBack() {
+    forgetLastPush();
     if (router && router.canGoBack()) {
         router.back();
         await new Promise((resolve) => setTimeout(resolve, 250));
@@ -121,6 +151,7 @@ export function navigateToSavedMessages() {
 }
 
 export async function dismissToStackRoot() {
+    forgetLastPush();
     if (router && router.canDismiss()) {
         router.dismissAll();
         await new Promise((resolve) => setTimeout(resolve, 250));
@@ -169,6 +200,7 @@ export async function dismissBottomSheet() {
 // router.dismissTo traverses all navigator boundaries in expo-router 55, so a single call
 // handles any stack shape: bottom sheet on top of modals on top of authenticated stack pushes.
 export async function navigateToRoot() {
+    forgetLastPush();
     if (router) {
         router.dismissTo(getExpoRouterPath(Screens.CHANNEL_LIST)!);
 
@@ -181,6 +213,7 @@ export async function navigateToRoot() {
 }
 
 export async function dismissAllRoutesAndPopToScreen(screenId: AvailableScreens, passProps = {}) {
+    forgetLastPush();
     try {
         if (!router) {
             return;

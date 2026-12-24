@@ -4,7 +4,7 @@
 import {useNavigation} from 'expo-router';
 
 import {useTheme} from '@context/theme';
-import {getModalHeaderOptions, useNavigationHeader} from '@hooks/navigation_header';
+import {getSidePageHeaderOptions, useNavigationHeader} from '@hooks/navigation_header';
 import {usePropsFromParams} from '@hooks/props_from_params';
 import ChannelInfoScreen from '@screens/channel_info';
 
@@ -23,7 +23,7 @@ export default function ChannelInfoRoute() {
         showWhenPushed: true,
         headerOptions: {
             headerTitle: title,
-            ...getModalHeaderOptions(theme, navigation.goBack, 'close.channel_info.button'),
+            ...getSidePageHeaderOptions(theme, navigation.goBack, 'close.channel_info.button'),
         },
     });
 

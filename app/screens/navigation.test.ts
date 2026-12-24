@@ -53,11 +53,18 @@ jest.mock('expo-router', () => ({
 }));
 
 describe('navigation', () => {
-// Reset all mocks before each test
+    let now = 0;
+
+    // Reset all mocks before each test
     beforeEach(() => {
         jest.clearAllMocks();
 
+        // Pushes repeated within a moment are ignored, so keep the tests apart
+        now += 10000;
+        jest.spyOn(Date, 'now').mockReturnValue(now);
+
         // Reset stores to clean state
+        NavigationStore.reset();
         BottomSheetStore.reset();
         CallbackStore.removeCallback();
     });
@@ -226,6 +233,58 @@ describe('navigation', () => {
                 pathname: '/(authenticated)/(home)/channel_list',
                 params: {},
             });
+        });
+
+        it('should open a screen once when asked twice in a row', () => {
+            navigateToScreen(Screens.THREAD, {rootId: 'root1'});
+            navigateToScreen(Screens.THREAD, {rootId: 'root1'});
+
+            expect(router.push).toHaveBeenCalledTimes(1);
+        });
+
+        it('should not stack a copy of the screen on top', () => {
+            NavigationStore.updateFromNavigationState({
+                stale: false,
+                type: 'stack',
+                key: 'root',
+                index: 1,
+                routeNames: ['channel', 'thread'],
+                routes: [
+                    {key: 'channel-1', name: 'channel'},
+                    {key: 'thread-2', name: 'thread', params: propsToParams({rootId: 'root1'})},
+                ],
+            });
+
+            navigateToScreen(Screens.THREAD, {rootId: 'root1'});
+            expect(router.push).not.toHaveBeenCalled();
+
+            navigateToScreen(Screens.THREAD, {rootId: 'root2'});
+            expect(router.push).toHaveBeenCalledTimes(1);
+        });
+
+        it('should allow a retry after a push that failed', () => {
+            jest.mocked(router.push).mockImplementationOnce(() => {
+                throw new Error('Navigation error');
+            });
+
+            expect(navigateToScreen(Screens.THREAD, {rootId: 'root1'})).toBe(false);
+            expect(navigateToScreen(Screens.THREAD, {rootId: 'root1'})).toBe(true);
+            expect(router.push).toHaveBeenCalledTimes(2);
+        });
+
+        it('should reopen a screen right after leaving it', () => {
+            navigateToScreen(Screens.THREAD, {rootId: 'root1'});
+            navigateBack();
+            navigateToScreen(Screens.THREAD, {rootId: 'root1'});
+
+            expect(router.push).toHaveBeenCalledTimes(2);
+        });
+
+        it('should always open bottom sheets', () => {
+            navigateToScreen(Screens.GENERIC_BOTTOM_SHEET);
+            navigateToScreen(Screens.GENERIC_BOTTOM_SHEET);
+
+            expect(router.push).toHaveBeenCalledTimes(2);
         });
 
         it('should log error if navigation fails', () => {

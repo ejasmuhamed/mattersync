@@ -50,7 +50,7 @@ import {General, Screens} from '@constants';
 import DatabaseManager from '@database/manager';
 import NetworkManager from '@managers/network_manager';
 import {getChannelById} from '@queries/servers/channel';
-import {dismissAllRoutesAndPopToScreen} from '@screens/navigation';
+import {dismissAllRoutesAndPopToScreen, navigateBack} from '@screens/navigation';
 import EphemeralStore from '@store/ephemeral_store';
 import TestHelper from '@test/test_helper';
 
@@ -242,6 +242,8 @@ describe('Actions.Calls', () => {
     });
 
     beforeEach(() => {
+        // Leave whatever screen the previous test opened
+        navigateBack();
         jest.mocked(expectPhoneCallOutcome).mockClear();
         newCallConnection.mockClear();
         updateThreadFollowing.mockClear();

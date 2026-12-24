@@ -181,19 +181,42 @@ export function getModalHeaderOptions(theme: Theme, onClose: () => void, testID?
     };
 }
 
+// Puts the arrow where the platform has it on the pages that follow.
+const SIDE_PAGE_BACK_INSET = 18;
+
 /**
- * Settings pages open either straight from the You tab, where they start the modal and need a
- * close button, or from another settings page, where the regular back button applies.
+ * For the first page of a group that slides in from the side. It has nothing before it in its own
+ * stack, so the platform leaves out the back button.
+ */
+export function getSidePageHeaderOptions(theme: Theme, onBack: () => void, testID?: string): NativeStackNavigationOptions {
+    return {
+        ...getHeaderOptions(theme),
+        headerLeft: () => (
+            <View style={Platform.select({android: {marginRight: 20}, default: {marginLeft: -SIDE_PAGE_BACK_INSET}})}>
+                <NavigationButton
+                    onPress={onBack}
+                    iconName={Platform.select({android: 'arrow-left', default: 'arrow-back-ios'})}
+                    iconSize={24}
+                    testID={testID}
+                />
+            </View>
+        ),
+    };
+}
+
+/**
+ * Settings pages open either straight from the You tab, where they start their own stack,
+ * or from another settings page, where the regular back button applies.
  */
 export function useSettingsHeaderOptions(testID: string): NativeStackNavigationOptions {
     const theme = useTheme();
     const navigation = useNavigation();
     const route = useRoute();
-    const startsModal = navigation.getState()?.routes[0]?.key === route.key;
+    const isFirstPage = navigation.getState()?.routes[0]?.key === route.key;
 
     return useMemo(() => (
-        startsModal ? getModalHeaderOptions(theme, navigateBack, testID) : getHeaderOptions(theme)
-    ), [startsModal, testID, theme]);
+        isFirstPage ? getSidePageHeaderOptions(theme, navigateBack, testID) : getHeaderOptions(theme)
+    ), [isFirstPage, testID, theme]);
 }
 
 export function getBottomSheetHeaderOptions(): NativeStackNavigationOptions {
