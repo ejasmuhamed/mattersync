@@ -28,6 +28,7 @@ type MessageProps = {
     isEdited: boolean;
     isPendingOrFailed: boolean;
     isReplyPost: boolean;
+    isShrinkWrapped?: boolean;
     layoutWidth?: number;
     location: AvailableScreens;
     post: PostModel;
@@ -44,7 +45,7 @@ const EMPTY_IMAGES_METADATA = undefined;
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
     return {
-        messageContainer: {
+        fullWidth: {
             width: '100%',
         },
         reply: {
@@ -67,6 +68,7 @@ const Message = ({
     isEdited,
     isPendingOrFailed,
     isReplyPost,
+    isShrinkWrapped = false,
     layoutWidth,
     location,
     post,
@@ -132,7 +134,7 @@ const Message = ({
                     showsHorizontalScrollIndicator={false}
                 >
                     <View
-                        style={[style.messageContainer, (isReplyPost && style.reply), (isPendingOrFailed && style.pendingPost)]}
+                        style={[!isShrinkWrapped && style.fullWidth, (isReplyPost && style.reply), (isPendingOrFailed && style.pendingPost)]}
                         onLayout={onLayout}
                     >
                         <Markdown

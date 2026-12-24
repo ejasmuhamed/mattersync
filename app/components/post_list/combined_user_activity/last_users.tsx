@@ -8,8 +8,9 @@ import {Text} from 'react-native';
 import FormattedMarkdownText from '@components/formatted_markdown_text';
 import FormattedText from '@components/formatted_text';
 import Markdown from '@components/markdown';
-import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {secureGetFromRecord} from '@utils/types';
+
+import {getSystemNoticeTextStyle} from '../post/bubble/system_notice';
 
 import {postTypeMessages, systemMessages} from './messages';
 
@@ -24,25 +25,10 @@ type LastUsersProps = {
     theme: Theme;
 }
 
-const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
-    return {
-        baseText: {
-            color: changeOpacity(theme.centerChannelColor, 0.6),
-            fontSize: 16,
-            lineHeight: 20,
-        },
-        linkText: {
-            color: theme.linkColor,
-            fontSize: 16,
-            lineHeight: 20,
-        },
-    };
-});
-
 const LastUsers = ({actor, channelId, location, postType, theme, usernames}: LastUsersProps) => {
     const [expanded, setExpanded] = useState(false);
     const intl = useIntl();
-    const style = getStyleSheet(theme);
+    const style = getSystemNoticeTextStyle(theme);
 
     const onPress = () => {
         setExpanded(true);
@@ -62,7 +48,7 @@ const LastUsers = ({actor, channelId, location, postType, theme, usernames}: Las
 
         return (
             <Markdown
-                baseTextStyle={style.baseText}
+                baseTextStyle={style.text}
                 channelId={channelId}
                 location={location}
                 value={formattedMessage}
@@ -84,13 +70,13 @@ const LastUsers = ({actor, channelId, location, postType, theme, usernames}: Las
                 defaultMessage={'{firstUser} and '}
                 location={location}
                 values={{firstUser}}
-                baseTextStyle={style.baseText}
-                style={style.baseText}
+                baseTextStyle={style.text}
+                style={style.text}
             />
             <Text>{' '}</Text>
             <Text
                 onPress={onPress}
-                style={style.linkText}
+                style={style.link}
             >
                 <FormattedText
                     id={'last_users_message.others'}
@@ -104,8 +90,8 @@ const LastUsers = ({actor, channelId, location, postType, theme, usernames}: Las
                 defaultMessage={message?.defaultMessage || ''}
                 location={location}
                 values={{actor}}
-                baseTextStyle={style.baseText}
-                style={style.baseText}
+                baseTextStyle={style.text}
+                style={style.text}
             />
         </Text>
     );

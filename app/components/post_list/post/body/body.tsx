@@ -52,7 +52,13 @@ type BodyProps = {
     showAddReaction?: boolean;
     theme: Theme;
     isChannelAutotranslated: boolean;
+
+    /** Width available inside the chat bubble. When set, the bubble draws the reactions and the failed state. */
+    bubbleContentWidth?: number;
+    isShrinkWrapped?: boolean;
 };
+
+const REPLY_BAR_WIDTH = 11;
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
     return {
@@ -67,7 +73,16 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
             gap: 10,
             flex: 1,
         },
-        messageContainer: {width: '100%'},
+
+        // Files bring their own top spacing, which doubles up with the bubble's padding when no text comes first.
+        messageBodyFilesOnly: {
+            marginTop: -8,
+        },
+        messageBodyShrink: {
+            paddingVertical: 2,
+            gap: 10,
+            flexShrink: 1,
+        },
         replyBar: {
             backgroundColor: blendColors(theme.centerChannelBg, theme.centerChannelColor, 0.1),
             marginLeft: 1,
@@ -89,6 +104,10 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
         messageContainerWithReplyBar: {
             flexDirection: 'row',
             width: '100%',
+        },
+        messageContainerShrink: {
+            flexDirection: 'row',
+            flexShrink: 1,
         },
     };
 });
@@ -117,12 +136,14 @@ const Body = ({
     showAddReaction,
     theme,
     isChannelAutotranslated,
+    bubbleContentWidth,
+    isShrinkWrapped = false,
 }: BodyProps) => {
     const intl = useIntl();
     const style = getStyleSheet(theme);
     const isEdited = postEdited(post);
     const isFailed = isPostFailed(post);
-    const [layoutWidth, setLayoutWidth] = useState(0);
+    const [measuredWidth, setLayoutWidth] = useState(0);
     const hasBeenDeleted = Boolean(post.deleteAt);
     let body;
     let message;
@@ -137,6 +158,9 @@ const Body = ({
         hasInteractivePostContent(post, mmBlocksEnabled) ||
         (!mmBlocksEnabled && nAttachments),
     );
+
+    const isInBubble = bubbleContentWidth !== undefined;
+    const layoutWidth = isInBubble ? bubbleContentWidth - (isReplyPost ? REPLY_BAR_WIDTH : 0) : measuredWidth;
 
     const replyBarStyle = useMemo<StyleProp<ViewStyle>|undefined>(() => {
         if (!isReplyPost || (isCRTEnabled && location === Screens.PERMALINK)) {
@@ -205,6 +229,7 @@ const Body = ({
                 isEdited={isEdited}
                 isPendingOrFailed={isPendingOrFailed}
                 isReplyPost={isReplyPost}
+                isShrinkWrapped={isShrinkWrapped}
                 layoutWidth={layoutWidth}
                 location={location}
                 post={post}
@@ -217,7 +242,7 @@ const Body = ({
 
     // The server refuses acknowledging under a write access policy, so the control is hidden as on the webapp.
     const acknowledgementsVisible = isPostAcknowledgementEnabled && post.metadata?.priority?.requested_ack && !isChannelWriteDenied;
-    const reactionsVisible = hasReactions && showAddReaction;
+    const reactionsVisible = hasReactions && showAddReaction && !isInBubble;
     const redactedFileCount = post.metadata?.redacted_file_count ?? 0;
 
     // Nothing renders while the decision is stale. Pending and failed local posts are exempt: they
@@ -232,7 +257,7 @@ const Body = ({
 
     if (!hasBeenDeleted) {
         body = (
-            <View style={style.messageBody}>
+            <View style={[isShrinkWrapped ? style.messageBodyShrink : style.messageBody, isInBubble && !message && !hasContent && showFiles && style.messageBodyFilesOnly]}>
                 {message}
                 {hasContent &&
                 <Content
@@ -293,12 +318,12 @@ const Body = ({
             theme={theme}
         >
             <View
-                style={style.messageContainerWithReplyBar}
+                style={isShrinkWrapped ? style.messageContainerShrink : style.messageContainerWithReplyBar}
                 onLayout={onLayout}
             >
                 <View style={replyBarStyle}/>
                 {body}
-                {isFailed &&
+                {isFailed && !isInBubble &&
                 <Failed
                     post={post}
                     theme={theme}

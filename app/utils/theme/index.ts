@@ -49,12 +49,13 @@ export function getComponents(inColor: string): {red: number; green: number; blu
 }
 
 export function makeStyleSheetFromTheme<T extends NamedStyles<T>>(getStyleFromTheme: (a: Theme) => T): (a: Theme) => T {
-    let lastTheme: Theme;
-    let style: T;
+    // Kept per theme since several themes can be on screen at once, e.g. own and other message bubbles.
+    const styles = new WeakMap<Theme, T>();
     return (theme: Theme) => {
-        if (!style || theme !== lastTheme) {
+        let style = styles.get(theme);
+        if (!style) {
             style = StyleSheet.create(getStyleFromTheme(theme));
-            lastTheme = theme;
+            styles.set(theme, style);
         }
 
         return style;

@@ -7,15 +7,15 @@ import {Keyboard, type StyleProp, TouchableHighlight, View, type ViewStyle} from
 
 import {fetchMissingProfilesByIds, fetchMissingProfilesByUsernames} from '@actions/remote/user';
 import Markdown from '@components/markdown';
-import SystemAvatar from '@components/system_avatar';
-import SystemHeader from '@components/system_header';
 import {Post as PostConstants, Screens} from '@constants';
 import {useServerUrl} from '@context/server';
 import {navigateToScreen} from '@screens/navigation';
 import {emptyFunction} from '@utils/general';
 import {isUserActivityProp} from '@utils/post_list';
-import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {changeOpacity} from '@utils/theme';
 import {secureGetFromRecord} from '@utils/types';
+
+import SystemNotice, {getSystemNoticeTextStyle} from '../post/bubble/system_notice';
 
 import LastUsers from './last_users';
 import {postTypeMessages} from './messages';
@@ -35,38 +35,13 @@ type Props = {
     style?: StyleProp<ViewStyle>;
 }
 
-const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
-    return {
-        baseText: {
-            color: changeOpacity(theme.centerChannelColor, 0.6),
-            fontSize: 16,
-            lineHeight: 20,
-        },
-        body: {
-            flex: 1,
-            paddingBottom: 2,
-            paddingTop: 2,
-        },
-        container: {
-            flexDirection: 'row',
-            paddingHorizontal: 20,
-            marginTop: 10,
-        },
-        content: {
-            flex: 1,
-            flexDirection: 'column',
-            marginLeft: 12,
-        },
-    };
-});
-
 const CombinedUserActivity = ({
     canDelete, currentUserId, currentUsername, location,
     post, showJoinLeave, testID, theme, usernamesById = {}, style,
 }: Props) => {
     const intl = useIntl();
     const serverUrl = useServerUrl();
-    const styles = getStyleSheet(theme);
+    const styles = getSystemNoticeTextStyle(theme);
     const content = [];
     const removedUserIds: string[] = [];
 
@@ -161,7 +136,7 @@ const CombinedUserActivity = ({
             <Markdown
                 channelId={post.channel_id}
                 key={postType + actorId}
-                baseTextStyle={styles.baseText}
+                baseTextStyle={styles.text}
                 location={location}
                 value={formattedMessage}
                 theme={theme}
@@ -231,17 +206,10 @@ const CombinedUserActivity = ({
                 onLongPress={onLongPress}
                 underlayColor={changeOpacity(theme.centerChannelColor, 0.1)}
             >
-                <View style={styles.container}>
-                    <SystemAvatar theme={theme}/>
-                    <View style={styles.content}>
-                        <SystemHeader
-                            createAt={post.create_at}
-                            theme={theme}
-                        />
-                        <View style={styles.body}>
-                            {content}
-                        </View>
-                    </View>
+                <View>
+                    <SystemNotice>
+                        {content}
+                    </SystemNotice>
                 </View>
             </TouchableHighlight>
         </View>

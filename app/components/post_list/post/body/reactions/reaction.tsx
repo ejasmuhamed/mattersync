@@ -6,13 +6,14 @@ import {TouchableOpacity, View} from 'react-native';
 
 import AnimatedNumbers from '@components/animated_number';
 import Emoji from '@components/emoji';
-import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {blendColors, changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
 type ReactionProps = {
     count: number;
     emojiName: string;
     highlight: boolean;
+    isPill?: boolean;
     onPress: (emojiName: string, highlight: boolean) => void;
     onLongPress: (initialEmoji: string) => void;
     theme: Theme;
@@ -48,16 +49,34 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
             marginRight: 8,
             minWidth: MIN_WIDTH,
         },
+        pill: {
+            backgroundColor: blendColors(theme.centerChannelBg, theme.centerChannelColor, 0.08),
+            borderColor: theme.centerChannelBg,
+            borderRadius: 14,
+            borderWidth: 1,
+            height: 28,
+            marginRight: 4,
+        },
+        pillHighlight: {
+            backgroundColor: blendColors(theme.centerChannelBg, theme.buttonBg, 0.16),
+            borderColor: theme.buttonBg,
+        },
     };
 });
 
-const Reaction = ({count, emojiName, highlight, onPress, onLongPress, theme}: ReactionProps) => {
+const Reaction = ({count, emojiName, highlight, isPill = false, onPress, onLongPress, theme}: ReactionProps) => {
     const styles = getStyleSheet(theme);
     const digits = String(count).length;
     const containerStyle = useMemo(() => {
         const minWidth = MIN_WIDTH + (digits * DIGIT_WIDTH);
-        return [styles.reaction, (highlight && styles.highlight), {minWidth}];
-    }, [digits, styles, highlight]);
+        return [
+            styles.reaction,
+            highlight && styles.highlight,
+            isPill && styles.pill,
+            isPill && highlight && styles.pillHighlight,
+            {minWidth},
+        ];
+    }, [digits, styles, highlight, isPill]);
 
     const handleLongPress = useCallback(() => {
         onLongPress(emojiName);
@@ -79,7 +98,7 @@ const Reaction = ({count, emojiName, highlight, onPress, onLongPress, theme}: Re
             <View style={styles.emoji}>
                 <Emoji
                     emojiName={emojiName}
-                    size={20}
+                    size={isPill ? 16 : 20}
                     textStyle={styles.customEmojiStyle}
                     testID={`reaction.emoji.${emojiName}`}
                 />

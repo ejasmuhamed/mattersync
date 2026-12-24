@@ -3,7 +3,7 @@
 
 import React, {type ReactNode, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useIntl} from 'react-intl';
-import {type StyleProp, View, type ViewStyle, TouchableHighlight, type LayoutChangeEvent} from 'react-native';
+import {type StyleProp, View, type ViewStyle, TouchableHighlight, useWindowDimensions, type LayoutChangeEvent} from 'react-native';
 
 import {removePost} from '@actions/local/post';
 import {showPermalink} from '@actions/remote/permalink';
@@ -24,6 +24,7 @@ import {useKeyboardState} from '@context/keyboard_state';
 import {usePostConfig} from '@context/post_config';
 import {useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
+import {useIsTablet} from '@hooks/device';
 import useDidMount from '@hooks/did_mount';
 import {usePreventDoubleTap} from '@hooks/utils';
 import PerformanceMetricsManager from '@managers/performance_metrics_manager';
@@ -36,6 +37,22 @@ import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 
 import Avatar from './avatar';
 import Body from './body';
+import Failed from './body/failed';
+import Reactions from './body/reactions';
+import PostBubble from './bubble';
+import BubbleMeta from './bubble/bubble_meta';
+import SystemNotice, {getSystemNoticeTextStyle} from './bubble/system_notice';
+import {
+    BUBBLE_PADDING_HORIZONTAL,
+    getAuthorColor,
+    getBubbleTheme,
+    getBubbleWidth,
+    hasInlineMeta,
+    isBubbleLocation,
+    isOwnBubble,
+    isWideBubble,
+    shouldShowAuthor,
+} from './bubble/utils';
 import Footer from './footer';
 import Header from './header';
 import PreHeader from './pre_header';
@@ -68,6 +85,7 @@ type PostProps = {
     isAiGenerated?: boolean;
     isConsecutivePost?: boolean;
     isCRTEnabled?: boolean;
+    isDirectMessage?: boolean;
     isEphemeral: boolean;
     isFirstReply?: boolean;
     isPostAcknowledgementEnabled?: boolean;
@@ -113,6 +131,10 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
         },
         pendingPost: {opacity: 0.5},
         postContent: {paddingHorizontal: 16},
+        bubbleContent: {
+            paddingBottom: 2,
+            paddingHorizontal: 12,
+        },
         postStyle: {
             overflow: 'hidden',
             flex: 1,
@@ -148,6 +170,7 @@ const Post = ({
     isAiGenerated = false,
     isCRTEnabled,
     isConsecutivePost,
+    isDirectMessage = false,
     isEphemeral,
     isFirstReply,
     isSaved,
@@ -193,6 +216,8 @@ const Post = ({
     const isWebHook = isFromWebhook(post);
     const showEphemeralAuthor = isEphemeral && Boolean(post.userId);
     const [layoutWidth, setLayoutWidth] = useState(0);
+    const {width: windowWidth} = useWindowDimensions();
+    const isTablet = useIsTablet();
     const shimmerAnimationProps = useShimmerAnimation(post, isChannelAutotranslated, intl.locale, layoutWidth, theme);
     const hasSameRoot = useMemo(() => {
         if (isFirstReply) {
@@ -304,6 +329,7 @@ const Post = ({
         setLayoutWidth(e.nativeEvent.layout.width);
     }, []);
 
+    const isBubble = isBubbleLocation(location);
     const highlightSaved = isSaved && !skipSavedHeader;
     const hightlightPinned = post.isPinned && !skipPinnedHeader;
     const itemTestID = `${testID}.${post.id}`;
@@ -313,9 +339,17 @@ const Post = ({
     let highlightedStyle: StyleProp<ViewStyle>;
     if (highlight) {
         highlightedStyle = styles.highlight;
-    } else if ((highlightSaved || hightlightPinned) && highlightPinnedOrSaved) {
+    } else if (!isBubble && (highlightSaved || hightlightPinned) && highlightPinnedOrSaved) {
         highlightedStyle = styles.highlightPinnedOrSaved;
     }
+
+    const isNotice = isBubble && isSystemPost && !isEphemeral && !isAutoResponder;
+    const isOwn = isOwnBubble(post, currentUser?.id);
+    const bubbleTheme = isBubble ? getBubbleTheme(theme, isOwn) : theme;
+    const bubbleWidth = getBubbleWidth(layoutWidth, windowWidth, isTablet);
+    const hasCustomBody = !hasBeenDeleted && (isCallsPost || isAgentPostType || isAgentMentionReminderPostType || (isUnrevealedPost && !isOwnPost));
+    const isWide = isWideBubble(post, {appsEnabled, mmBlocksEnabled, hasFiles: filesInfo.length > 0, hasCustomBody, isPostAddChannelMember});
+    const isInlineMeta = hasInlineMeta(post, isWide, isJumboEmoji);
 
     let header: ReactNode;
     let postAvatar: ReactNode;
@@ -327,7 +361,9 @@ const Post = ({
     const showPostPriority = Boolean(postConfig.isPostPriorityEnabled && post.metadata?.priority?.priority) && (location !== Screens.THREAD || !post.rootId);
 
     const sameSequence = hasReplies ? (hasReplies && post.rootId) : !post.rootId;
-    if (!showPostPriority && hasSameRoot && isConsecutivePost && sameSequence) {
+    const continuesRun = Boolean(!showPostPriority && hasSameRoot && isConsecutivePost && sameSequence);
+    const isFirstOfRun = !continuesRun;
+    if (continuesRun) {
         consecutiveStyle = styles.consecutive;
         postAvatar = <View style={styles.consecutivePostContainer}/>;
     } else {
@@ -357,6 +393,11 @@ const Post = ({
             header = (
                 <Header
                     author={author}
+                    bubble={isBubble ? {
+                        authorColor: getAuthorColor(post.userId, theme),
+                        isOwn,
+                        showAuthor: shouldShowAuthor(post, isOwn, isDirectMessage),
+                    } : undefined}
                     commentCount={commentCount}
                     currentUser={currentUser}
                     isAiGenerated={isAiGenerated}
@@ -383,6 +424,7 @@ const Post = ({
             <SystemMessage
                 location={location}
                 post={post}
+                textStyle={isNotice ? getSystemNoticeTextStyle(theme).text : undefined}
             />
         );
     } else if (isCallsPost && !hasBeenDeleted && getPhoneCallPropsFromPost(post)) {
@@ -445,8 +487,10 @@ const Post = ({
                 post={post}
                 searchPatterns={searchPatterns}
                 showAddReaction={showAddReaction}
-                theme={theme}
+                theme={bubbleTheme}
                 isChannelAutotranslated={isChannelAutotranslated}
+                bubbleContentWidth={isBubble ? bubbleWidth - (BUBBLE_PADDING_HORIZONTAL * 2) : undefined}
+                isShrinkWrapped={isBubble && !isWide}
             />
         );
     }
@@ -465,9 +509,99 @@ const Post = ({
         }
         if (thread.unreadMentions || thread.unreadReplies) {
             unreadDot = (
-                <UnreadDot/>
+                <UnreadDot isInline={isBubble}/>
             );
         }
+    }
+
+    let content;
+    if (isNotice) {
+        content = (
+            <>
+                <SystemNotice>{body}</SystemNotice>
+                {footer}
+                {unreadDot}
+            </>
+        );
+    } else if (isBubble) {
+        const hasAvatarGutter = !isOwn && !isDirectMessage;
+        const hasSystemHeader = isEphemeral && !post.userId;
+        content = (
+            <PostBubble
+                avatar={hasAvatarGutter && isFirstOfRun && !hasSystemHeader ? (
+                    <Avatar
+                        isAutoReponse={isAutoResponder}
+                        location={location}
+                        post={post}
+                    />
+                ) : undefined}
+                failed={isFailed ? (
+                    <Failed
+                        post={post}
+                        theme={theme}
+                    />
+                ) : undefined}
+                footer={footer || unreadDot ? (
+                    <>
+                        {footer}
+                        {unreadDot}
+                    </>
+                ) : undefined}
+                hasAvatarGutter={hasAvatarGutter}
+                header={header}
+                isFirstOfRun={isFirstOfRun}
+                isInlineMeta={isInlineMeta}
+                isJumboEmoji={isJumboEmoji}
+                isOwn={isOwn}
+                isWide={isWide}
+                meta={
+                    <BubbleMeta
+                        createAt={post.createAt}
+                        currentUser={currentUser}
+                        isInline={isInlineMeta}
+                        isOwn={isOwn && !isFailed}
+                        isPending={isPendingOrFailed}
+                        isPinned={hightlightPinned}
+                        isSaved={Boolean(highlightSaved)}
+                        showTime={!hasSystemHeader}
+                        theme={bubbleTheme}
+                    />
+                }
+                reactions={hasReactions && showAddReaction && !hasBeenDeleted ? (
+                    <Reactions
+                        isPill={true}
+                        location={location}
+                        post={post}
+                        theme={theme}
+                    />
+                ) : undefined}
+                theme={bubbleTheme}
+                width={bubbleWidth}
+            >
+                {body}
+            </PostBubble>
+        );
+    } else {
+        content = (
+            <>
+                <PreHeader
+                    isConsecutivePost={isConsecutivePost}
+                    isSaved={isSaved}
+                    isPinned={post.isPinned}
+                    skipSavedHeader={skipSavedHeader}
+                    skipPinnedHeader={skipPinnedHeader}
+                />
+                <View style={[styles.container, consecutiveStyle]}>
+                    {postAvatar}
+                    <View style={rightColumnStyle}>
+                        {header}
+                        {body}
+                        {footer}
+                    </View>
+                    {unreadDot}
+                </View>
+            </>
+        );
     }
 
     return (
@@ -482,25 +616,10 @@ const Post = ({
                 onLongPress={showPostOptions}
                 delayLongPress={200}
                 underlayColor={changeOpacity(theme.centerChannelColor, 0.1)}
-                style={styles.postContent}
+                style={isBubble ? styles.bubbleContent : styles.postContent}
             >
                 <View>
-                    <PreHeader
-                        isConsecutivePost={isConsecutivePost}
-                        isSaved={isSaved}
-                        isPinned={post.isPinned}
-                        skipSavedHeader={skipSavedHeader}
-                        skipPinnedHeader={skipPinnedHeader}
-                    />
-                    <View style={[styles.container, consecutiveStyle]}>
-                        {postAvatar}
-                        <View style={rightColumnStyle}>
-                            {header}
-                            {body}
-                            {footer}
-                        </View>
-                        {unreadDot}
-                    </View>
+                    {content}
                 </View>
             </TouchableHighlight>
             <ShimmerAnimation {...shimmerAnimationProps}/>

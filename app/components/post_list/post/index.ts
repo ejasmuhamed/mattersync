@@ -7,9 +7,10 @@ import {of as of$, combineLatest} from 'rxjs';
 import {switchMap, distinctUntilChanged, map, shareReplay} from 'rxjs/operators';
 
 import {observeRedactionEnforced, observeRequiredRedactionEpoch} from '@actions/local/redaction';
-import {Permissions, Preferences, Screens} from '@constants';
+import {General, Permissions, Preferences, Screens} from '@constants';
 import {RenderPermissionAction} from '@constants/access_control';
 import DatabaseManager from '@database/manager';
+import {observeChannel} from '@queries/servers/channel';
 import {queryFilesForPost} from '@queries/servers/file';
 import {observePost, observePostAuthor, queryPostsBetween, queryPostReplies} from '@queries/servers/post';
 import {queryReactionsForPost} from '@queries/servers/reaction';
@@ -201,6 +202,10 @@ const withPost = withObservables(
             hasReplies,
             highlightReplyBar,
             isAiGenerated: of$(isAiGenerated),
+            isDirectMessage: observeChannel(database, post.channelId).pipe(
+                map((channel) => channel?.type === General.DM_CHANNEL),
+                distinctUntilChanged(),
+            ),
             isConsecutivePost,
             isEphemeral,
             isFirstReply: of$(isFirstReply(post, previousPost)),

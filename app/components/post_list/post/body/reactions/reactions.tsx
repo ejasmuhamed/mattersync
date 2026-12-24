@@ -14,7 +14,7 @@ import {usePreventDoubleTap} from '@hooks/utils';
 import {navigateToScreen} from '@screens/navigation';
 import CallbackStore from '@store/callback_store';
 import {getEmojiFirstAlias} from '@utils/emoji/helpers';
-import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {blendColors, changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 
 import Reaction from './reaction';
 
@@ -25,6 +25,7 @@ type ReactionsProps = {
     canRemoveReaction: boolean;
     disabled: boolean;
     currentUserId: string;
+    isPill?: boolean;
     location: string;
     postId: string;
     reactions: ReactionModel[];
@@ -48,10 +49,18 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
             paddingHorizontal: 6,
             width: 36,
         },
+        pill: {
+            backgroundColor: blendColors(theme.centerChannelBg, theme.centerChannelColor, 0.08),
+            borderColor: theme.centerChannelBg,
+            borderRadius: 14,
+            borderWidth: 1,
+            height: 28,
+            marginRight: 4,
+        },
     };
 });
 
-const Reactions = ({currentUserId, canAddReaction, canRemoveReaction, disabled, location, postId, reactions, theme}: ReactionsProps) => {
+const Reactions = ({currentUserId, canAddReaction, canRemoveReaction, disabled, isPill = false, location, postId, reactions, theme}: ReactionsProps) => {
     const serverUrl = useServerUrl();
     const pressed = useRef(false);
     const [sortedReactions, setSortedReactions] = useState(new Set(reactions.map((r) => getEmojiFirstAlias(r.emojiName))));
@@ -134,11 +143,11 @@ const Reactions = ({currentUserId, canAddReaction, canRemoveReaction, disabled, 
             <TouchableOpacity
                 key='addReaction'
                 onPress={handleAddReaction}
-                style={styles.reaction}
+                style={[styles.reaction, isPill && styles.pill]}
             >
                 <CompassIcon
                     name='emoticon-plus-outline'
-                    size={24}
+                    size={isPill ? 18 : 24}
                     style={styles.addReaction}
                 />
             </TouchableOpacity>
@@ -155,6 +164,7 @@ const Reactions = ({currentUserId, canAddReaction, canRemoveReaction, disabled, 
                             key={r}
                             count={reaction?.length || 1}
                             emojiName={r}
+                            isPill={isPill}
                             highlight={highlightedReactions.includes(r)}
                             onPress={handleReactionPress}
                             onLongPress={showReactionList}

@@ -8,7 +8,7 @@ import FormattedDate, {type FormattedDateFormat} from '@components/formatted_dat
 import FormattedText from '@components/formatted_text';
 import {useTheme} from '@context/theme';
 import {isSameYear, isToday, isYesterday} from '@utils/datetime';
-import {makeStyleSheetFromTheme} from '@utils/theme';
+import {blendColors, changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
 type DateSeparatorProps = {
@@ -17,22 +17,24 @@ type DateSeparatorProps = {
     timezone?: string | null;
 };
 
+type RecentDateProps = Omit<DateSeparatorProps, 'style'> & {
+    style: StyleProp<TextStyle>;
+};
+
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
     return {
         container: {
             alignItems: 'center',
-            flexDirection: 'row',
             marginVertical: 8,
         },
-        line: {
-            flex: 1,
-            height: 1,
-            backgroundColor: theme.centerChannelColor,
-            opacity: 0.1,
+        pill: {
+            backgroundColor: blendColors(theme.centerChannelBg, theme.centerChannelColor, 0.08),
+            borderRadius: 12,
+            paddingHorizontal: 12,
+            paddingVertical: 4,
         },
         date: {
-            color: theme.centerChannelColor,
-            marginHorizontal: 12,
+            color: changeOpacity(theme.centerChannelColor, 0.72),
             ...typography('Body', 75, 'SemiBold'),
         },
     };
@@ -43,7 +45,7 @@ const DATE_FORMATS = {
     afterYear: {dateStyle: 'medium'},
 } satisfies Record<string, FormattedDateFormat>;
 
-const RecentDate = (props: DateSeparatorProps) => {
+const RecentDate = (props: RecentDateProps) => {
     const {date, ...otherProps} = props;
     const when = new Date(date);
 
@@ -82,12 +84,12 @@ const DateSeparator = (props: DateSeparatorProps) => {
 
     return (
         <View style={[styles.container, props.style as StyleProp<ViewStyle>]}>
-            <View style={styles.line}/>
-            <RecentDate
-                {...props}
-                style={styles.date}
-            />
-            <View style={styles.line}/>
+            <View style={styles.pill}>
+                <RecentDate
+                    {...props}
+                    style={styles.date}
+                />
+            </View>
         </View>
     );
 };

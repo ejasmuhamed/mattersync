@@ -41,6 +41,9 @@ import type {AvailableScreens} from '@typings/screens/navigation';
 
 type HeaderProps = {
     author?: UserModel;
+
+    /** Set inside chat bubbles, which draw the time themselves. */
+    bubble?: {authorColor: string; showAuthor: boolean; isOwn: boolean};
     commentCount: number;
     currentUser?: UserModel;
     isAiGenerated: boolean;
@@ -63,6 +66,14 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
         container: {
             flex: 1,
             marginTop: 10,
+        },
+        containerBubble: {
+            marginBottom: 2,
+        },
+        wrapperBubble: {
+            alignItems: 'center',
+            flexDirection: 'row',
+            gap: 5,
         },
         pendingPost: {
             opacity: 0.5,
@@ -88,7 +99,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
 
 const Header = (props: HeaderProps) => {
     const {
-        author, commentCount = 0, currentUser, isAiGenerated, isAutoResponse, isChannelAutotranslated, isCRTEnabled,
+        author, bubble, commentCount = 0, currentUser, isAiGenerated, isAutoResponse, isChannelAutotranslated, isCRTEnabled,
         isEphemeral, isPendingOrFailed, isSystemPost, isWebHook,
         location, post, rootPostAuthor, showPostPriority, shouldRenderReplyButton,
     } = props;
@@ -125,12 +136,25 @@ const Header = (props: HeaderProps) => {
 
     const translation = getPostTranslation(post, intl.locale);
 
+    const showName = bubble?.showAuthor ?? true;
+    const isAutomation = isWebHook || author?.isBot;
+    const showGuestTag = author?.isGuest && !postConfig.hideGuestTags;
+    const showTag = (!isSystemPost || isAutoResponse) && !bubble?.isOwn;
+    const showTranslateIcon = isChannelAutotranslated && post.type === '';
+    const showHeaderReply = !isCRTEnabled && showReply && commentCount > 0;
+    const showRow = !bubble || showName || showTranslateIcon || isEphemeral || showPostPriority || showBoRIcon ||
+        Boolean(borExpireAt) || isAiGenerated || showHeaderReply ||
+        (showTag && (isAutomation || isAutoResponse || showGuestTag));
+
     return (
         <>
-            <View style={[style.container, pendingPostStyle]}>
-                <View style={style.wrapper}>
+            {showRow &&
+            <View style={[bubble ? style.containerBubble : style.container, pendingPostStyle]}>
+                <View style={bubble ? style.wrapperBubble : style.wrapper}>
+                    {showName &&
                     <HeaderDisplayName
                         channelId={post.channelId}
+                        color={bubble?.authorColor}
                         commentCount={commentCount}
                         displayName={displayName}
                         location={location}
@@ -143,13 +167,15 @@ const Header = (props: HeaderProps) => {
                         showCustomStatusEmoji={showCustomStatusEmoji}
                         customStatus={customStatus!}
                     />
-                    {(!isSystemPost || isAutoResponse) &&
+                    }
+                    {showTag &&
                     <HeaderTag
                         isAutoResponder={isAutoResponse}
-                        isAutomation={isWebHook || author?.isBot}
-                        showGuestTag={author?.isGuest && !postConfig.hideGuestTags}
+                        isAutomation={isAutomation}
+                        showGuestTag={showGuestTag}
                     />
                     }
+                    {!bubble &&
                     <FormattedTime
                         timezone={getUserTimezone(currentUser)}
                         isMilitaryTime={postConfig.isMilitaryTime}
@@ -157,7 +183,8 @@ const Header = (props: HeaderProps) => {
                         style={style.time}
                         testID='post_header.date_time'
                     />
-                    {isChannelAutotranslated && post.type === '' && (
+                    }
+                    {showTranslateIcon && (
                         <TranslateIcon translationState={translation?.state}/>
                     )}
                     {isEphemeral && (
@@ -187,7 +214,7 @@ const Header = (props: HeaderProps) => {
                     {isAiGenerated && (
                         <AiGeneratedIndicator post={post}/>
                     )}
-                    {!isCRTEnabled && showReply && commentCount > 0 && (
+                    {showHeaderReply && (
                         <HeaderReply
                             commentCount={commentCount}
                             location={location}
@@ -197,6 +224,7 @@ const Header = (props: HeaderProps) => {
                     )}
                 </View>
             </View>
+            }
             {Boolean(rootAuthorDisplayName) && location === Screens.CHANNEL && (
                 <HeaderCommentedOn
                     locale={currentUser?.locale || DEFAULT_LOCALE}

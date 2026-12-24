@@ -24,6 +24,12 @@ type SystemMessageProps = {
     post: PostModel;
 }
 
+type CompactProps = {
+
+    /** Overrides the text style when shown as a centered notice. */
+    textStyle?: TextStyle;
+}
+
 type RenderersProps = SystemMessageProps & {
     intl: IntlShape;
     styles: {
@@ -350,11 +356,11 @@ const systemMessageRenderers = {
     [Post.POST_TYPES.SHARED_CHANNEL_STATE]: renderSharedChannelStateMessage,
 };
 
-export const SystemMessage = ({post, location, author, hideGuestTags}: SystemMessageProps & { hideGuestTags: boolean}) => {
+export const SystemMessage = ({post, location, author, hideGuestTags, textStyle}: SystemMessageProps & CompactProps & { hideGuestTags: boolean}) => {
     const intl = useIntl();
     const theme = useTheme();
     const style = getStyleSheet(theme);
-    const styles = {messageStyle: style.systemMessage, containerStyle: style.container};
+    const styles = {messageStyle: textStyle ?? style.systemMessage, containerStyle: textStyle ? undefined : style.container};
 
     if (post.type === Post.POST_TYPES.GUEST_JOIN_CHANNEL) {
         return renderGuestJoinChannelMessage({post, author, location, styles, intl, theme}, hideGuestTags);

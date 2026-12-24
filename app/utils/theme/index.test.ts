@@ -99,6 +99,17 @@ describe('makeStyleSheetFromTheme', () => {
         const style2 = makeStyleSheet(theme);
         expect(style1).toBe(style2);
     });
+
+    it('should keep the style sheet of each theme when themes alternate', () => {
+        const getStyleFromTheme = jest.fn((theme: Theme) => ({container: {backgroundColor: theme.centerChannelBg}}));
+        const makeStyleSheet = makeStyleSheetFromTheme(getStyleFromTheme);
+        const first = makeStyleSheet(themes.denim);
+        const second = makeStyleSheet(themes.onyx);
+
+        expect(makeStyleSheet(themes.denim)).toBe(first);
+        expect(makeStyleSheet(themes.onyx)).toBe(second);
+        expect(getStyleFromTheme).toHaveBeenCalledTimes(2);
+    });
 });
 
 describe('changeOpacity', () => {

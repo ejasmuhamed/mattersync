@@ -16,6 +16,9 @@ import type {AvailableScreens} from '@typings/screens/navigation';
 
 type HeaderDisplayNameProps = {
     channelId: string;
+
+    /** Set inside chat bubbles, where the name is tinted per person. */
+    color?: string;
     commentCount: number;
     displayName?: string;
     location: AvailableScreens;
@@ -44,6 +47,14 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
             flexDirection: 'row',
             alignItems: 'center',
         },
+        displayNameContainerBubble: {
+            alignItems: 'center',
+            flexDirection: 'row',
+            flexShrink: 1,
+        },
+        displayNameBubble: {
+            ...typography('Body', 100, 'SemiBold'),
+        },
         displayNameContainerBotReplyWidth: {
             maxWidth: '50%',
         },
@@ -61,7 +72,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
 });
 
 const HeaderDisplayName = ({
-    channelId, commentCount, displayName,
+    channelId, color, commentCount, displayName,
     location, rootPostAuthor,
     shouldRenderReplyButton, theme,
     userIconOverride, userId, usernameOverride,
@@ -96,7 +107,8 @@ const HeaderDisplayName = ({
     };
 
     const displayNameWidth = calcNameWidth();
-    const displayNameContainerStyle = [style.displayNameContainer, displayNameWidth];
+    const displayNameContainerStyle = color ? style.displayNameContainerBubble : [style.displayNameContainer, displayNameWidth];
+    const textStyle = [style.displayName, color ? [style.displayNameBubble, {color}] : undefined];
 
     const displayNameStyle = showCustomStatusEmoji ? style.displayNameCustomEmojiWidth : null;
 
@@ -108,7 +120,7 @@ const HeaderDisplayName = ({
             >
                 <View style={displayNameStyle}>
                     <Text
-                        style={style.displayName}
+                        style={textStyle}
                         ellipsizeMode={'tail'}
                         numberOfLines={1}
                         testID='post_header.display_name'
@@ -127,11 +139,11 @@ const HeaderDisplayName = ({
     }
 
     return (
-        <View style={style.displayNameContainer}>
+        <View style={displayNameContainerStyle}>
             <FormattedText
                 id='channel_loader.someone'
                 defaultMessage='Someone'
-                style={style.displayName}
+                style={textStyle}
                 testID='post_header.display_name'
             />
         </View>

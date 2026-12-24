@@ -214,3 +214,70 @@ describe('ephemeral post header', () => {
         expect(Avatar).not.toHaveBeenCalled();
     });
 });
+
+describe('chat bubbles', () => {
+    let database: Database;
+    const serverUrl = 'http://www.someserverurl.com';
+    const currentUser = TestHelper.fakeUserModel({id: 'me'});
+
+    const getProps = (overwrite: Partial<ComponentProps<typeof Post>> = {}): ComponentProps<typeof Post> => ({
+        appsEnabled: false,
+        mmBlocksEnabled: false,
+        canDelete: false,
+        currentUser,
+        customEmojiNames: [],
+        filesInfo: [],
+        isRedactionVerified: true,
+        redactionRequiredEpoch: 0,
+        hasReactions: false,
+        hasReplies: false,
+        highlightReplyBar: false,
+        isEphemeral: false,
+        isPostAddChannelMember: false,
+        isChannelWriteDenied: false,
+        commentCount: 0,
+        location: Screens.CHANNEL,
+        post: TestHelper.fakePostModel({userId: 'other', type: '', message: 'Hello'}),
+        isLastPost: false,
+        isChannelAutotranslated: false,
+        ...overwrite,
+    });
+
+    beforeEach(async () => {
+        await NetworkManager.createClient(serverUrl);
+        database = (await TestHelper.setupServerDatabase(serverUrl)).database;
+        jest.clearAllMocks();
+    });
+
+    afterEach(async () => {
+        await TestHelper.tearDown();
+        NetworkManager.invalidateClient(serverUrl);
+    });
+
+    it('should show own posts without an avatar and marked as sent', () => {
+        const post = TestHelper.fakePostModel({userId: 'me', type: '', message: 'Hello', pendingPostId: ''});
+        const {getByTestId} = renderWithEverything(<Post {...getProps({post})}/>, {database, serverUrl});
+
+        expect(getByTestId('post_bubble.own')).toBeTruthy();
+        expect(getByTestId('post_bubble.sent')).toBeTruthy();
+        expect(getByTestId('post_header.date_time')).toBeTruthy();
+        expect(Avatar).not.toHaveBeenCalled();
+    });
+
+    it('should show the avatar for others in channels but not in direct messages', () => {
+        const channel = renderWithEverything(<Post {...getProps()}/>, {database, serverUrl});
+        expect(channel.getByTestId('post_bubble.other')).toBeTruthy();
+        expect(channel.queryByTestId('post_bubble.sent')).toBeNull();
+        expect(Avatar).toHaveBeenCalled();
+        channel.unmount();
+
+        jest.mocked(Avatar).mockClear();
+        renderWithEverything(<Post {...getProps({isDirectMessage: true})}/>, {database, serverUrl});
+        expect(Avatar).not.toHaveBeenCalled();
+    });
+
+    it('should keep the classic layout in search results', () => {
+        const {queryByTestId} = renderWithEverything(<Post {...getProps({location: Screens.SEARCH})}/>, {database, serverUrl});
+        expect(queryByTestId('post_bubble.other')).toBeNull();
+    });
+});
