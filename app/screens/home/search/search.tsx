@@ -18,7 +18,6 @@ import NavigationHeader from '@components/navigation_header';
 import RoundedHeaderContext from '@components/rounded_header_context';
 import {Screens} from '@constants';
 import {SCREENS_AS_BOTTOM_SHEET} from '@constants/screens';
-import {ALL_TEAMS_ID} from '@constants/team';
 import {BOTTOM_TAB_HEIGHT} from '@constants/view';
 import {useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
@@ -35,11 +34,10 @@ import Initial from './initial';
 import LiveResults from './live_results';
 import Results from './results';
 import Header from './results/header';
-import {canSearchWhileTyping, getChannelTerm, getSearchParams} from './utils';
+import {canSearchWhileTyping, getChannelTerm, getSearchParams, getSearchTeamId} from './utils';
 
 import type {SearchRef} from '@components/search';
 import type PostModel from '@typings/database/models/servers/post';
-import type TeamModel from '@typings/database/models/servers/team';
 
 const EDGES: Edge[] = ['left', 'right'];
 
@@ -53,7 +51,6 @@ const AutocompletePaddingTop = 4;
 
 type Props = {
     teamId: string;
-    teams: TeamModel[];
     crossTeamSearchEnabled: boolean;
 }
 
@@ -72,8 +69,6 @@ const styles = StyleSheet.create({
 
 const searchScreenIndex = 1;
 
-const CHANNEL_AND_USER_FILTERS_REGEX = /(?:from|channel|in):\s?[^\s\n]+/gi;
-
 const tabs = [{
     name: defineMessage({
         id: 'screen.search.header.messages',
@@ -89,7 +84,7 @@ const tabs = [{
     id: TabTypes.FILES,
 }];
 
-const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
+const SearchScreen = ({teamId, crossTeamSearchEnabled}: Props) => {
     const nav = useNavigation();
     const isFocused = useIsFocused();
     const intl = useIntl();
@@ -117,7 +112,6 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
 
     const [cursorPosition, setCursorPosition] = useState(searchTerm?.length || 0);
     const [searchValue, setSearchValue] = useState<string>(searchTerm || '');
-    const [searchTeamId, setSearchTeamId] = useState<string>(teamId);
     const [filter, setFilter] = useState<FileFilter>(FileFilters.ALL);
     const [showResults, setShowResults] = useState(false);
     const [containerHeight, setContainerHeight] = useState(0);
@@ -132,10 +126,6 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
     const [fileChannelIds, setFileChannelIds] = useState<string[]>([]);
 
     const [selectedTab, tabsProps] = useTabs(TabTypes.MESSAGES, tabs, undefined, 'search.tabs');
-
-    useEffect(() => {
-        setSearchTeamId(teamId);
-    }, [teamId]);
 
     const onSnap = useCallback((offset: number, animated = true) => {
         scrollRef.current?.scrollToOffset({offset, animated});
@@ -216,7 +206,7 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
         (showResults ? setResultsLoading : setLoading)(show);
     }, [showResults]);
 
-    const handleSearch = useCallback(async (newSearchTeamId: string, term: string) => {
+    const handleSearch = useCallback(async (term: string) => {
         const searchParams = getSearchParams(term, filter);
         if (!searchParams.terms) {
             handleClearSearch();
@@ -228,13 +218,11 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
         searchRequestRef.current += 1;
         const requestId = searchRequestRef.current;
 
-        const persistHistory = newSearchTeamId === ALL_TEAMS_ID
-            ? undefined
-            : addSearchToTeamSearchHistory(serverUrl, newSearchTeamId, term);
+        const searchTeamId = getSearchTeamId(term, teamId, crossTeamSearchEnabled);
         const [postResults, {files, channels}] = await Promise.all([
-            searchPosts(serverUrl, newSearchTeamId, searchParams),
-            searchFiles(serverUrl, newSearchTeamId, searchParams),
-            persistHistory,
+            searchPosts(serverUrl, searchTeamId, searchParams),
+            searchFiles(serverUrl, searchTeamId, searchParams),
+            addSearchToTeamSearchHistory(serverUrl, teamId, term),
         ]);
 
         if (requestId !== searchRequestRef.current) {
@@ -255,7 +243,7 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
         setFileChannelIds(channels?.length ? channels : emptyChannelIds);
         handleLoading(false);
         setShowResults(true);
-    }, [filter, handleClearSearch, handleLoading, hideHeader, serverUrl]);
+    }, [crossTeamSearchEnabled, filter, handleClearSearch, handleLoading, hideHeader, serverUrl, teamId]);
 
     const onBlur = useCallback(() => {
         setSearchIsFocused(false);
@@ -269,8 +257,8 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
     }, []);
 
     const onSubmit = useCallback(() => {
-        handleSearch(searchTeamId, searchValue);
-    }, [handleSearch, searchTeamId, searchValue]);
+        handleSearch(searchValue);
+    }, [handleSearch, searchValue]);
 
     const showAllResults = useCallback(() => {
         searchRef.current?.blur();
@@ -279,34 +267,18 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
 
     const handleRecentSearch = useCallback((text: string) => {
         handleTextChange(text);
-        handleSearch(searchTeamId, text);
-    }, [handleSearch, handleTextChange, searchTeamId]);
+        handleSearch(text);
+    }, [handleSearch, handleTextChange]);
 
     const handleFilterChange = useCallback(async (filterValue: FileFilter) => {
         setResultsLoading(true);
         setFilter(filterValue);
         const searchParams = getSearchParams(lastSearchedValue, filterValue);
-        const {files, channels} = await searchFiles(serverUrl, searchTeamId, searchParams);
+        const {files, channels} = await searchFiles(serverUrl, getSearchTeamId(lastSearchedValue, teamId, crossTeamSearchEnabled), searchParams);
         setFileInfos(files?.length ? files : emptyFileResults);
         setFileChannelIds(channels?.length ? channels : emptyChannelIds);
         setResultsLoading(false);
-    }, [lastSearchedValue, searchTeamId, serverUrl]);
-
-    const removeChannelAndUserFiltersFromString = (str: string) => {
-        return str.replace(CHANNEL_AND_USER_FILTERS_REGEX, '').trim();
-    };
-
-    const updateSearchTeamId = useCallback((newTeamId: string) => {
-        setSearchTeamId(newTeamId);
-        setSearchValue(removeChannelAndUserFiltersFromString(searchValue));
-    }, [searchValue]);
-
-    const handleResultsTeamChange = useCallback((newTeamId: string) => {
-        setSearchTeamId(newTeamId);
-        const cleanedSearchValue = removeChannelAndUserFiltersFromString(lastSearchedValue);
-        setSearchValue(cleanedSearchValue);
-        handleSearch(newTeamId, cleanedSearchValue);
-    }, [lastSearchedValue, handleSearch]);
+    }, [crossTeamSearchEnabled, lastSearchedValue, serverUrl, teamId]);
 
     const initialContainerStyle: AnimatedStyle<ViewStyle> = useMemo(() => {
         return {
@@ -335,7 +307,7 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
                 <LiveResults
                     onShowAll={showAllResults}
                     searchValue={searchValue}
-                    teamId={searchTeamId}
+                    teamId={getSearchTeamId(searchValue, teamId, crossTeamSearchEnabled)}
                 />
             );
         }
@@ -347,24 +319,21 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
                 setRecentValue={handleRecentSearch}
                 searchRef={searchRef}
                 setSearchValue={handleModifierTextChange}
-                setTeamId={updateSearchTeamId}
-                teamId={searchTeamId}
-                teams={teams}
+                teamId={teamId}
             />
         );
     }, [
+        crossTeamSearchEnabled,
         handleModifierTextChange,
         handleRecentSearch,
         loading,
         scrollEnabled,
         scrollPaddingTop,
-        searchTeamId,
         searchValue,
         showAllResults,
         showLiveResults,
-        teams,
+        teamId,
         theme.buttonBg,
-        updateSearchTeamId,
     ]);
 
     const animated = useAnimatedStyle(() => {
@@ -436,11 +405,11 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
         setSearchValue(searchTerm);
 
         const raf = requestAnimationFrame(() => {
-            handleSearch(searchTeamId, searchTerm);
+            handleSearch(searchTerm);
         });
 
         return () => cancelAnimationFrame(raf);
-    }, [handleSearch, clearInputs, searchTeamId, searchTerm]);
+    }, [handleSearch, clearInputs, searchTerm]);
 
     useDidUpdate(() => {
         if (isFocused) {
@@ -462,12 +431,12 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
         if (isFocused && lastSearchedValue && showResults) {
             // requestAnimationFrame for smooth UI updates
             requestAnimationFrame(() => {
-                handleSearch(searchTeamId, lastSearchedValue);
+                handleSearch(lastSearchedValue);
             });
         }
 
         // Only watch isFocused to re-run search when screen comes back into focus
-        // Removed lastSearchedValue, showResults, handleSearch, searchTeamId from dependencies
+        // Removed lastSearchedValue, showResults, handleSearch from dependencies
         // to prevent duplicate search calls (these values are updated by handleSearch itself)
     }, [isFocused]);
 
@@ -517,13 +486,9 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
                             <RoundedHeaderContext/>
                             {lastSearchedValue && !loading &&
                             <Header
-                                teamId={searchTeamId}
-                                setTeamId={handleResultsTeamChange}
                                 onFilterChanged={handleFilterChange}
                                 selectedTab={selectedTab}
                                 selectedFilter={filter}
-                                teams={teams}
-                                crossTeamSearchEnabled={crossTeamSearchEnabled}
                                 tabsProps={tabsProps}
                             />
                             }
@@ -572,7 +537,7 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
                 position={autocompletePosition}
                 growDown={true}
                 containerStyle={styles.autocompleteContainer}
-                teamId={searchTeamId}
+                teamId={teamId}
             />
             }
         </>

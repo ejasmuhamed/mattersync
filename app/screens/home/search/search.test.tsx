@@ -6,14 +6,13 @@ import React from 'react';
 
 import {addSearchToTeamSearchHistory} from '@actions/local/team';
 import {searchPosts, searchFiles} from '@actions/remote/search';
+import {ALL_TEAMS_ID} from '@constants/team';
 import useTabs from '@hooks/use_tabs';
-import {bottomSheet} from '@screens/navigation';
 import {renderWithEverything} from '@test/intl-test-helper';
 import TestHelper from '@test/test_helper';
 
 import SearchScreen from './search';
 
-import type {TeamModel} from '@database/models/server';
 import type {Database} from '@nozbe/watermelondb';
 
 // Some subcomponents require react-native-camera-roll, which is not available in the test environment
@@ -58,11 +57,7 @@ jest.mock('@hooks/use_tabs', () => ({
 describe('SearchScreen', () => {
     const baseProps = {
         teamId: 'team1',
-        teams: [
-            {id: 'team1', displayName: 'Team 1'},
-            {id: 'team2', displayName: 'Team 2'},
-        ] as TeamModel[],
-        crossTeamSearchEnabled: true,
+        crossTeamSearchEnabled: false,
     };
 
     let database: Database;
@@ -158,19 +153,28 @@ describe('SearchScreen', () => {
         expect(queryByTestId('search.live_results')).toBeNull();
     });
 
-    it('handles team changes', async () => {
+    it('searches all teams when the server allows it, and keeps the search in the current team history', async () => {
         const {getByTestId} = renderWithEverything(
-            <SearchScreen {...baseProps}/>,
+            <SearchScreen
+                {...baseProps}
+                crossTeamSearchEnabled={true}
+            />,
             {database},
         );
 
-        const teamPicker = getByTestId('team_picker.button');
-        act(() => {
-            fireEvent.press(teamPicker);
+        const searchInput = getByTestId('navigation.header.search_bar.search.input');
+        await act(async () => {
+            fireEvent.changeText(searchInput, 'plan');
+        });
+        await act(async () => {
+            fireEvent(searchInput, 'submitEditing');
         });
 
-        expect(teamPicker).toBeTruthy();
-        expect(bottomSheet).toHaveBeenCalled();
+        await waitFor(() => {
+            expect(searchPosts).toHaveBeenCalledWith(expect.any(String), ALL_TEAMS_ID, expect.objectContaining({terms: 'plan'}));
+            expect(searchFiles).toHaveBeenCalledWith(expect.any(String), ALL_TEAMS_ID, expect.objectContaining({terms: 'plan'}));
+        });
+        expect(addSearchToTeamSearchHistory).toHaveBeenCalledWith(expect.any(String), 'team1', 'plan');
     });
 
     it('clears search when clear button is pressed', async () => {

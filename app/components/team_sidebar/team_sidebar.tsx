@@ -2,6 +2,7 @@
 // See LICENSE.txt for license information.
 
 import React, {useEffect} from 'react';
+import {View} from 'react-native';
 import Animated, {useAnimatedStyle, useSharedValue, withTiming} from 'react-native-reanimated';
 
 import {TEAM_SIDEBAR_WIDTH} from '@constants/view';
@@ -12,7 +13,6 @@ import AddTeam from './add_team';
 import TeamList from './team_list';
 
 type Props = {
-    iconPad?: boolean;
     canJoinOtherTeams: boolean;
     hasMoreThanOneTeam: boolean;
 }
@@ -30,16 +30,12 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
             borderTopRightRadius: 12,
             flex: 1,
         },
-        iconMargin: {
-            marginTop: 44,
-        },
     };
 });
 
-export default function TeamSidebar({iconPad, canJoinOtherTeams, hasMoreThanOneTeam}: Props) {
+export default function TeamSidebar({canJoinOtherTeams, hasMoreThanOneTeam}: Props) {
     const initialWidth = hasMoreThanOneTeam ? TEAM_SIDEBAR_WIDTH : 0;
     const width = useSharedValue(initialWidth);
-    const marginTop = useSharedValue(iconPad ? 44 : 0);
     const theme = useTheme();
     const styles = getStyleSheet(theme);
 
@@ -48,14 +44,6 @@ export default function TeamSidebar({iconPad, canJoinOtherTeams, hasMoreThanOneT
             width: withTiming(width.value, {duration: 350}),
         };
     }, []);
-
-    const serverStyle = useAnimatedStyle(() => ({
-        marginTop: withTiming(marginTop.value, {duration: 350}),
-    }), []);
-
-    useEffect(() => {
-        marginTop.value = iconPad ? 44 : 0;
-    }, [iconPad, marginTop]);
 
     useEffect(() => {
         width.value = hasMoreThanOneTeam ? TEAM_SIDEBAR_WIDTH : 0;
@@ -66,12 +54,12 @@ export default function TeamSidebar({iconPad, canJoinOtherTeams, hasMoreThanOneT
 
     return (
         <Animated.View style={[styles.container, transform]}>
-            <Animated.View style={[styles.listContainer, serverStyle]}>
+            <View style={styles.listContainer}>
                 <TeamList testID='team_sidebar.team_list'/>
                 {canJoinOtherTeams && (
                     <AddTeam/>
                 )}
-            </Animated.View>
+            </View>
         </Animated.View>
     );
 }

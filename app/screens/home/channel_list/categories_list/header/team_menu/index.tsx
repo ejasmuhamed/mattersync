@@ -4,24 +4,54 @@
 import {BottomSheetScrollView} from '@gorhom/bottom-sheet';
 import React, {useCallback} from 'react';
 import {useIntl} from 'react-intl';
+import {Text} from 'react-native';
 
 import SlideUpPanelItem from '@components/slide_up_panel_item';
 import {useServerUrl} from '@context/server';
+import {useTheme} from '@context/theme';
+import {TutorialProvider} from '@context/tutorial';
+import ServerItem from '@screens/home/channel_list/servers/servers_list/server_item';
 import {dismissBottomSheet} from '@screens/navigation';
+import {addNewServer} from '@utils/server';
 import {confirmLeaveTeam, openJoinTeamModal} from '@utils/team_menu';
+import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {typography} from '@utils/typography';
 
 import TeamSwitcher from './team_switcher';
+
+import type ServersModel from '@typings/database/models/app/servers';
 
 type Props = {
     canJoinOtherTeams: boolean;
     hasMoreThanOneTeam: boolean;
     currentTeamId: string;
     currentTeamDisplayName: string;
+
+    /** The servers to choose from, or none when the user can't use other servers. */
+    servers: ServersModel[];
 }
 
-const TeamMenu = ({canJoinOtherTeams, hasMoreThanOneTeam, currentTeamId, currentTeamDisplayName}: Props) => {
+export const SECTION_TITLE_HEIGHT = 36;
+
+const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
+    title: {
+        ...typography('Body', 100, 'SemiBold'),
+        color: changeOpacity(theme.centerChannelColor, 0.64),
+        height: SECTION_TITLE_HEIGHT,
+        paddingTop: 8,
+    },
+}));
+
+const TeamMenu = ({canJoinOtherTeams, hasMoreThanOneTeam, currentTeamId, currentTeamDisplayName, servers}: Props) => {
     const intl = useIntl();
     const serverUrl = useServerUrl();
+    const theme = useTheme();
+    const styles = getStyleSheet(theme);
+
+    const onAddServer = useCallback(async () => {
+        await dismissBottomSheet();
+        addNewServer(theme);
+    }, [theme]);
 
     const onJoinAnotherTeam = useCallback(async () => {
         await dismissBottomSheet();
@@ -38,7 +68,35 @@ const TeamMenu = ({canJoinOtherTeams, hasMoreThanOneTeam, currentTeamId, current
             showsVerticalScrollIndicator={false}
             testID='team_menu.scroll_view'
         >
-            {hasMoreThanOneTeam && <TeamSwitcher/>}
+            {servers.length > 0 && (
+                <TutorialProvider>
+                    <Text style={styles.title}>
+                        {intl.formatMessage({id: 'team_menu.servers', defaultMessage: 'Servers'})}
+                    </Text>
+                    {servers.map((server, index) => (
+                        <ServerItem
+                            key={server.url}
+                            highlight={index === 0}
+                            isActive={server.url === serverUrl}
+                            server={server}
+                        />
+                    ))}
+                    <SlideUpPanelItem
+                        leftIcon='plus'
+                        onPress={onAddServer}
+                        testID='team_menu.add_server'
+                        text={intl.formatMessage({id: 'servers.create_button', defaultMessage: 'Add a server'})}
+                    />
+                </TutorialProvider>
+            )}
+            {Boolean(currentTeamId) && (
+                <>
+                    <Text style={styles.title}>
+                        {intl.formatMessage({id: 'team_menu.teams', defaultMessage: 'Teams'})}
+                    </Text>
+                    <TeamSwitcher/>
+                </>
+            )}
             {canJoinOtherTeams && (
                 <SlideUpPanelItem
                     leftIcon='account-multiple-plus-outline'

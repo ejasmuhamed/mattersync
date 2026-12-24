@@ -1,7 +1,6 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-import {useManagedConfig} from '@mattermost/react-native-emm';
 import {useIsFocused, useNavigation, useRoute} from '@react-navigation/native';
 import React, {useCallback, useEffect} from 'react';
 import {useIntl} from 'react-intl';
@@ -31,7 +30,6 @@ import {getHomeTheme} from '@utils/theme/home';
 
 import AdditionalTabletView from './additional_tablet_view';
 import CategoriesList from './categories_list';
-import Servers from './servers';
 
 import type {LaunchType} from '@typings/launch';
 
@@ -73,7 +71,6 @@ let hasRendered = false;
 
 const ChannelListScreen = (props: ChannelProps) => {
     const baseTheme = useTheme();
-    const managedConfig = useManagedConfig<ManagedConfig>();
     const intl = useIntl();
 
     const isTablet = useIsTablet();
@@ -85,7 +82,6 @@ const ChannelListScreen = (props: ChannelProps) => {
     const insets = useSafeAreaInsets();
     const serverUrl = useServerUrl();
     const params = route.params as {direction: string};
-    const canAddOtherServers = managedConfig?.allowOtherServers !== 'false';
     const isTabScreen = currentScreen && HOME_TAB_SCREENS.has(currentScreen);
 
     const handleBackPress = useCallback(() => {
@@ -207,18 +203,15 @@ const ChannelListScreen = (props: ChannelProps) => {
                 <AnnouncementBanner/>
                 }
                 <View style={styles.content}>
-                    {canAddOtherServers && <Servers/>}
                     <Animated.View
                         style={[styles.content, animated]}
                     >
                         {isTablet && (
                             <TeamSidebar
-                                iconPad={canAddOtherServers}
                                 hasMoreThanOneTeam={props.hasMoreThanOneTeam}
                             />
                         )}
                         <CategoriesList
-                            iconPad={canAddOtherServers && (!isTablet || !props.hasMoreThanOneTeam)}
                             isCRTEnabled={props.isCRTEnabled}
                             moreThanOneTeam={props.hasMoreThanOneTeam}
                             hasChannels={props.hasChannels}

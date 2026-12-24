@@ -12,23 +12,16 @@ import {useTheme} from '@context/theme';
 import {useIsTablet} from '@hooks/device';
 import Tabs from '@hooks/use_tabs/tabs';
 import {TITLE_HEIGHT, TITLE_SEPARATOR_MARGIN, TITLE_SEPARATOR_MARGIN_TABLET} from '@screens/bottom_sheet/content';
-import TeamPicker from '@screens/home/search/team_picker';
 import {bottomSheet} from '@screens/navigation';
 import {type FileFilter, FileFilters} from '@utils/file';
 import {bottomSheetSnapPoint} from '@utils/helpers';
 import {TabTypes, type TabType} from '@utils/search';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 
-import type TeamModel from '@typings/database/models/servers/team';
-
 type Props = {
     onFilterChanged: (filter: FileFilter) => void;
     selectedTab: TabType;
     selectedFilter: FileFilter;
-    setTeamId: (id: string) => void;
-    teamId: string;
-    teams: TeamModel[];
-    crossTeamSearchEnabled: boolean;
     tabsProps: ComponentProps<typeof Tabs>;
 }
 
@@ -54,10 +47,6 @@ const getStyleFromTheme = makeStyleSheetFromTheme((theme: Theme) => {
         buttonContainer: {
             flexDirection: 'row',
         },
-        teamPickerContainer: {
-            flexDirection: 'row',
-            marginLeft: 20,
-        },
         filterContainer: {
             flexDirection: 'row',
             alignItems: 'center',
@@ -68,13 +57,9 @@ const getStyleFromTheme = makeStyleSheetFromTheme((theme: Theme) => {
 });
 
 const Header = ({
-    teamId,
-    setTeamId,
     onFilterChanged,
     selectedTab,
     selectedFilter,
-    teams,
-    crossTeamSearchEnabled,
     tabsProps,
 }: Props) => {
     const theme = useTheme();
@@ -134,17 +119,6 @@ const Header = ({
                         </View>
                     </View>
                 )}
-                {teams.length > 1 && (
-                    <View style={styles.teamPickerContainer}>
-                        <TeamPicker
-                            setTeamId={setTeamId}
-                            teamId={teamId}
-                            teams={teams}
-                            crossTeamSearchEnabled={crossTeamSearchEnabled}
-                        />
-                    </View>
-                )}
-
             </View>
         </View>
     );

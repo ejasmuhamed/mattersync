@@ -1,6 +1,7 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import {useManagedConfig} from '@mattermost/react-native-emm';
 import {fireEvent} from '@testing-library/react-native';
 import React, {type ComponentProps} from 'react';
 
@@ -11,6 +12,12 @@ import {renderWithIntl} from '@test/intl-test-helper';
 import {showSnackBar} from '@utils/snack_bar';
 
 import Header from './header';
+
+jest.mock('@mattermost/react-native-emm', () => ({
+    __esModule: true,
+    default: {addListener: jest.fn(), setAppGroupId: jest.fn()},
+    useManagedConfig: jest.fn(() => ({allowOtherServers: 'false'})),
+}));
 
 jest.mock('@screens/navigation', () => ({
     bottomSheet: jest.fn(),
@@ -113,6 +120,16 @@ describe('components/channel_list/header', () => {
 
         it('shows the chevron and opens a sheet when the user has more than one team', () => {
             const wrapper = renderWithIntl(<Header {...getBaseProps({teamCount: 2})}/>);
+
+            expect(wrapper.getByTestId('channel_list_header.team.chevron')).toBeTruthy();
+
+            fireEvent.press(wrapper.getByTestId('channel_list_header.team.button'));
+            expect(bottomSheet).toHaveBeenCalledTimes(1);
+        });
+
+        it('shows the chevron and opens a sheet when other servers can be used', () => {
+            jest.mocked(useManagedConfig).mockReturnValueOnce({allowOtherServers: 'true'});
+            const wrapper = renderWithIntl(<Header {...getBaseProps()}/>);
 
             expect(wrapper.getByTestId('channel_list_header.team.chevron')).toBeTruthy();
 

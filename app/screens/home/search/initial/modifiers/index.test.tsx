@@ -1,66 +1,42 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import {act, fireEvent} from '@testing-library/react-native';
 import React from 'react';
 
-import {ALL_TEAMS_ID} from '@constants/team';
-import TeamPicker from '@screens/home/search/team_picker';
 import {renderWithIntlAndTheme} from '@test/intl-test-helper';
 
 import Modifiers from './index';
 
 import type {SearchRef} from '@components/search';
-import type {TeamModel} from '@database/models/server';
 import type {SharedValue} from 'react-native-reanimated';
 
-jest.mock('@screens/home/search/team_picker', () => jest.fn(() => null));
-jest.mock('./show_more', () => jest.fn(() => null));
-jest.mock('@react-native-camera-roll/camera-roll', () => jest.fn());
-
 describe('Modifiers', () => {
-    const searchRef = React.createRef<SearchRef>();
-    const setSearchValue = jest.fn();
-    const setTeamId = jest.fn();
-    const teams = [{id: 'team1', displayName: 'Team 1'}, {id: 'team2', displayName: 'Team 2'}] as TeamModel[];
-
-    const renderComponent = (teamId = ALL_TEAMS_ID, teamList?: TeamModel[]) => {
+    const renderComponent = () => {
         return renderWithIntlAndTheme(
             <Modifiers
-                setSearchValue={setSearchValue}
-                setTeamId={setTeamId}
-                teamId={teamId}
-                teams={teamList || teams}
+                setSearchValue={jest.fn()}
                 scrollEnabled={{value: true} as SharedValue<boolean>}
-                searchRef={searchRef}
-                crossTeamSearchEnabled={true}
+                searchRef={React.createRef<SearchRef>()}
             />,
         );
     };
 
-    it('should render correctly', () => {
-        const {getByTestId} = renderComponent();
-        expect(getByTestId('search.modifier.header')).toBeTruthy();
-    });
+    it('should start collapsed and open when the title is pressed', () => {
+        jest.useFakeTimers();
+        const {getByTestId, queryByTestId} = renderComponent();
+        const toggle = getByTestId('search.modifier.toggle');
+        expect(toggle.props.accessibilityState).toEqual(expect.objectContaining({expanded: false}));
+        expect(queryByTestId('search.modifier.from', {includeHiddenElements: false})).toBeNull();
 
-    it('should render TeamPicker when there are multiple teams', () => {
-        renderComponent();
-        expect(TeamPicker).toHaveBeenCalled();
-    });
-
-    it('should not render TeamPicker when there is only one team', () => {
-        renderComponent(ALL_TEAMS_ID, [teams[0]]);
-        expect(TeamPicker).not.toHaveBeenCalled();
-    });
-
-    it('should render the From: and In: modifiers when a team is selected', () => {
-        const {getByTestId} = renderComponent('team1');
-        expect(getByTestId('search.modifier.from')).toBeTruthy();
-        expect(getByTestId('search.modifier.in')).toBeTruthy();
-    });
-
-    it('should not render the From: and In: modifiers when all teams are selected', () => {
-        const {queryByTestId} = renderComponent(ALL_TEAMS_ID);
-        expect(queryByTestId('search.modifier.from')).toBeNull();
-        expect(queryByTestId('search.modifier.in')).toBeNull();
+        act(() => {
+            fireEvent.press(toggle);
+            jest.advanceTimersByTime(400);
+        });
+        expect(getByTestId('search.modifier.toggle').props.accessibilityState).toEqual(expect.objectContaining({expanded: true}));
+        for (const name of ['from', 'in', 'exclude', 'phrases']) {
+            expect(queryByTestId(`search.modifier.${name}`, {includeHiddenElements: false})).toBeTruthy();
+        }
+        jest.useRealTimers();
     });
 });

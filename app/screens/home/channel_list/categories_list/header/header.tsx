@@ -1,12 +1,13 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-import React, {useCallback, useEffect} from 'react';
+import {useManagedConfig} from '@mattermost/react-native-emm';
+import React, {useCallback} from 'react';
 import {useIntl} from 'react-intl';
 import {type Insets, Pressable, type PressableStateCallbackType, type StyleProp, Text, View, type ViewStyle} from 'react-native';
-import Animated, {useAnimatedStyle, useSharedValue, withTiming} from 'react-native-reanimated';
 
 import {logout} from '@actions/remote/session';
+import Badge from '@components/badge';
 import CompassIcon from '@components/compass_icon';
 import {ITEM_HEIGHT} from '@components/slide_up_panel_item';
 import TouchableWithFeedback from '@components/touchable_with_feedback';
@@ -15,7 +16,10 @@ import {SNACK_BAR_TYPE} from '@constants/snack_bar';
 import {HOME_PADDING} from '@constants/view';
 import {useServerDisplayName, useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
+import {useWindowDimensions} from '@hooks/device';
 import {usePreventDoubleTap} from '@hooks/utils';
+import {PUSH_ALERT_TEXT_HEIGHT, SERVER_ITEM_HEIGHT} from '@screens/home/channel_list/servers';
+import {useServers} from '@screens/home/channel_list/servers/use_servers';
 import {bottomSheet, navigateToSavedMessages} from '@screens/navigation';
 import {bottomSheetSnapPoint} from '@utils/helpers';
 import {alertPushProxyError, alertPushProxyUnknown} from '@utils/push_proxy';
@@ -27,14 +31,14 @@ import {typography} from '@utils/typography';
 import LoadingUnreads from './loading_unreads';
 import PlusMenu from './plus_menu';
 import {SEPARATOR_HEIGHT} from './plus_menu/separator';
-import TeamMenu from './team_menu';
+import TeamMenu, {SECTION_TITLE_HEIGHT} from './team_menu';
 import {TEAM_ROW_HEIGHT} from './team_menu/team_row';
 
 const PLUS_BUTTON_SIZE = 28;
 const CHEVRON_SIZE = 24;
 
-// More teams than this scroll inside the sheet, which can then also be pulled taller
-const MAX_VISIBLE_TEAMS = 5;
+// A longer list scrolls inside the sheet, which can then also be pulled taller
+const MAX_SHEET_HEIGHT_RATIO = 0.7;
 
 type Props = {
     canCreateChannels: boolean;
@@ -43,7 +47,6 @@ type Props = {
     canJoinOtherTeams: boolean;
     currentTeamId: string;
     displayName?: string;
-    iconPad?: boolean;
     ephemeralModeEnabled: boolean;
     ephemeralModePurgeHours: number;
     ephemeralModeCleanupDays: number;
@@ -77,6 +80,13 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
     chevronIcon: {
         color: changeOpacity(theme.sidebarText, 0.64),
         marginLeft: 4,
+    },
+    menuBadge: {
+        alignSelf: 'center',
+        left: 0,
+        marginLeft: 4,
+        position: 'relative',
+        top: 0,
     },
     plusButton: {
         backgroundColor: changeOpacity(theme.sidebarText, 0.08),
@@ -153,7 +163,6 @@ const ChannelListHeader = ({
     canJoinOtherTeams,
     currentTeamId,
     displayName,
-    iconPad,
     ephemeralModeEnabled,
     ephemeralModePurgeHours,
     ephemeralModeCleanupDays,
@@ -164,18 +173,16 @@ const ChannelListHeader = ({
     const theme = useTheme();
     const intl = useIntl();
     const serverDisplayName = useServerDisplayName();
-    const marginLeft = useSharedValue(iconPad ? 50 : 0);
+    const managedConfig = useManagedConfig<ManagedConfig>();
+    const {height: windowHeight} = useWindowDimensions();
+    const {servers, total} = useServers();
     const styles = getStyles(theme);
-    const animatedStyle = useAnimatedStyle(() => ({
-        marginLeft: withTiming(marginLeft.value, {duration: 350}),
-    }), []);
     const serverUrl = useServerUrl();
-    useEffect(() => {
-        marginLeft.value = iconPad ? 50 : 0;
-    }, [iconPad, marginLeft]);
 
     const hasMoreThanOneTeam = teamCount > 1;
-    const hasTeamMenuItems = canJoinOtherTeams || hasMoreThanOneTeam;
+    const canSwitchServers = managedConfig?.allowOtherServers !== 'false';
+    const hasTeamMenuItems = canSwitchServers || canJoinOtherTeams || hasMoreThanOneTeam;
+    const hasOtherServerUnreads = canSwitchServers && (total.unread || total.mentions > 0);
 
     const onPress = usePreventDoubleTap(useCallback(() => {
         const renderContent = () => {
@@ -208,7 +215,7 @@ const ChannelListHeader = ({
     }, [canCreateChannels, canInvitePeople, canJoinChannels]));
 
     const onTeamPress = usePreventDoubleTap(useCallback(() => {
-        const rowCount = (canJoinOtherTeams ? 1 : 0) + (hasMoreThanOneTeam ? 1 : 0);
+        const listedServers = canSwitchServers ? servers : [];
 
         const renderContent = () => (
             <TeamMenu
@@ -216,20 +223,32 @@ const ChannelListHeader = ({
                 hasMoreThanOneTeam={hasMoreThanOneTeam}
                 currentTeamId={currentTeamId}
                 currentTeamDisplayName={displayName ?? ''}
+                servers={listedServers}
             />
         );
 
-        const visibleTeams = hasMoreThanOneTeam ? Math.min(teamCount, MAX_VISIBLE_TEAMS) : 0;
-        const snapPoints: Array<string | number> = [
-            1,
-            bottomSheetSnapPoint(rowCount, ITEM_HEIGHT) + (visibleTeams * TEAM_ROW_HEIGHT),
-        ];
-        if (teamCount > MAX_VISIBLE_TEAMS) {
-            snapPoints.push('80%');
+        let actions = (canJoinOtherTeams ? 1 : 0) + (hasMoreThanOneTeam ? 1 : 0);
+        let height = 0;
+        if (listedServers.length) {
+            actions += 1;
+            height += SECTION_TITLE_HEIGHT + (listedServers.length * SERVER_ITEM_HEIGHT);
+            if (pushProxyStatus !== PUSH_PROXY_STATUS_VERIFIED) {
+                height += PUSH_ALERT_TEXT_HEIGHT;
+            }
+        }
+        if (currentTeamId) {
+            height += SECTION_TITLE_HEIGHT + (teamCount * TEAM_ROW_HEIGHT);
+        }
+        height += bottomSheetSnapPoint(actions, ITEM_HEIGHT);
+
+        const maxHeight = Math.ceil(MAX_SHEET_HEIGHT_RATIO * windowHeight);
+        const snapPoints: Array<string | number> = [1, Math.min(height, maxHeight)];
+        if (height > maxHeight) {
+            snapPoints.push('90%');
         }
 
         bottomSheet(renderContent, snapPoints);
-    }, [canJoinOtherTeams, hasMoreThanOneTeam, currentTeamId, displayName, teamCount]));
+    }, [canJoinOtherTeams, canSwitchServers, currentTeamId, displayName, hasMoreThanOneTeam, pushProxyStatus, servers, teamCount, windowHeight]));
 
     const onPushAlertPress = useCallback(() => {
         if (pushProxyStatus === PUSH_PROXY_STATUS_NOT_AVAILABLE) {
@@ -266,6 +285,26 @@ const ChannelListHeader = ({
         });
     }, [isZeroPersistenceMode, ephemeralModePurgeHours, ephemeralModeCleanupDays]);
 
+    const menuIndicator = hasTeamMenuItems && (
+        <>
+            <CompassIcon
+                name='chevron-down'
+                size={CHEVRON_SIZE}
+                style={styles.chevronIcon}
+                testID='channel_list_header.team.chevron'
+            />
+            <Badge
+                backgroundColor={theme.mentionBg}
+                borderColor={theme.sidebarBg}
+                color={theme.mentionColor}
+                style={styles.menuBadge}
+                testID='channel_list_header.team.badge'
+                value={total.mentions || -1}
+                visible={hasOtherServerUnreads}
+            />
+        </>
+    );
+
     let header;
     if (displayName) {
         header = (
@@ -287,14 +326,7 @@ const ChannelListHeader = ({
                             >
                                 {displayName}
                             </Text>
-                            {hasTeamMenuItems && (
-                                <CompassIcon
-                                    name='chevron-down'
-                                    size={CHEVRON_SIZE}
-                                    style={styles.chevronIcon}
-                                    testID='channel_list_header.team.chevron'
-                                />
-                            )}
+                            {menuIndicator}
                         </Pressable>
                     </View>
                     <View style={styles.subHeadingView}>
@@ -367,7 +399,14 @@ const ChannelListHeader = ({
     } else {
         header = (
             <View style={styles.noTeamHeaderRow}>
-                <View style={[styles.noTeamHeaderRow, {flex: 1}]}>
+                <Pressable
+                    accessibilityRole='button'
+                    disabled={!hasTeamMenuItems}
+                    hitSlop={teamHitSlop}
+                    onPress={onTeamPress}
+                    style={teamPressableStyle}
+                    testID='channel_list_header.team.button'
+                >
                     <Text
                         numberOfLines={1}
                         ellipsizeMode='tail'
@@ -376,7 +415,8 @@ const ChannelListHeader = ({
                     >
                         {serverDisplayName}
                     </Text>
-                </View>
+                    {menuIndicator}
+                </Pressable>
                 <TouchableWithFeedback
                     onPress={onLogoutPress}
                     testID='channel_list_header.logout.button'
@@ -394,9 +434,9 @@ const ChannelListHeader = ({
     }
 
     return (
-        <Animated.View style={[animatedStyle, HOME_PADDING]}>
+        <View style={HOME_PADDING}>
             {header}
-        </Animated.View>
+        </View>
     );
 };
 

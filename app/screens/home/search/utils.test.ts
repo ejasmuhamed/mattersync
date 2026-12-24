@@ -1,7 +1,9 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-import {canSearchWhileTyping, getChannelTerm} from './utils';
+import {ALL_TEAMS_ID} from '@constants/team';
+
+import {canSearchWhileTyping, getChannelTerm, getSearchTeamId} from './utils';
 
 describe('getChannelTerm', () => {
     it('should look for channels by plain words only', () => {
@@ -21,5 +23,14 @@ describe('canSearchWhileTyping', () => {
         expect(canSearchWhileTyping('from:')).toBe(false);
         expect(canSearchWhileTyping('plan in: ')).toBe(false);
         expect(canSearchWhileTyping('from:maya')).toBe(true);
+    });
+});
+
+describe('getSearchTeamId', () => {
+    it('should search all teams only when enabled and no channel or person is named', () => {
+        expect(getSearchTeamId('plan', 'team1', true)).toBe(ALL_TEAMS_ID);
+        expect(getSearchTeamId('plan', 'team1', false)).toBe('team1');
+        expect(getSearchTeamId('plan in:design', 'team1', true)).toBe('team1');
+        expect(getSearchTeamId('from:lena plan', 'team1', true)).toBe('team1');
     });
 });

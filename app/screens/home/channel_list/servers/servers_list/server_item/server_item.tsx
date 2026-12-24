@@ -48,40 +48,33 @@ type BadgeValues = {
 }
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
-    active: {
-        borderColor: theme.sidebarTextActiveBorder,
-        borderWidth: 3,
-    },
     badge: {
-        left: 18,
-        top: -5,
+        left: 12,
+        top: -16,
     },
     button: {
         borderRadius: 8,
         flex: 1,
         height: 72,
         justifyContent: 'center',
-        paddingLeft: 18,
     },
     container: {
         alignItems: 'center',
-        backgroundColor: changeOpacity(theme.centerChannelColor, 0.04),
-        borderRadius: 8,
+        backgroundColor: theme.centerChannelBg,
         flexDirection: 'row',
         height: 72,
-        marginBottom: 12,
     },
     details: {
-        marginLeft: 14,
+        marginLeft: 12,
         flex: 1,
     },
     logout: {
         backgroundColor: theme.centerChannelBg,
         borderRadius: 8,
         height: 18,
-        left: 42,
+        left: 28,
         position: 'absolute',
-        top: 11,
+        top: 10,
         width: 18,
     },
     name: {
@@ -94,15 +87,16 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     },
     row: {flexDirection: 'row', alignItems: 'center'},
     serverIcon: {
-        borderColor: 'transparent',
-        borderWidth: 1,
-        height: 72,
+        alignItems: 'center',
+        backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
+        borderRadius: 8,
+        height: 40,
         justifyContent: 'center',
-        width: 50,
+        width: 40,
     },
     unread: {
-        top: -2,
-        left: 25,
+        top: -12,
+        left: 20,
     },
     url: {
         color: changeOpacity(theme.centerChannelColor, 0.72),
@@ -113,7 +107,6 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         height: 40,
         width: 40,
         justifyContent: 'center',
-        marginRight: 5,
     },
     tutorial: {
         top: -30,
@@ -208,15 +201,6 @@ const ServerItem = ({
             }
         };
     });
-
-    const containerStyle = useMemo(() => {
-        const style: StyleProp<ViewStyle> = [styles.container];
-        if (isActive) {
-            style.push(styles.active);
-        }
-
-        return style;
-    }, [isActive, styles.active, styles.container]);
 
     const serverStyle = useMemo(() => {
         const style: StyleProp<ViewStyle> = [styles.row];
@@ -349,7 +333,7 @@ const ServerItem = ({
                 rightThreshold={40}
             >
                 <View
-                    style={containerStyle}
+                    style={styles.container}
                     ref={viewRef}
                     testID={serverItemTestId}
                     onLayout={onLayout}
@@ -369,7 +353,7 @@ const ServerItem = ({
                                 iconColor={changeOpacity(theme.centerChannelColor, 0.56)}
                                 hasUnreads={badge.isUnread}
                                 mentionCount={badge.mentions}
-                                size={36}
+                                size={24}
                                 unreadStyle={styles.unread}
                                 style={styles.serverIcon}
                                 testID={`${serverItem}}.server_icon`}
@@ -408,6 +392,13 @@ const ServerItem = ({
                                     {removeProtocol(stripTrailingSlashes(server.url))}
                                 </Text>
                             </View>
+                            {isActive && (
+                                <CompassIcon
+                                    name='check'
+                                    color={theme.buttonBg}
+                                    size={24}
+                                />
+                            )}
                         </View>
                         {!server.lastActiveAt && !switching &&
                         <View style={styles.logout}>

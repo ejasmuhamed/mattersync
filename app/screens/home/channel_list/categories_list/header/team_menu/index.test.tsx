@@ -6,6 +6,7 @@ import React, {type ComponentProps} from 'react';
 
 import {handleTeamChange} from '@actions/remote/team';
 import {SYSTEM_IDENTIFIERS} from '@constants/database';
+import {getServer} from '@queries/app/servers';
 import {dismissBottomSheet} from '@screens/navigation';
 import {renderWithEverything} from '@test/intl-test-helper';
 import TestHelper from '@test/test_helper';
@@ -24,6 +25,8 @@ jest.mock('@actions/remote/team', () => ({
     handleTeamChange: jest.fn(),
 }));
 
+jest.mock('@screens/home/channel_list/servers/servers_list/server_item', () => jest.fn(() => null));
+
 jest.mock('@screens/navigation', () => ({
     dismissBottomSheet: jest.fn().mockResolvedValue(undefined),
 }));
@@ -41,6 +44,7 @@ function getBaseProps(overrides: Partial<ComponentProps<typeof TeamMenu>> = {}):
         hasMoreThanOneTeam: true,
         currentTeamId: 'team-id',
         currentTeamDisplayName: 'My Team',
+        servers: [],
         ...overrides,
     };
 }
@@ -119,6 +123,17 @@ describe('TeamMenu', () => {
         expect(passedServerUrl).toBe(serverUrl);
         expect(teamId).toBe('team-id');
         expect(displayName).toBe('My Team');
+    });
+
+    it('shows servers and the add button only when there are servers to choose from', async () => {
+        const server = await getServer(serverUrl);
+        const {getByText, queryByTestId, rerender} = renderWithEverything(<TeamMenu {...getBaseProps()}/>, {database, serverUrl});
+        expect(queryByTestId('team_menu.add_server')).toBeNull();
+
+        rerender(<TeamMenu {...getBaseProps({servers: [server!]})}/>);
+        expect(getByText('Servers')).toBeTruthy();
+        expect(getByText('Teams')).toBeTruthy();
+        expect(queryByTestId('team_menu.add_server')).toBeTruthy();
     });
 
     describe('switching teams', () => {

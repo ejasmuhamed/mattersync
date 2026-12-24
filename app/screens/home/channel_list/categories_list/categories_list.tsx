@@ -46,7 +46,6 @@ type ScreenType = typeof Screens.GLOBAL_DRAFTS | typeof Screens.GLOBAL_THREADS |
 
 type ChannelListProps = {
     hasChannels: boolean;
-    iconPad?: boolean;
     isCRTEnabled?: boolean;
     moreThanOneTeam: boolean;
     draftsCount: number;
@@ -66,7 +65,6 @@ const edges: Edge[] = ['right'];
 
 const CategoriesList = ({
     hasChannels,
-    iconPad,
     isCRTEnabled,
     moreThanOneTeam,
     draftsCount,
@@ -267,7 +265,7 @@ const CategoriesList = ({
 
     return (
         <Animated.View style={[styles.container, tabletStyle]}>
-            <ChannelListHeader iconPad={iconPad}/>
+            <ChannelListHeader/>
             {content}
         </Animated.View>
     );
