@@ -11,18 +11,13 @@ import {useTheme} from '@context/theme';
 import EphemeralStore from '@store/ephemeral_store';
 import {isDMorGM} from '@utils/channel';
 
-import ChatActions from './chat_actions';
-
 import type ChannelModel from '@typings/database/models/servers/channel';
 import type ChannelMembershipModel from '@typings/database/models/servers/channel_membership';
-import type RoleModel from '@typings/database/models/servers/role';
 
 type Props = {
     channel?: ChannelModel;
     currentUserId: string;
-    managementDenied: boolean;
     members: ChannelMembershipModel[];
-    roles: RoleModel[];
 }
 
 const SPINNER_DELAY = 500;
@@ -33,8 +28,8 @@ const styles = StyleSheet.create({
     },
 });
 
-/** The oldest end of a chat: a spinner while messages load, then the chat's shortcuts. */
-const HistoryFooter = ({channel, currentUserId, managementDenied, members, roles}: Props) => {
+/** The oldest end of a chat: a spinner while messages load. */
+const HistoryFooter = ({channel, currentUserId, members}: Props) => {
     const theme = useTheme();
     const serverUrl = useServerUrl();
     const channelId = channel?.id || '';
@@ -84,17 +79,7 @@ const HistoryFooter = ({channel, currentUserId, managementDenied, members, roles
         );
     }
 
-    if (!channel) {
-        return null;
-    }
-
-    return (
-        <ChatActions
-            channel={channel}
-            managementDenied={managementDenied}
-            roles={roles}
-        />
-    );
+    return null;
 };
 
 export default HistoryFooter;

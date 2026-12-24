@@ -5,7 +5,7 @@ import React, {type ComponentProps, useLayoutEffect} from 'react';
 import {ActivityIndicator} from 'react-native';
 
 import {fetchProfilesInChannel} from '@actions/remote/user';
-import {General, Permissions} from '@constants';
+import {General} from '@constants';
 import {useServerUrl} from '@context/server';
 import EphemeralStore from '@store/ephemeral_store';
 import {act, renderWithIntlAndTheme} from '@test/intl-test-helper';
@@ -15,10 +15,6 @@ import HistoryFooter from './history_footer';
 
 jest.mock('@actions/remote/user');
 jest.mock('@context/server');
-jest.mock('@components/channel_actions/add_members_box', () => 'AddMembersBox');
-jest.mock('@components/channel_actions/favorite_box', () => 'FavoriteBox');
-jest.mock('@components/channel_actions/info_box', () => 'InfoBox');
-jest.mock('@components/channel_actions/set_header_box', () => 'SetHeaderBox');
 
 const serverUrl = 'https://server.test';
 const channel = TestHelper.fakeChannelModel({id: 'channel-id', type: General.OPEN_CHANNEL});
@@ -29,9 +25,7 @@ const other = TestHelper.fakeChannelMembershipModel({userId: 'other'});
 const getProps = (overwrite: Partial<ComponentProps<typeof HistoryFooter>> = {}) => ({
     channel,
     currentUserId: 'me',
-    managementDenied: false,
     members: [me],
-    roles: [],
     ...overwrite,
 });
 
@@ -85,22 +79,6 @@ describe('HistoryFooter', () => {
             EphemeralStore.stopLoadingMessagesForChannel(serverUrl, channel.id);
         });
         expect(UNSAFE_root.findAllByType(ActivityIndicator)).toHaveLength(0);
-    });
-
-    it('should offer only the shortcuts the user may use', () => {
-        const manager = TestHelper.fakeRoleModel({permissions: [Permissions.MANAGE_PUBLIC_CHANNEL_MEMBERS, Permissions.MANAGE_PUBLIC_CHANNEL_PROPERTIES]});
-        const actions = (overwrite: Parameters<typeof getProps>[0]) => {
-            const {queryByTestId, unmount} = renderWithIntlAndTheme(<HistoryFooter {...getProps(overwrite)}/>);
-            const shown = ['add_members.action', 'set_header.action', 'channel_info.action'].
-                filter((name) => queryByTestId(`channel_post_list.intro_options.${name}`));
-            unmount();
-            return shown;
-        };
-
-        expect(actions({roles: [manager]})).toEqual(['add_members.action', 'set_header.action', 'channel_info.action']);
-        expect(actions({roles: []})).toEqual(['channel_info.action']);
-        expect(actions({roles: [manager], managementDenied: true})).toEqual(['channel_info.action']);
-        expect(actions({channel: directChannel})).toEqual(['set_header.action', 'channel_info.action']);
     });
 
     it('should fetch the other people in a direct chat only when they are missing', () => {

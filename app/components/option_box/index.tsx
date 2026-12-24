@@ -5,7 +5,6 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {Pressable, type PressableStateCallbackType, type StyleProp, Text, type ViewStyle} from 'react-native';
 
 import CompassIcon, {type CompassIconName} from '@components/compass_icon';
-import {getBubbleTheme} from '@components/post_list/post/bubble/utils';
 import {useTheme} from '@context/theme';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
@@ -16,9 +15,6 @@ type OptionBoxProps = {
     containerStyle?: StyleProp<ViewStyle>;
     iconName: CompassIconName;
     isActive?: boolean;
-
-    /** A solid card with an accent icon, for boxes that sit on a patterned background. */
-    isRaised?: boolean;
     onPress: () => void;
     testID?: string;
     text: string;
@@ -39,21 +35,6 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         justifyContent: 'center',
         minWidth: 60,
     },
-    raisedContainer: {
-        backgroundColor: getBubbleTheme(theme, false).centerChannelBg,
-        borderRadius: 16,
-        gap: 6,
-        maxHeight: undefined,
-        paddingHorizontal: 4,
-        paddingVertical: 12,
-    },
-    raisedPressed: {
-        opacity: 0.72,
-    },
-    raisedText: {
-        color: changeOpacity(theme.centerChannelColor, 0.88),
-        ...typography('Body', 75, 'SemiBold'),
-    },
     destructiveContainer: {
         backgroundColor: changeOpacity(theme.dndIndicator, 0.04),
     },
@@ -72,7 +53,6 @@ const OptionBox = ({
     containerStyle,
     iconName,
     isActive,
-    isRaised = false,
     onPress,
     testID,
     text,
@@ -85,10 +65,6 @@ const OptionBox = ({
     const styles = getStyleSheet(theme);
 
     const pressedStyle = useCallback(({pressed}: PressableStateCallbackType) => {
-        if (isRaised) {
-            return [styles.container, styles.raisedContainer, containerStyle, pressed && styles.raisedPressed];
-        }
-
         const style = [styles.container, containerStyle, isDestructive && styles.destructiveContainer];
         const baseBgColor = isDestructive ? theme.dndIndicator : theme.buttonBg;
 
@@ -105,7 +81,7 @@ const OptionBox = ({
         }
 
         return style;
-    }, [styles, containerStyle, isDestructive, isRaised, theme.dndIndicator, theme.buttonBg, activated]);
+    }, [styles, containerStyle, isDestructive, theme.dndIndicator, theme.buttonBg, activated]);
 
     const handleOnPress = useCallback(() => {
         if (activeIconName || activeText) {
@@ -129,26 +105,22 @@ const OptionBox = ({
             style={pressedStyle}
             testID={testID}
         >
-            {({pressed}) => {
-                const highlightColor = isRaised ? theme.linkColor : theme.buttonBg;
-                const iconColor = isRaised || pressed || activated ? highlightColor : changeOpacity(theme.centerChannelColor, 0.56);
-                return (
-                    <>
-                        <CompassIcon
-                            color={destructColor || iconColor}
-                            name={destructIconName || (activated && activeIconName ? activeIconName : iconName)}
-                            size={24}
-                        />
-                        <Text
-                            numberOfLines={1}
-                            style={[styles.text, isRaised ? styles.raisedText : {color: destructColor || ((pressed || activated) ? theme.buttonBg : changeOpacity(theme.centerChannelColor, 0.56))}]}
-                            testID={`${testID}.label`}
-                        >
-                            {destructText || (activated && activeText ? activeText : text)}
-                        </Text>
-                    </>
-                );
-            }}
+            {({pressed}) => (
+                <>
+                    <CompassIcon
+                        color={destructColor || ((pressed || activated) ? theme.buttonBg : changeOpacity(theme.centerChannelColor, 0.56))}
+                        name={destructIconName || (activated && activeIconName ? activeIconName : iconName)}
+                        size={24}
+                    />
+                    <Text
+                        numberOfLines={1}
+                        style={[styles.text, {color: destructColor || ((pressed || activated) ? theme.buttonBg : changeOpacity(theme.centerChannelColor, 0.56))}]}
+                        testID={`${testID}.label`}
+                    >
+                        {destructText || (activated && activeText ? activeText : text)}
+                    </Text>
+                </>
+            )}
         </Pressable>
     );
 };

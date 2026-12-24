@@ -80,8 +80,12 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
         },
         inputContentContainer: {
             alignItems: 'stretch',
+            paddingBottom: 6,
             paddingHorizontal: 8,
-            paddingVertical: 6,
+            paddingTop: 12,
+        },
+        inputContentLowered: {
+            paddingBottom: 0,
         },
         inputWrapper: {
             alignItems: 'flex-end',
@@ -207,7 +211,11 @@ function DraftInput({
     });
 
     // The emoji picker replaces the keyboard, so the row must not collapse and shift the input when it opens.
-    const showExtras = isInputFocused || showInputAccessoryView || value.length > 0 || files.length > 0;
+    const isKeyboardAreaOpen = isInputFocused || showInputAccessoryView;
+    const showExtras = isKeyboardAreaOpen || value.length > 0 || files.length > 0;
+
+    // Above a home indicator there is already free space, so the row can sit lower until the keyboard opens.
+    const isLowered = bottom > 0 && !isKeyboardAreaOpen;
 
     useAnimatedReaction(
         () => stateContext.postInputTranslateY.value,
@@ -234,7 +242,7 @@ function DraftInput({
             >
                 <ScrollView
                     style={style.inputContainer}
-                    contentContainerStyle={style.inputContentContainer}
+                    contentContainerStyle={[style.inputContentContainer, isLowered && style.inputContentLowered]}
                     keyboardShouldPersistTaps={'always'}
                     scrollEnabled={false}
                     showsVerticalScrollIndicator={false}

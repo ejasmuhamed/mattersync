@@ -14,12 +14,11 @@ import type {StyleProp, ViewStyle} from 'react-native';
 type Props = {
     channelId: string;
     containerStyle?: StyleProp<ViewStyle>;
-    isRaised?: boolean;
     showAsLabel?: boolean;
     testID?: string;
 }
 
-const InfoBox = ({channelId, containerStyle, isRaised, showAsLabel = false, testID}: Props) => {
+const InfoBox = ({channelId, containerStyle, showAsLabel = false, testID}: Props) => {
     const intl = useIntl();
 
     const onViewInfo = useCallback(async () => {
@@ -43,7 +42,6 @@ const InfoBox = ({channelId, containerStyle, isRaised, showAsLabel = false, test
         <OptionBox
             containerStyle={containerStyle}
             iconName='information-outline'
-            isRaised={isRaised}
             onPress={onViewInfo}
             testID={testID}
             text={intl.formatMessage({id: 'intro.channel_info', defaultMessage: 'Info'})}

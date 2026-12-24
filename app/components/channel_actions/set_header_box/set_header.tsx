@@ -13,13 +13,12 @@ import type {StyleProp, ViewStyle} from 'react-native';
 type Props = {
     channelId: string;
     containerStyle?: StyleProp<ViewStyle>;
-    isRaised?: boolean;
     isHeaderSet: boolean;
     inModal?: boolean;
     testID?: string;
 }
 
-const SetHeaderBox = ({channelId, containerStyle, isRaised, isHeaderSet, inModal, testID}: Props) => {
+const SetHeaderBox = ({channelId, containerStyle, isHeaderSet, inModal, testID}: Props) => {
     const intl = useIntl();
 
     const onSetHeader = useCallback(async () => {
@@ -44,7 +43,6 @@ const SetHeaderBox = ({channelId, containerStyle, isRaised, isHeaderSet, inModal
         <OptionBox
             containerStyle={containerStyle}
             iconName='pencil-outline'
-            isRaised={isRaised}
             onPress={onSetHeader}
             testID={testID}
             text={text}
