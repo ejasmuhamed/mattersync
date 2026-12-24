@@ -1,18 +1,28 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import {General} from '@constants';
 import {FAVORITES_CATEGORY} from '@constants/categories';
 import {isBoRPost} from '@utils/bor';
+import {getUserIdFromChannelName} from '@utils/user';
 
 import type ChannelModel from '@typings/database/models/servers/channel';
 import type PostModel from '@typings/database/models/servers/post';
 
 export const FILTER_ALL = 'all';
 export const FILTER_UNREAD = 'unread';
+export const FILTER_AGENTS = 'agents';
 
 export type Chat = {
     channel: ChannelModel;
     lastPostAt: number;
+};
+
+export type Agent = {
+    id: string;
+    displayName: string;
+    lastIconUpdate: number;
+    username: string;
 };
 
 export type ChatCategory = {
@@ -33,7 +43,40 @@ export const sortChats = (chats: Chat[]) => {
     return [...chats].sort((a, b) => b.lastPostAt - a.lastPostAt);
 };
 
-export const filterChats = (chats: Chat[], filter: string, categories: ChatCategory[], unreadIds: Set<string>) => {
+/** Tells the chats with agents apart, and which agents have no chat in the list yet. */
+export const matchAgents = (chats: Chat[], agents: Agent[], currentUserId: string) => {
+    const agentIds = new Set(agents.map((a) => a.id));
+    const chatIds = new Set<string>();
+    const startedIds = new Set<string>();
+
+    if (agentIds.size) {
+        for (const {channel} of chats) {
+            const teammateId = channel.type === General.DM_CHANNEL ? getUserIdFromChannelName(currentUserId, channel.name) : '';
+            if (agentIds.has(teammateId)) {
+                chatIds.add(channel.id);
+                startedIds.add(teammateId);
+            }
+        }
+    }
+
+    const newAgents = agents.
+        filter((a) => !startedIds.has(a.id)).
+        sort((a, b) => a.displayName.localeCompare(b.displayName));
+
+    return {chatIds, newAgents};
+};
+
+type FilterOptions = {
+    agentChatIds: Set<string>;
+    categories: ChatCategory[];
+    unreadIds: Set<string>;
+};
+
+export const filterChats = (chats: Chat[], filter: string, {agentChatIds, categories, unreadIds}: FilterOptions) => {
+    if (filter === FILTER_AGENTS) {
+        return chats.filter(({channel}) => agentChatIds.has(channel.id));
+    }
+
     if (filter === FILTER_UNREAD) {
         return chats.filter(({channel}) => unreadIds.has(channel.id));
     }

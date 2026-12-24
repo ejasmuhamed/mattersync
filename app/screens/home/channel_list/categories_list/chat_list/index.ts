@@ -5,6 +5,8 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {combineLatest, of as of$} from 'rxjs';
 import {distinctUntilChanged, map, shareReplay, switchMap} from 'rxjs/operators';
 
+import {queryAIBots} from '@agents/database/queries/bot';
+import {observeIsAgentsEnabled} from '@agents/database/queries/version';
 import {Preferences} from '@constants';
 import {getDisplayNamePreferenceAsBool} from '@helpers/api/preference';
 import {DEFAULT_LOCALE} from '@i18n';
@@ -30,7 +32,14 @@ const enhanced = withObservables([], ({database}: WithDatabaseArgs) => {
         shareReplay({bufferSize: 1, refCount: true}),
     );
 
+    const agents = observeIsAgentsEnabled(database).pipe(
+        distinctUntilChanged(),
+        switchMap((enabled) => (enabled ? queryAIBots(database).observeWithColumns(['display_name', 'last_icon_update']) : of$([]))),
+    );
+
     return {
+        agents,
+        agentsEnabled: observeIsAgentsEnabled(database),
         chats: data.pipe(map((d) => d.chats)),
         categories: data.pipe(map((d) => d.categories)),
         unreadIds: data.pipe(map((d) => d.unreadIds)),

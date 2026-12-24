@@ -397,6 +397,7 @@
   "channel.abac_policy_enforced.description": "Only people who match the specified access rules can be selected and added to this channel.",
   "channel.abac_policy_enforced.title": "Channel access is restricted by user attributes",
   "channel.banner.bottom_sheet.title": "Channel Banner",
+  "chat_list.agent.start": "Start a chat",
   "chat_list.empty": "No chats here yet",
   "chat_list.filter.all": "All",
   "chat_list.filter.unread": "Unread",

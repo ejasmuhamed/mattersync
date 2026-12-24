@@ -230,10 +230,8 @@ const CategoriesList = ({
                     <ChatList
                         header={
                             <>
-                                <SubHeader hideFilter={true}/>
                                 {threadButtonComponent}
                                 {draftsButtonComponent}
-                                {agentsButtonComponent}
                                 {playbooksButtonComponent}
                             </>
                         }

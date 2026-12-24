@@ -6,7 +6,8 @@ import React, {type ReactElement, useCallback, useEffect, useMemo, useState} fro
 import {DeviceEventEmitter, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
-import {fetchDirectChannelsInfo, switchToChannelById} from '@actions/remote/channel';
+import {fetchDirectChannelsInfo, makeDirectChannel, switchToChannelById} from '@actions/remote/channel';
+import {fetchAIBots} from '@agents/actions/remote/bots';
 import FormattedText from '@components/formatted_text';
 import Loading from '@components/loading';
 import {Events, Screens} from '@constants';
@@ -23,10 +24,11 @@ import {typography} from '@utils/typography';
 
 import LoadCategoriesError from '../categories/error';
 
+import AgentItem from './agent_item';
 import ChatItem from './chat_item';
 import {fetchMissingPreviews} from './fetch_previews';
 import FilterChips from './filter_chips';
-import {FILTER_ALL, FILTER_UNREAD, filterChats, getVisibleCategories, type Chat, type ChatCategory} from './helpers';
+import {FILTER_AGENTS, FILTER_ALL, FILTER_UNREAD, filterChats, getVisibleCategories, matchAgents, type Agent, type Chat, type ChatCategory} from './helpers';
 
 import type ChannelModel from '@typings/database/models/servers/channel';
 
@@ -49,7 +51,11 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     },
 }));
 
+type Row = Chat | {agent: Agent};
+
 type Props = {
+    agents: Agent[];
+    agentsEnabled: boolean;
     categories: ChatCategory[];
     chats: Chat[];
     currentUserId: string;
@@ -59,9 +65,10 @@ type Props = {
     unreadIds: Set<string>;
 };
 
-const keyExtractor = ({channel}: Chat) => channel.id;
+const keyExtractor = (row: Row) => ('agent' in row ? row.agent.id : row.channel.id);
+const getItemType = (row: Row) => ('agent' in row ? 'agent' : 'chat');
 
-const ChatList = ({categories, chats, currentUserId, header, isMilitaryTime, timezone, unreadIds}: Props) => {
+const ChatList = ({agents, agentsEnabled, categories, chats, currentUserId, header, isMilitaryTime, timezone, unreadIds}: Props) => {
     const theme = useTheme();
     const styles = getStyleSheet(theme);
     const serverUrl = useServerUrl();
@@ -72,12 +79,16 @@ const ChatList = ({categories, chats, currentUserId, header, isMilitaryTime, tim
     const [filter, setFilter] = useState(FILTER_ALL);
 
     const visibleCategories = useMemo(() => getVisibleCategories(categories), [categories]);
-    const isKnownFilter = filter === FILTER_UNREAD || visibleCategories.some((c) => c.id === filter);
+    const {chatIds: agentChatIds, newAgents} = useMemo(() => matchAgents(chats, agents, currentUserId), [agents, chats, currentUserId]);
+    const isKnownFilter = filter === FILTER_UNREAD || (filter === FILTER_AGENTS && agents.length > 0) || visibleCategories.some((c) => c.id === filter);
     const activeFilter = isKnownFilter ? filter : FILTER_ALL;
-    const visibleChats = useMemo(
-        () => filterChats(chats, activeFilter, visibleCategories, unreadIds),
-        [chats, activeFilter, visibleCategories, unreadIds],
-    );
+    const rows = useMemo(() => {
+        const visible: Row[] = filterChats(chats, activeFilter, {agentChatIds, categories: visibleCategories, unreadIds});
+        if (activeFilter === FILTER_ALL || activeFilter === FILTER_AGENTS) {
+            return visible.concat(newAgents.map((agent) => ({agent})));
+        }
+        return visible;
+    }, [activeFilter, agentChatIds, chats, newAgents, unreadIds, visibleCategories]);
 
     // The tab bar overlays the list; without this the last chat cannot scroll above it.
     const contentStyle = useMemo(() => ({paddingBottom: BOTTOM_TAB_HEIGHT + insets.bottom}), [insets.bottom]);
@@ -102,6 +113,12 @@ const ChatList = ({categories, chats, currentUserId, header, isMilitaryTime, tim
     }, [chats, serverUrl]);
 
     useEffect(() => {
+        if (agentsEnabled && !isInitialSync) {
+            fetchAIBots(serverUrl);
+        }
+    }, [agentsEnabled, isInitialSync, serverUrl]);
+
+    useEffect(() => {
         if (isInitialSync || switchingTeam) {
             return undefined;
         }
@@ -119,16 +136,32 @@ const ChatList = ({categories, chats, currentUserId, header, isMilitaryTime, tim
         switchToChannelById(serverUrl, channel.id);
     }, [serverUrl]);
 
-    const renderItem: ListRenderItem<Chat> = useCallback(({item}) => (
-        <ChatItem
-            channel={item.channel}
-            currentUserId={currentUserId}
-            isMilitaryTime={isMilitaryTime}
-            lastPostAt={item.lastPostAt}
-            onPress={onPress}
-            timezone={timezone}
-        />
-    ), [currentUserId, isMilitaryTime, onPress, timezone]);
+    const onAgentPress = useCallback((agent: Agent) => {
+        DeviceEventEmitter.emit(Events.ACTIVE_SCREEN, Screens.CHANNEL);
+        return makeDirectChannel(serverUrl, agent.id, agent.displayName);
+    }, [serverUrl]);
+
+    const renderItem: ListRenderItem<Row> = useCallback(({item}) => {
+        if ('agent' in item) {
+            return (
+                <AgentItem
+                    agent={item.agent}
+                    onPress={onAgentPress}
+                />
+            );
+        }
+
+        return (
+            <ChatItem
+                channel={item.channel}
+                currentUserId={currentUserId}
+                isMilitaryTime={isMilitaryTime}
+                lastPostAt={item.lastPostAt}
+                onPress={onPress}
+                timezone={timezone}
+            />
+        );
+    }, [currentUserId, isMilitaryTime, onAgentPress, onPress, timezone]);
 
     if (switchingTeam || (!chats.length && (initialLoad || isInitialSync))) {
         return (
@@ -155,9 +188,10 @@ const ChatList = ({categories, chats, currentUserId, header, isMilitaryTime, tim
     }
 
     return (
-        <FlashList<Chat>
+        <FlashList<Row>
             testID='channel_list.flat_list'
-            data={visibleChats}
+            data={rows}
+            getItemType={getItemType}
             extraData={extraData}
             renderItem={renderItem}
             keyExtractor={keyExtractor}
@@ -170,6 +204,7 @@ const ChatList = ({categories, chats, currentUserId, header, isMilitaryTime, tim
                     {header}
                     <FilterChips
                         categories={visibleCategories}
+                        hasAgents={agents.length > 0}
                         selected={activeFilter}
                         unreadCount={unreadIds.size}
                         onSelect={setFilter}

@@ -10,10 +10,11 @@ import {useTheme} from '@context/theme';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
-import {FILTER_ALL, FILTER_UNREAD, type ChatCategory} from './helpers';
+import {FILTER_AGENTS, FILTER_ALL, FILTER_UNREAD, type ChatCategory} from './helpers';
 
 const messages = defineMessages({
     all: {id: 'chat_list.filter.all', defaultMessage: 'All'},
+    agents: {id: 'agents.home_button.title', defaultMessage: 'Agents'},
     unread: {id: 'chat_list.filter.unread', defaultMessage: 'Unread'},
     [FAVORITES_CATEGORY]: {id: 'channel_list.favorites_category', defaultMessage: 'Favorites'},
     [CHANNELS_CATEGORY]: {id: 'channel_list.channels_category', defaultMessage: 'Channels'},
@@ -25,6 +26,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         gap: 8,
         paddingHorizontal: 16,
         paddingBottom: 8,
+        paddingTop: 8,
     },
     chip: {
         borderRadius: 16,
@@ -75,12 +77,13 @@ const Chip = ({id, label, selected, onSelect}: ChipProps) => {
 
 type Props = {
     categories: ChatCategory[];
+    hasAgents: boolean;
     selected: string;
     unreadCount: number;
     onSelect: (id: string) => void;
 }
 
-const FilterChips = ({categories, selected, unreadCount, onSelect}: Props) => {
+const FilterChips = ({categories, hasAgents, selected, unreadCount, onSelect}: Props) => {
     const {formatMessage} = useIntl();
     const theme = useTheme();
     const styles = getStyleSheet(theme);
@@ -107,6 +110,14 @@ const FilterChips = ({categories, selected, unreadCount, onSelect}: Props) => {
                     selected={selected === FILTER_UNREAD}
                     onSelect={onSelect}
                 />
+                {hasAgents &&
+                <Chip
+                    id={FILTER_AGENTS}
+                    label={formatMessage(messages.agents)}
+                    selected={selected === FILTER_AGENTS}
+                    onSelect={onSelect}
+                />
+                }
                 {categories.map(({id, type, displayName}) => (
                     <Chip
                         key={id}

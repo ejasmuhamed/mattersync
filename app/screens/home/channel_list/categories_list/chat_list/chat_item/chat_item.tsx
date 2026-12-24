@@ -6,6 +6,7 @@ import {useIntl} from 'react-intl';
 import {Pressable, Text, View} from 'react-native';
 
 import CustomStatus from '@components/channel_item/custom_status';
+import ChatAvatar from '@components/chat_avatar';
 import CompassIcon from '@components/compass_icon';
 import {General} from '@constants';
 import {useTheme} from '@context/theme';
@@ -13,29 +14,15 @@ import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 import {getUserIdFromChannelName} from '@utils/user';
 
-import ChatAvatar from './chat_avatar';
 import ChatPreview, {type Preview} from './chat_preview';
 import ChatTime from './chat_time';
+import {AVATAR_SIZE, getChatRowStyle} from './row_style';
 
 import type ChannelModel from '@typings/database/models/servers/channel';
 
 const MAX_COUNT = 99;
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
-    container: {
-        alignItems: 'center',
-        flexDirection: 'row',
-        gap: 12,
-        paddingHorizontal: 16,
-        paddingVertical: 10,
-    },
-    pressed: {
-        backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
-    },
-    content: {
-        flex: 1,
-        gap: 2,
-    },
     row: {
         alignItems: 'center',
         flexDirection: 'row',
@@ -47,11 +34,6 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         flex: 1,
         flexDirection: 'row',
         gap: 4,
-    },
-    name: {
-        color: theme.centerChannelColor,
-        flexShrink: 1,
-        ...typography('Body', 200, 'SemiBold'),
     },
     time: {
         color: changeOpacity(theme.centerChannelColor, 0.56),
@@ -108,6 +90,7 @@ const ChatItem = ({
     const {formatMessage} = useIntl();
     const theme = useTheme();
     const styles = getStyleSheet(theme);
+    const rowStyles = getChatRowStyle(theme);
     const testID = `channel_list.chat_item.${channel.name}`;
     const isDM = channel.type === General.DM_CHANNEL;
     const teammateId = isDM ? getUserIdFromChannelName(currentUserId, channel.name) : undefined;
@@ -125,16 +108,19 @@ const ChatItem = ({
         <Pressable
             accessibilityRole='button'
             onPress={handlePress}
-            style={({pressed}) => [styles.container, pressed && styles.pressed]}
+            style={({pressed}) => [rowStyles.container, pressed && rowStyles.pressed]}
             testID={testID}
         >
-            <ChatAvatar channel={channel}/>
-            <View style={[styles.content, isMuted && !showUnread && styles.muted]}>
+            <ChatAvatar
+                channel={channel}
+                size={AVATAR_SIZE}
+            />
+            <View style={[rowStyles.content, isMuted && !showUnread && styles.muted]}>
                 <View style={styles.row}>
                     <View style={styles.nameContainer}>
                         <Text
                             numberOfLines={1}
-                            style={styles.name}
+                            style={rowStyles.name}
                             testID={`${testID}.display_name`}
                         >
                             {displayName}
