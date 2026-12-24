@@ -90,7 +90,7 @@ describe('SearchScreen', () => {
         expect(getByText('Search')).toBeTruthy();
 
         // The search input with the expected placeholder
-        expect(getByPlaceholderText('Search messages & files')).toBeTruthy();
+        expect(getByPlaceholderText('Search channels & messages')).toBeTruthy();
     });
 
     it('handles search input changes', () => {
@@ -133,6 +133,29 @@ describe('SearchScreen', () => {
                 expect.objectContaining({terms: 'test search'}),
             );
         });
+    });
+
+    it('should find channels, people and messages while typing, without saving the search', async () => {
+        const {getByTestId, queryByTestId} = renderWithEverything(
+            <SearchScreen {...baseProps}/>,
+            {database},
+        );
+
+        const searchInput = getByTestId('navigation.header.search_bar.search.input');
+        await act(async () => {
+            fireEvent.changeText(searchInput, 'plan');
+        });
+        expect(getByTestId('search.live_results')).toBeTruthy();
+
+        await waitFor(() => expect(getByTestId('search.live_results.no_messages')).toBeTruthy());
+        expect(searchPosts).toHaveBeenCalledTimes(1);
+        expect(searchPosts).toHaveBeenCalledWith(expect.any(String), 'team1', expect.objectContaining({terms: 'plan'}));
+        expect(addSearchToTeamSearchHistory).not.toHaveBeenCalled();
+
+        await act(async () => {
+            fireEvent.changeText(searchInput, 'from:');
+        });
+        expect(queryByTestId('search.live_results')).toBeNull();
     });
 
     it('handles team changes', async () => {

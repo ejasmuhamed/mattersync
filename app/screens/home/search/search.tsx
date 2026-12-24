@@ -28,12 +28,14 @@ import useDidUpdate from '@hooks/did_update';
 import {useCollapsibleHeader} from '@hooks/header';
 import useTabs from '@hooks/use_tabs';
 import {useCurrentScreen} from '@store/navigation_store';
-import {type FileFilter, FileFilters, filterFileExtensions} from '@utils/file';
+import {type FileFilter, FileFilters} from '@utils/file';
 import {TabTypes} from '@utils/search';
 
 import Initial from './initial';
+import LiveResults from './live_results';
 import Results from './results';
 import Header from './results/header';
+import {canSearchWhileTyping, getChannelTerm, getSearchParams} from './utils';
 
 import type {SearchRef} from '@components/search';
 import type PostModel from '@typings/database/models/servers/post';
@@ -67,16 +69,6 @@ const styles = StyleSheet.create({
         zIndex: 11,
     },
 });
-
-const getSearchParams = (terms: string, filterValue?: FileFilter) => {
-    const fileExtensions = filterFileExtensions(filterValue);
-    const extensionTerms = fileExtensions ? ' ' + fileExtensions : '';
-    return {
-        terms: terms.replace(/[\u201C\u201D]/g, '"') + extensionTerms,
-        is_or_search: false,
-        include_deleted_channels: true,
-    };
-};
 
 const searchScreenIndex = 1;
 
@@ -118,6 +110,7 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
 
     const clearRef = useRef<boolean>(false);
     const cancelRef = useRef<boolean>(false);
+    const editRef = useRef<boolean>(false);
     const searchRequestRef = useRef<number>(0);
     const searchRef = useRef<SearchRef>(null);
     const processedSearchTermRef = useRef<string>('');
@@ -160,6 +153,7 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
 
     const {
         headerHeight,
+        headerOffset,
         hideHeader,
         lockValue,
         onScroll,
@@ -199,9 +193,16 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
     }, [resetToInitial]);
 
     const handleTextChange = useCallback((newValue: string) => {
+        if (showResults && newValue !== lastSearchedValue) {
+            // Editing a submitted search goes back to the results shown while typing.
+            searchRequestRef.current += 1;
+            editRef.current = true;
+            setShowResults(false);
+            setLastSearchedValue('');
+        }
         setSearchValue(newValue);
         setCursorPosition(newValue.length);
-    }, []);
+    }, [lastSearchedValue, showResults]);
 
     const handleModifierTextChange = useCallback((newValue: string) => {
         setSearchIsFocused(true);
@@ -271,6 +272,11 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
         handleSearch(searchTeamId, searchValue);
     }, [handleSearch, searchTeamId, searchValue]);
 
+    const showAllResults = useCallback(() => {
+        searchRef.current?.blur();
+        onSubmit();
+    }, [onSubmit]);
+
     const handleRecentSearch = useCallback((text: string) => {
         handleTextChange(text);
         handleSearch(searchTeamId, text);
@@ -311,14 +317,30 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
         };
     }, [loading, resultsLoading, scrollPaddingTop]);
 
+    const showLiveResults = Boolean(getChannelTerm(searchValue)) || canSearchWhileTyping(searchValue);
+
     const renderInitialOrLoadingItem = useCallback(() => {
-        return loading ? (
-            <Loading
-                containerStyle={[styles.loading, {paddingTop: scrollPaddingTop}]}
-                color={theme.buttonBg}
-                size='large'
-            />
-        ) : (
+        if (loading) {
+            return (
+                <Loading
+                    containerStyle={[styles.loading, {paddingTop: scrollPaddingTop}]}
+                    color={theme.buttonBg}
+                    size='large'
+                />
+            );
+        }
+
+        if (showLiveResults) {
+            return (
+                <LiveResults
+                    onShowAll={showAllResults}
+                    searchValue={searchValue}
+                    teamId={searchTeamId}
+                />
+            );
+        }
+
+        return (
             <Initial
                 scrollEnabled={scrollEnabled}
                 searchValue={searchValue}
@@ -338,6 +360,8 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
         scrollPaddingTop,
         searchTeamId,
         searchValue,
+        showAllResults,
+        showLiveResults,
         teams,
         theme.buttonBg,
         updateSearchTeamId,
@@ -388,14 +412,19 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
         if (clearRef.current || cancelRef.current) {
             unlock();
             onSnapWithTimeout(0);
+        } else if (editRef.current) {
+            // The header stays collapsed while typing, so the list has to start where it ends.
+            unlock();
+            onSnap(headerOffset, false);
         }
+        editRef.current = false;
 
         if (clearRef.current) {
             clearRef.current = false;
         } else if (cancelRef.current) {
             cancelRef.current = false;
         }
-    }, [unlock, onSnapWithTimeout]);
+    }, [headerOffset, onSnap, onSnapWithTimeout, unlock]);
 
     useEffect(() => {
         if (!searchTerm || searchTerm === processedSearchTermRef.current) {
@@ -471,7 +500,7 @@ const SearchScreen = ({teamId, teams, crossTeamSearchEnabled}: Props) => {
                     onChangeText={handleTextChange}
                     onSubmitEditing={onSubmit}
                     blurOnSubmit={true}
-                    placeholder={intl.formatMessage({id: 'screen.search.placeholder', defaultMessage: 'Search messages & files'})}
+                    placeholder={intl.formatMessage({id: 'mobile.search.placeholder', defaultMessage: 'Search channels & messages'})}
                     onBlur={onBlur}
                     onClear={handleClearSearch}
                     onCancel={handleCancelSearch}

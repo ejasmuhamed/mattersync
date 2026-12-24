@@ -19,12 +19,18 @@ import {TabTypes} from '@utils/search';
 import {makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
+import ChannelMatches from '../channel_matches';
+
 import type {PostListItem, PostListOtherItem, ViewableItemsChanged} from '@typings/components/post_list';
 import type PostModel from '@typings/database/models/servers/post';
 import type UserModel from '@typings/database/models/servers/user';
 import type {SearchPattern} from '@typings/global/markdown';
 
 const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
+    channels: {
+        paddingHorizontal: 20,
+        paddingTop: 8,
+    },
     resultsNumber: {
         ...typography('Heading', 300),
         padding: 20,
@@ -118,12 +124,18 @@ const PostResults = ({
         <PostConfigProvider>
             <FlatList
                 ListHeaderComponent={
-                    <FormattedText
-                        style={styles.resultsNumber}
-                        id='mobile.search.results'
-                        defaultMessage='{count} search {count, plural, one {result} other {results}}'
-                        values={{count: posts.length}}
-                    />
+                    <>
+                        <ChannelMatches
+                            searchValue={searchValue}
+                            style={styles.channels}
+                        />
+                        <FormattedText
+                            style={styles.resultsNumber}
+                            id='mobile.search.results'
+                            defaultMessage='{count} search {count, plural, one {result} other {results}}'
+                            values={{count: posts.length}}
+                        />
+                    </>
                 }
                 ListEmptyComponent={noResults}
                 contentContainerStyle={containerStyle}

@@ -1,7 +1,7 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import React, {type ReactElement, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {Alert, FlatList, type ListRenderItemInfo, Platform, StyleSheet, View} from 'react-native';
 import Animated, {FadeInDown, FadeOutUp, useAnimatedStyle, type SharedValue} from 'react-native-reanimated';
@@ -48,7 +48,11 @@ type Props = {
     usersMatch: UserModel[];
     usersMatchStart: UserModel[];
     testID?: string;
-    keyboardHeight: SharedValue<number>;
+    keyboardHeight?: SharedValue<number>;
+
+    /** Renders the first matches as plain rows, for screens that put them inside their own list. */
+    embeddedLimit?: number;
+    embeddedHeader?: ReactElement;
 }
 
 const style = StyleSheet.create({
@@ -75,7 +79,7 @@ const sortByUserOrChannel = <T extends Channel |UserModel>(locale: string, teamm
 };
 
 const FilteredList = ({
-    archivedChannels, close, channelsMatch, channelsMatchStart, currentTeamId,
+    archivedChannels, close, channelsMatch, channelsMatchStart, currentTeamId, embeddedHeader, embeddedLimit,
     isCRTEnabled, keyboardHeight, loading, onLoading, restrictDirectMessage, showTeamName,
     teamIds, teammateDisplayNameSetting, term, usersMatch, usersMatchStart, testID,
 }: Props) => {
@@ -209,7 +213,7 @@ const FilteredList = ({
         return null;
     }, [term, loading, theme]);
 
-    const renderItem = useCallback(({item}: ListRenderItemInfo<ResultItem>) => {
+    const renderItem = useCallback(({item}: Pick<ListRenderItemInfo<ResultItem>, 'item'>) => {
         if (item === 'thread') {
             return (
                 <ThreadsButton
@@ -316,7 +320,7 @@ const FilteredList = ({
     }, [archivedChannels, channelsMatchStart, channelsMatch, isCRTEnabled, remoteChannels, usersMatch, usersMatchStart, locale, teammateDisplayNameSetting, term, threadLabel]);
 
     const flatListStyle = useAnimatedStyle(() => ({
-        marginBottom: keyboardHeight.value,
+        marginBottom: keyboardHeight?.value ?? 0,
     }));
 
     useEffect(() => {
@@ -332,6 +336,23 @@ const FilteredList = ({
         // We only want to search if the term changes
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [term]);
+
+    if (embeddedLimit) {
+        if (!data.length) {
+            return null;
+        }
+
+        return (
+            <View testID={testID}>
+                {embeddedHeader}
+                {data.slice(0, embeddedLimit).map((item) => (
+                    <View key={item === 'thread' ? item : item.id}>
+                        {renderItem({item})}
+                    </View>
+                ))}
+            </View>
+        );
+    }
 
     return (
         <Animated.View
