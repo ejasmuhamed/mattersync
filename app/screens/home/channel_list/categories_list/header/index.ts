@@ -65,8 +65,6 @@ const enhanced = withObservables([], ({database, serverUrl}: EnhanceProps) => {
         distinctUntilChanged(),
     );
 
-    const teamsCount = queryMyTeams(database).observeCount(false);
-
     const config = observeConfig(database);
 
     return {
@@ -98,11 +96,8 @@ const enhanced = withObservables([], ({database, serverUrl}: EnhanceProps) => {
             map((c) => isZeroPersistenceConfig(c)),
             distinctUntilChanged(),
         ),
-        hasMoreThanOneTeam: teamsCount.pipe(
-            switchMap((v) => of$(v > 1)),
-            distinctUntilChanged(),
-        ),
         pushProxyStatus: observePushVerificationStatus(database),
+        teamCount: queryMyTeams(database).observeCount(false),
     };
 });
 

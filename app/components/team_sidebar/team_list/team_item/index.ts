@@ -17,7 +17,7 @@ type WithTeamsArgs = WithDatabaseArgs & {
     myTeam: MyTeamModel;
 }
 
-const enhance = withObservables(['myTeam'], ({myTeam, database}: WithTeamsArgs) => {
+export const withTeamStatus = withObservables(['myTeam'], ({myTeam, database}: WithTeamsArgs) => {
     const selected = observeCurrentTeamId(database).pipe(
         switchMap((ctid) => of$(ctid === myTeam.id)),
         distinctUntilChanged(),
@@ -31,4 +31,4 @@ const enhance = withObservables(['myTeam'], ({myTeam, database}: WithTeamsArgs) 
     };
 });
 
-export default withDatabase(enhance(TeamItem));
+export default withDatabase(withTeamStatus(TeamItem));

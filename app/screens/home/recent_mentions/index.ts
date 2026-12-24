@@ -14,7 +14,7 @@ import {observeCurrentUser} from '@queries/servers/user';
 import {mapCustomEmojiNames} from '@utils/emoji/helpers';
 import {getTimezone} from '@utils/user';
 
-import RecentMentionsScreen from './recent_mentions';
+import RecentMentions from './recent_mentions';
 
 import type {WithDatabaseArgs} from '@typings/database/database';
 
@@ -42,4 +42,4 @@ const enhance = withObservables([], ({database}: WithDatabaseArgs) => {
 export default compose(
     withDatabase,
     enhance,
-)(RecentMentionsScreen);
+)(RecentMentions);

@@ -12,8 +12,8 @@ import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
 import Account from './account';
+import Activity from './activity';
 import Home from './home';
-import Mentions from './mentions';
 import Search from './search';
 
 import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
@@ -63,14 +63,14 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
 const labels = defineMessages({
     [Screens.ACCOUNT]: {id: 'tab_bar.account', defaultMessage: 'You'},
     [Screens.CHANNEL_LIST]: {id: 'tab_bar.chats', defaultMessage: 'Chats'},
-    [Screens.MENTIONS]: {id: 'tab_bar.mentions', defaultMessage: 'Mentions'},
+    [Screens.MENTIONS]: {id: 'activity.title', defaultMessage: 'Activity'},
     [Screens.SEARCH]: {id: 'tab_bar.search', defaultMessage: 'Search'},
 });
 
 const TabComponents: Record<string, any> = {
     [Screens.ACCOUNT]: Account,
     [Screens.CHANNEL_LIST]: Home,
-    [Screens.MENTIONS]: Mentions,
+    [Screens.MENTIONS]: Activity,
     [Screens.SEARCH]: Search,
 };
 

@@ -2,63 +2,31 @@
 // See LICENSE.txt for license information.
 
 import React from 'react';
-import {useIntl} from 'react-intl';
-import {View, Text} from 'react-native';
 
+import FormattedText from '@components/formatted_text';
 import {useTheme} from '@context/theme';
-import {makeStyleSheetFromTheme} from '@utils/theme';
+import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
-import SearchHintSVG from './illustrations/search_hint';
-
 const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
-    title: {
-        ...typography('Heading', 300),
-        color: theme.centerChannelColor,
-    },
-    subtitle: {
-        ...typography('Body', 100),
-        color: theme.centerChannelColor,
-    },
-    container: {
-        flex: 1,
-        flexDirection: 'row',
-        paddingTop: 16,
-        paddingRight: 16,
-        paddingLeft: 32,
-    },
-    right: {
-        flexDirection: 'column',
-        flex: 1,
-        paddingLeft: 8,
+    text: {
+        ...typography('Body', 75),
+        color: changeOpacity(theme.centerChannelColor, 0.64),
+        paddingVertical: 16,
+        textAlign: 'center',
     },
 }));
 
 function EndOfList() {
-    const intl = useIntl();
     const theme = useTheme();
     const styles = getStyles(theme);
 
-    const title = intl.formatMessage({
-        id: 'threads.end_of_list.title',
-        defaultMessage: 'That\'s the end of the list!',
-    });
-
-    const subtitle = intl.formatMessage({
-        id: 'threads.end_of_list.subtitle',
-        defaultMessage: 'If you\'re looking for older conversations, try searching instead',
-    });
-
     return (
-        <View style={styles.container}>
-            <View>
-                <SearchHintSVG/>
-            </View>
-            <View style={styles.right}>
-                <Text style={styles.title}>{title}</Text>
-                <Text style={styles.subtitle}>{subtitle}</Text>
-            </View>
-        </View>
+        <FormattedText
+            id='threads.end_of_list'
+            defaultMessage='End of list'
+            style={styles.text}
+        />
     );
 }
 

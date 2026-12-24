@@ -2,6 +2,7 @@
 // See LICENSE.txt for license information.
 
 import RNUtils from '@mattermost/rnutils/src';
+import {withDatabase} from '@nozbe/watermelondb/react';
 import React, {useEffect, useState} from 'react';
 import {DeviceEventEmitter, Platform, StyleSheet, View} from 'react-native';
 import {Notifications} from 'react-native-notifications';
@@ -16,12 +17,15 @@ import useDidUpdate from '@hooks/did_update';
 import {logDebug} from '@utils/log';
 import {changeOpacity} from '@utils/theme';
 
+import {withThreadCounts} from './thread_counts';
+
 import type ServersModel from '@typings/database/models/app/servers';
 import type {UnreadMessages, UnreadSubscription} from '@typings/database/subscriptions';
 
 type Props = {
     isFocused: boolean;
     theme: Theme;
+    threadCounts: {mentions: number};
 }
 
 const HOME_TOTAL_MENTIONS_EVENT = 'home_total_mentions_event';
@@ -118,7 +122,7 @@ const serversObserver = async (servers: ServersModel[]) => {
     }
 };
 
-const Home = ({isFocused, theme}: Props) => {
+const Home = ({isFocused, theme, threadCounts}: Props) => {
     const [total, setTotal] = useState<UnreadMessages>({mentions: 0, unread: false});
     const appState = useAppState();
 
@@ -153,12 +157,13 @@ const Home = ({isFocused, theme}: Props) => {
         }
     }, [total, appState !== 'active']);
 
+    const mentions = Math.max(0, total.mentions - threadCounts.mentions);
     let unreadStyle;
-    if (total.mentions) {
+    if (mentions) {
         unreadStyle = style.mentionsOneDigit;
-        if (total.mentions > 9) {
+        if (mentions > 9) {
             unreadStyle = style.mentionsTwoDigits;
-        } else if (total.mentions > 99) {
+        } else if (mentions > 99) {
             unreadStyle = style.mentionsThreeDigits;
         }
     } else if (total.unread) {
@@ -179,10 +184,10 @@ const Home = ({isFocused, theme}: Props) => {
                 style={unreadStyle}
                 visible={!isFocused && Boolean(unreadStyle)}
                 type='Small'
-                value={total.mentions || (total.unread ? -1 : 0)}
+                value={mentions || (total.unread ? -1 : 0)}
             />
         </View>
     );
 };
 
-export default Home;
+export default withDatabase(withThreadCounts(Home));

@@ -45,20 +45,20 @@ export default function TabLayout() {
                 }}
             />
             <Tabs.Screen
+                name={Screens.MENTIONS}
+                options={{
+                    title: 'Activity',
+                    href: null,
+                    tabBarButtonTestID: 'tab_bar.mentions.tab',
+                    freezeOnBlur: true,
+                }}
+            />
+            <Tabs.Screen
                 name={Screens.SEARCH}
                 options={{
                     title: 'Search',
                     href: null,
                     tabBarButtonTestID: 'tab_bar.search.tab',
-                    freezeOnBlur: true,
-                }}
-            />
-            <Tabs.Screen
-                name={Screens.MENTIONS}
-                options={{
-                    title: 'Mentions',
-                    href: null,
-                    tabBarButtonTestID: 'tab_bar.mentions.tab',
                     freezeOnBlur: true,
                 }}
             />

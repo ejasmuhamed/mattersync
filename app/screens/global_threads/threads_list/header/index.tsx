@@ -1,15 +1,12 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
-import React, {useCallback, useMemo, type ComponentProps} from 'react';
-import {useIntl} from 'react-intl';
-import {Alert, TouchableOpacity, View} from 'react-native';
+import React, {useMemo, type ComponentProps} from 'react';
+import {TouchableOpacity, View} from 'react-native';
 
-import {updateTeamThreadsAsRead} from '@actions/remote/thread';
 import CompassIcon from '@components/compass_icon';
-import {useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
+import {useMarkAllThreadsAsRead} from '@hooks/mark_all_threads_as_read';
 import Tabs from '@hooks/use_tabs/tabs';
-import {usePreventDoubleTap} from '@hooks/utils';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 
 export type Props = {
@@ -44,37 +41,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
 const Header = ({tabsProps, teamId, testID, hasUnreads}: Props) => {
     const theme = useTheme();
     const styles = getStyleSheet(theme);
-    const intl = useIntl();
-    const serverUrl = useServerUrl();
-
-    const handleMarkAllAsRead = usePreventDoubleTap(useCallback(() => {
-        Alert.alert(
-            intl.formatMessage({
-                id: 'global_threads.markAllRead.title',
-                defaultMessage: 'Are you sure you want to mark all threads as read?',
-            }),
-            intl.formatMessage({
-                id: 'global_threads.markAllRead.message',
-                defaultMessage: 'This will clear any unread status for all of your threads shown here',
-            }),
-            [{
-                text: intl.formatMessage({
-                    id: 'global_threads.markAllRead.cancel',
-                    defaultMessage: 'Cancel',
-                }),
-                style: 'cancel',
-            }, {
-                text: intl.formatMessage({
-                    id: 'global_threads.markAllRead.markRead',
-                    defaultMessage: 'Mark read',
-                }),
-                style: 'default',
-                onPress: () => {
-                    updateTeamThreadsAsRead(serverUrl, teamId);
-                },
-            }],
-        );
-    }, [intl, serverUrl, teamId]));
+    const handleMarkAllAsRead = useMarkAllThreadsAsRead(teamId);
 
     const markAllStyle = useMemo(() => [
         styles.markAllReadIcon,

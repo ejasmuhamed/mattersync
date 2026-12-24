@@ -15,7 +15,7 @@ import TeamList from './team_list';
 
 import type {WithDatabaseArgs} from '@typings/database/database';
 
-const withTeams = withObservables([], ({database}: WithDatabaseArgs) => {
+export const withTeams = withObservables([], ({database}: WithDatabaseArgs) => {
     const myTeams = queryMyTeams(database).observe();
     const teamIds = queryJoinedTeams(database).observe().pipe(
         map((ts) => ts.map((t) => ({id: t.id, displayName: t.displayName}))),

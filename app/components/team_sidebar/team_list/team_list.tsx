@@ -9,7 +9,6 @@ import TeamItem from './team_item';
 import type MyTeamModel from '@typings/database/models/servers/my_team';
 
 type Props = {
-    horizontal?: boolean;
     myOrderedTeams: MyTeamModel[];
     testID?: string;
 }
@@ -24,18 +23,16 @@ const renderTeam = ({item: t}: ListRenderItemInfo<MyTeamModel>) => {
     );
 };
 
-export default function TeamList({horizontal = false, myOrderedTeams, testID}: Props) {
+export default function TeamList({myOrderedTeams, testID}: Props) {
     return (
         <View style={styles.container}>
             <FlatList
                 bounces={false}
-                contentContainerStyle={horizontal ? styles.horizontalContentContainer : styles.contentContainer}
+                contentContainerStyle={styles.contentContainer}
                 data={myOrderedTeams}
                 fadingEdgeLength={15}
-                horizontal={horizontal}
                 keyExtractor={keyExtractor}
                 renderItem={renderTeam}
-                showsHorizontalScrollIndicator={false}
                 showsVerticalScrollIndicator={false}
                 testID={`${testID}.flat_list`}
             />
@@ -51,10 +48,5 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginVertical: 6,
         paddingBottom: 10,
-    },
-    horizontalContentContainer: {
-        alignItems: 'center',
-        gap: 8,
-        paddingHorizontal: 14,
     },
 });

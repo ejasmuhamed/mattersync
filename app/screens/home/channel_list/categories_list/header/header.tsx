@@ -28,9 +28,13 @@ import LoadingUnreads from './loading_unreads';
 import PlusMenu from './plus_menu';
 import {SEPARATOR_HEIGHT} from './plus_menu/separator';
 import TeamMenu from './team_menu';
+import {TEAM_ROW_HEIGHT} from './team_menu/team_row';
 
 const PLUS_BUTTON_SIZE = 28;
 const CHEVRON_SIZE = 24;
+
+// More teams than this scroll inside the sheet, which can then also be pulled taller
+const MAX_VISIBLE_TEAMS = 5;
 
 type Props = {
     canCreateChannels: boolean;
@@ -39,13 +43,13 @@ type Props = {
     canJoinOtherTeams: boolean;
     currentTeamId: string;
     displayName?: string;
-    hasMoreThanOneTeam: boolean;
     iconPad?: boolean;
     ephemeralModeEnabled: boolean;
     ephemeralModePurgeHours: number;
     ephemeralModeCleanupDays: number;
     isZeroPersistenceMode: boolean;
     pushProxyStatus: string;
+    teamCount: number;
 }
 
 const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
@@ -149,13 +153,13 @@ const ChannelListHeader = ({
     canJoinOtherTeams,
     currentTeamId,
     displayName,
-    hasMoreThanOneTeam,
     iconPad,
     ephemeralModeEnabled,
     ephemeralModePurgeHours,
     ephemeralModeCleanupDays,
     isZeroPersistenceMode,
     pushProxyStatus,
+    teamCount,
 }: Props) => {
     const theme = useTheme();
     const intl = useIntl();
@@ -170,6 +174,7 @@ const ChannelListHeader = ({
         marginLeft.value = iconPad ? 50 : 0;
     }, [iconPad, marginLeft]);
 
+    const hasMoreThanOneTeam = teamCount > 1;
     const hasTeamMenuItems = canJoinOtherTeams || hasMoreThanOneTeam;
 
     const onPress = usePreventDoubleTap(useCallback(() => {
@@ -214,11 +219,17 @@ const ChannelListHeader = ({
             />
         );
 
-        bottomSheet(
-            renderContent,
-            [1, bottomSheetSnapPoint(rowCount, ITEM_HEIGHT)],
-        );
-    }, [canJoinOtherTeams, hasMoreThanOneTeam, currentTeamId, displayName]));
+        const visibleTeams = hasMoreThanOneTeam ? Math.min(teamCount, MAX_VISIBLE_TEAMS) : 0;
+        const snapPoints: Array<string | number> = [
+            1,
+            bottomSheetSnapPoint(rowCount, ITEM_HEIGHT) + (visibleTeams * TEAM_ROW_HEIGHT),
+        ];
+        if (teamCount > MAX_VISIBLE_TEAMS) {
+            snapPoints.push('80%');
+        }
+
+        bottomSheet(renderContent, snapPoints);
+    }, [canJoinOtherTeams, hasMoreThanOneTeam, currentTeamId, displayName, teamCount]));
 
     const onPushAlertPress = useCallback(() => {
         if (pushProxyStatus === PUSH_PROXY_STATUS_NOT_AVAILABLE) {

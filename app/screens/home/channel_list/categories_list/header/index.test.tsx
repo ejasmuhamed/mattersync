@@ -60,7 +60,7 @@ describe('ChannelListHeader Index', () => {
         expect(component.props.canJoinChannels).toBe(true); // By default, we allow joining channels
         expect(component.props.canInvitePeople).toBe(false);
         expect(component.props.canJoinOtherTeams).toBe(false);
-        expect(component.props.hasMoreThanOneTeam).toBe(false);
+        expect(component.props.teamCount).toBe(0);
         expect(component.props.currentTeamId).toBe('');
     });
 
@@ -86,7 +86,7 @@ describe('ChannelListHeader Index', () => {
         await waitFor(() => {
             const component = getByTestId('channel-list-header');
             expect(component.props.currentTeamId).toBe(currentTeamId);
-            expect(component.props.hasMoreThanOneTeam).toBe(true);
+            expect(component.props.teamCount).toBe(2);
         });
     });
 

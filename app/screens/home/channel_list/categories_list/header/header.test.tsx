@@ -29,11 +29,11 @@ function getBaseProps(overrides: Partial<ComponentProps<typeof Header>> = {}): C
         canJoinOtherTeams: false,
         currentTeamId: 'team-id',
         displayName: 'Test!',
-        hasMoreThanOneTeam: false,
         ephemeralModeEnabled: false,
         ephemeralModePurgeHours: 0,
         ephemeralModeCleanupDays: 0,
         isZeroPersistenceMode: false,
+        teamCount: 1,
         ...overrides,
     };
 }
@@ -111,8 +111,8 @@ describe('components/channel_list/header', () => {
             expect(bottomSheet).toHaveBeenCalledTimes(1);
         });
 
-        it('shows the chevron and opens a sheet when hasMoreThanOneTeam is true', () => {
-            const wrapper = renderWithIntl(<Header {...getBaseProps({hasMoreThanOneTeam: true})}/>);
+        it('shows the chevron and opens a sheet when the user has more than one team', () => {
+            const wrapper = renderWithIntl(<Header {...getBaseProps({teamCount: 2})}/>);
 
             expect(wrapper.getByTestId('channel_list_header.team.chevron')).toBeTruthy();
 

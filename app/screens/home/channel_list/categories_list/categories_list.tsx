@@ -11,7 +11,6 @@ import AgentsButton from '@agents/components/agents_button';
 import {ROW_HEIGHT} from '@components/channel_item/channel_item';
 import DraftsButton from '@components/drafts_buttton';
 import Loading from '@components/loading';
-import TeamStrip from '@components/team_sidebar/team_strip';
 import ThreadsButton from '@components/threads_button';
 import {Events, Screens} from '@constants';
 import {TABLET_SIDEBAR_WIDTH, TEAM_SIDEBAR_WIDTH} from '@constants/view';
@@ -148,7 +147,8 @@ const CategoriesList = ({
     }, [isTablet, width]);
 
     const threadButtonComponent = useMemo(() => {
-        if (!isCRTEnabled) {
+        // On phones the threads are in the Activity tab.
+        if (!isCRTEnabled || !isTablet) {
             return null;
         }
 
@@ -158,7 +158,7 @@ const CategoriesList = ({
                 shouldHighlightActive={activeScreen === Screens.GLOBAL_THREADS}
             />
         );
-    }, [activeScreen, isCRTEnabled]);
+    }, [activeScreen, isCRTEnabled, isTablet]);
 
     const draftsButtonComponent = useMemo(() => {
         if (draftsCount > 0 || (scheduledPostCount > 0 && scheduledPostsEnabled) || (isTablet && activeScreen === Screens.GLOBAL_DRAFTS)) {
@@ -230,7 +230,6 @@ const CategoriesList = ({
                     <ChatList
                         header={
                             <>
-                                {threadButtonComponent}
                                 {draftsButtonComponent}
                                 {playbooksButtonComponent}
                             </>
@@ -269,7 +268,6 @@ const CategoriesList = ({
     return (
         <Animated.View style={[styles.container, tabletStyle]}>
             <ChannelListHeader iconPad={iconPad}/>
-            {!isTablet && moreThanOneTeam && <TeamStrip theme={theme}/>}
             {content}
         </Animated.View>
     );

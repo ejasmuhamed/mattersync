@@ -3,8 +3,9 @@
 
 import React from 'react';
 
-import Mentions from '@screens/home/recent_mentions';
+import Activity from '@screens/home/activity';
 
-export default function MentionsTab() {
-    return <Mentions/>;
+// The route keeps its original name; the tab holds threads and mentions together.
+export default function ActivityTab() {
+    return <Activity/>;
 }

@@ -4,6 +4,8 @@
 import {act, fireEvent} from '@testing-library/react-native';
 import React, {type ComponentProps} from 'react';
 
+import {handleTeamChange} from '@actions/remote/team';
+import {SYSTEM_IDENTIFIERS} from '@constants/database';
 import {dismissBottomSheet} from '@screens/navigation';
 import {renderWithEverything} from '@test/intl-test-helper';
 import TestHelper from '@test/test_helper';
@@ -11,7 +13,16 @@ import {confirmLeaveTeam, openJoinTeamModal} from '@utils/team_menu';
 
 import TeamMenu from './index';
 
+import type ServerDataOperator from '@database/operator/server_data_operator';
 import type {Database} from '@nozbe/watermelondb';
+
+jest.mock('@gorhom/bottom-sheet', () => ({
+    BottomSheetScrollView: require('react-native').ScrollView,
+}));
+
+jest.mock('@actions/remote/team', () => ({
+    handleTeamChange: jest.fn(),
+}));
 
 jest.mock('@screens/navigation', () => ({
     dismissBottomSheet: jest.fn().mockResolvedValue(undefined),
@@ -36,10 +47,12 @@ function getBaseProps(overrides: Partial<ComponentProps<typeof TeamMenu>> = {}):
 
 describe('TeamMenu', () => {
     let database: Database;
+    let operator: ServerDataOperator;
 
     beforeAll(async () => {
         const server = await TestHelper.setupServerDatabase(serverUrl);
         database = server.database;
+        operator = server.operator;
     });
 
     beforeEach(() => {
@@ -106,5 +119,52 @@ describe('TeamMenu', () => {
         expect(passedServerUrl).toBe(serverUrl);
         expect(teamId).toBe('team-id');
         expect(displayName).toBe('My Team');
+    });
+
+    describe('switching teams', () => {
+        beforeAll(async () => {
+            const teams = [
+                TestHelper.fakeTeam({id: 'team-id', display_name: 'My Team'}),
+                TestHelper.fakeTeam({id: 'other-team-id', display_name: 'Other Team'}),
+            ];
+            await operator.handleTeam({teams, prepareRecordsOnly: false});
+            await operator.handleMyTeam({myTeams: teams.map(({id}) => ({id, roles: 'team_user'})), prepareRecordsOnly: false});
+            await operator.handleSystem({
+                systems: [{id: SYSTEM_IDENTIFIERS.CURRENT_TEAM_ID, value: 'team-id'}],
+                prepareRecordsOnly: false,
+            });
+        });
+
+        it('lists the teams with the current one checked', async () => {
+            const {findByTestId, queryByTestId} = renderWithEverything(<TeamMenu {...getBaseProps()}/>, {database, serverUrl});
+
+            expect(await findByTestId('team_menu.team.other-team-id')).toBeTruthy();
+            expect(await findByTestId('team_menu.team.team-id.selected')).toBeTruthy();
+            expect(queryByTestId('team_menu.team.other-team-id.selected')).toBeNull();
+        });
+
+        it('closes the sheet and switches when another team is pressed', async () => {
+            const {findByTestId} = renderWithEverything(<TeamMenu {...getBaseProps()}/>, {database, serverUrl});
+            const row = await findByTestId('team_menu.team.other-team-id');
+
+            await act(async () => {
+                fireEvent.press(row);
+            });
+
+            expect(dismissBottomSheet).toHaveBeenCalledTimes(1);
+            expect(handleTeamChange).toHaveBeenCalledWith(serverUrl, 'other-team-id');
+        });
+
+        it('only closes the sheet when the current team is pressed', async () => {
+            const {findByTestId} = renderWithEverything(<TeamMenu {...getBaseProps()}/>, {database, serverUrl});
+            const row = await findByTestId('team_menu.team.team-id');
+
+            await act(async () => {
+                fireEvent.press(row);
+            });
+
+            expect(dismissBottomSheet).toHaveBeenCalledTimes(1);
+            expect(handleTeamChange).not.toHaveBeenCalled();
+        });
     });
 });
