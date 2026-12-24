@@ -5,7 +5,7 @@ import {AudioModule, getRecordingPermissionsAsync, RecordingPresets, requestReco
 import {Directory, File, Paths} from 'expo-file-system';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {defineMessages, useIntl} from 'react-intl';
-import {Alert, AppState, Platform, Pressable} from 'react-native';
+import {Alert, AppState, Platform, Pressable, type StyleProp, type ViewStyle} from 'react-native';
 
 import {getCurrentCall, useCurrentCall} from '@calls/state';
 import CompassIcon from '@components/compass_icon';
@@ -73,9 +73,10 @@ type Props = {
 
     /** Sends the recording straight away. Without it (e.g. when editing a post) the recording can only be added to the message. */
     onSendFiles?: (files: FileInfo[]) => void;
+    style?: StyleProp<ViewStyle>;
 };
 
-export default function VoiceMessageAction({testID = 'voice_message', disabled, onUploadFiles, onSendFiles}: Props) {
+export default function VoiceMessageAction({testID = 'voice_message', disabled, onUploadFiles, onSendFiles, style: buttonStyle}: Props) {
     const theme = useTheme();
     const serverUrl = useServerUrl();
     const style = getStyleSheet(theme);
@@ -469,7 +470,7 @@ export default function VoiceMessageAction({testID = 'voice_message', disabled, 
                 onPressIn={warmUp}
                 onPressOut={onPressOut}
                 onPress={start}
-                style={({pressed}) => [style.iconContainer, pressed && style.pressed]}
+                style={({pressed}) => [style.iconContainer, buttonStyle, pressed && style.pressed]}
             >
                 <CompassIcon
                     name='microphone'

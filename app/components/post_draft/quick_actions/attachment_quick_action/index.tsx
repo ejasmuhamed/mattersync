@@ -2,6 +2,7 @@
 // See LICENSE.txt for license information.
 
 import React, {useCallback} from 'react';
+import {type StyleProp, type ViewStyle} from 'react-native';
 
 import CompassIcon from '@components/compass_icon';
 import TouchableWithFeedback from '@components/touchable_with_feedback';
@@ -32,6 +33,10 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
     };
 });
 
+type Props = QuickActionAttachmentProps & {
+    style?: StyleProp<ViewStyle>;
+}
+
 export default function AttachmentQuickAction({
     disabled,
     fileCount = 0,
@@ -40,7 +45,8 @@ export default function AttachmentQuickAction({
     maxFileCount,
     showAttachLogs,
     testID = '',
-}: QuickActionAttachmentProps) {
+    style: containerStyle,
+}: Props) {
     const theme = useTheme();
     const {blurAndDismissKeyboard} = useKeyboardState();
     const style = getStyleSheet(theme);
@@ -67,7 +73,7 @@ export default function AttachmentQuickAction({
             testID={actionTestID}
             disabled={disabled}
             onPress={openFileAttachmentOptions}
-            style={style.iconContainer}
+            style={[style.iconContainer, containerStyle]}
             type={'opacity'}
         >
             <CompassIcon

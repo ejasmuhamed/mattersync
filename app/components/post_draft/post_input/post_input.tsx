@@ -8,7 +8,7 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {defineMessage, type IntlShape, useIntl} from 'react-intl';
 import {
     Alert, AppState, type AppStateStatus, DeviceEventEmitter,
-    Platform, type TextInputSelectionChangeEvent,
+    Platform, type TextInputSelectionChangeEvent, useWindowDimensions,
 } from 'react-native';
 import {useAnimatedKeyboard} from 'react-native-keyboard-controller';
 import Animated, {cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming} from 'react-native-reanimated';
@@ -80,21 +80,25 @@ const getPlaceHolder = (rootId?: string) => {
     return placeholder;
 };
 
+const LINE_HEIGHT = 20;
+const MIN_HEIGHT = 40;
+const VERTICAL_PADDING = 20;
+
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     input: {
         color: theme.centerChannelColor,
         fontSize: 15,
-        lineHeight: 20,
+        lineHeight: LINE_HEIGHT,
         paddingHorizontal: 12,
         paddingTop: Platform.select({
-            ios: 6,
+            ios: 10,
             android: 8,
         }),
         paddingBottom: Platform.select({
-            ios: 6,
-            android: 2,
+            ios: 10,
+            android: 8,
         }),
-        minHeight: 30,
+        minHeight: MIN_HEIGHT,
     },
 }));
 
@@ -118,6 +122,7 @@ export default function PostInput({
 }: Props) {
     const intl = useIntl();
     const isTablet = useIsTablet();
+    const {fontScale} = useWindowDimensions();
     const theme = useTheme();
     const style = getStyleSheet(theme);
     const serverUrl = useServerUrl();
@@ -168,10 +173,13 @@ export default function PostInput({
     const [longMessageAlertShown, setLongMessageAlertShown] = useState(false);
 
     const disableCopyAndPaste = managedConfig.copyAndPasteProtection === 'true';
-    const maxHeight = isTablet ? 150 : 88;
+    const maxHeight = isTablet ? 150 : 120;
+    const isEmpty = value.length === 0;
     const pasteInputStyle = useMemo(() => {
-        return {...style.input, maxHeight};
-    }, [maxHeight, style.input]);
+        // The native input keeps its previous height when its text is cleared after sending, so an empty one is held to a line.
+        const singleLineHeight = Math.max(MIN_HEIGHT, (LINE_HEIGHT * fontScale) + VERTICAL_PADDING);
+        return {...style.input, maxHeight: isEmpty ? singleLineHeight : maxHeight};
+    }, [fontScale, isEmpty, maxHeight, style.input]);
 
     // Pulsing animation for when AI rewrite is processing
     const pulseOpacity = useSharedValue(1);

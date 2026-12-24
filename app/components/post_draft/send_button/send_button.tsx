@@ -30,13 +30,12 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
         },
         sendButtonContainer: {
             justifyContent: 'flex-end',
-            paddingRight: 8,
         },
         sendButton: {
             backgroundColor: theme.buttonBg,
-            borderRadius: 4,
-            height: 32,
-            width: 80,
+            borderRadius: 20,
+            height: 40,
+            width: 40,
             alignItems: 'center',
             justifyContent: 'center',
         },

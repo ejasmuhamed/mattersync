@@ -237,11 +237,31 @@ describe('DraftInput', () => {
             fireEvent(getByTestId('draft_input.post.input'), 'focus');
             expect(baseProps.setIsFocused).toHaveBeenCalledWith(true);
         });
+
+        it('should show the extra actions only while the input is focused or has content', () => {
+            const {getByTestId, rerender} = render(<DraftInput {...baseProps}/>, {database});
+            const extras = () => getByTestId('draft_input.quick_actions.extras', {includeHiddenElements: true});
+            expect(extras()).not.toBeVisible();
+
+            fireEvent(getByTestId('draft_input.post.input'), 'focus');
+            expect(extras()).toBeVisible();
+
+            fireEvent(getByTestId('draft_input.post.input'), 'blur');
+            expect(extras()).not.toBeVisible();
+
+            rerender(
+                <DraftInput
+                    {...baseProps}
+                    value='hello'
+                />,
+            );
+            expect(extras()).toBeVisible();
+        });
     });
 
     describe('Validation', () => {
         it('disables send when canSend is false', () => {
-            const props = {...baseProps, canSend: false};
+            const props = {...baseProps, canSend: false, value: 'message'};
             const {getByTestId} = render(<DraftInput {...props}/>, {database});
             const sendButton = getByTestId('draft_input.send_action.send.button.disabled');
             expect(sendButton).toBeVisible();
@@ -308,6 +328,7 @@ describe('DraftInput', () => {
             };
 
             const {getByTestId} = render(<DraftInput {...props}/>, {database});
+            fireEvent(getByTestId('draft_input.post.input'), 'focus');
             const borQuickAction = getByTestId('draft_input.quick_actions.bor_action');
             expect(borQuickAction).toBeVisible();
 
