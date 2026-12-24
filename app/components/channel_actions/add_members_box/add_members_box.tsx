@@ -15,6 +15,7 @@ type Props = {
     displayName: string;
     inModal?: boolean;
     containerStyle?: StyleProp<ViewStyle>;
+    isRaised?: boolean;
     testID: string;
 }
 
@@ -23,6 +24,7 @@ const AddMembersBox = ({
     displayName,
     inModal,
     containerStyle,
+    isRaised,
     testID,
 }: Props) => {
     const intl = useIntl();
@@ -39,6 +41,7 @@ const AddMembersBox = ({
         <OptionBox
             containerStyle={containerStyle}
             iconName='account-plus-outline'
+            isRaised={isRaised}
             onPress={onAddMembers}
             testID={testID}
             text={intl.formatMessage({id: 'intro.add_members', defaultMessage: 'Add members'})}

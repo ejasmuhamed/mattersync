@@ -14,13 +14,14 @@ import type {StyleProp, ViewStyle} from 'react-native';
 type Props = {
     channelId: string;
     containerStyle?: StyleProp<ViewStyle>;
+    isRaised?: boolean;
     isFavorited: boolean;
     isManaged?: boolean;
     showSnackBar?: boolean;
     testID?: string;
 }
 
-const FavoriteBox = ({channelId, containerStyle, isFavorited, isManaged = false, showSnackBar = false, testID}: Props) => {
+const FavoriteBox = ({channelId, containerStyle, isRaised, isFavorited, isManaged = false, showSnackBar = false, testID}: Props) => {
     const intl = useIntl();
     const serverUrl = useServerUrl();
 
@@ -42,6 +43,7 @@ const FavoriteBox = ({channelId, containerStyle, isFavorited, isManaged = false,
             containerStyle={containerStyle}
             iconName='star-outline'
             isActive={isFavorited}
+            isRaised={isRaised}
             onPress={handleOnPress}
             testID={favoriteActionTestId}
             text={intl.formatMessage({id: 'channel_info.favorite', defaultMessage: 'Favorite'})}

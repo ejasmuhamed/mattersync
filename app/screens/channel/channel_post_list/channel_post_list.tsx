@@ -17,7 +17,7 @@ import useDidUpdate from '@hooks/did_update';
 import {useDebounce} from '@hooks/utils';
 import EphemeralStore from '@store/ephemeral_store';
 
-import Intro from './intro';
+import HistoryFooter from './history_footer';
 
 import type PostModel from '@typings/database/models/servers/post';
 import type {AnimatedStyle} from 'react-native-reanimated';
@@ -128,14 +128,14 @@ const ChannelPostList = ({
         EphemeralStore.setCurrentChannelOldestVisibleCreateAt(undefined);
     }, []);
 
-    const intro = useMemo(() => (<Intro channelId={channelId}/>), [channelId]);
+    const footer = useMemo(() => (<HistoryFooter channelId={channelId}/>), [channelId]);
 
     const postList = (
         <PostList
             channelId={channelId}
             contentContainerStyle={[contentContainerStyle, !isCRTEnabled && styles.containerStyle]}
             isCRTEnabled={isCRTEnabled}
-            footer={intro}
+            footer={footer}
             lastViewedAt={lastViewedAt}
             location={Screens.CHANNEL}
             onEndReached={onEndReached}
