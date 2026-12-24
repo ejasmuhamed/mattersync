@@ -67,7 +67,6 @@ export default function TabLayout() {
                 options={{
                     title: 'Saved',
                     href: null,
-                    tabBarButtonTestID: 'tab_bar.saved_messages.tab',
                     freezeOnBlur: true,
                 }}
             />

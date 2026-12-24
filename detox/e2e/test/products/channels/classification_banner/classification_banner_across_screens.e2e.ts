@@ -91,8 +91,8 @@ jest.setTimeout(timeouts.ONE_MIN * 30);
     });
 
     it('MM-T6210_1 - should display the classification banner on the Saved Messages screen', async () => {
-        await waitFor(element(by.id('tab_bar.saved_messages.tab'))).toExist().withTimeout(timeouts.TEN_SEC);
-        await element(by.id('tab_bar.saved_messages.tab')).tap();
+        await waitFor(element(by.id('channel_list_header.saved_messages.button'))).toExist().withTimeout(timeouts.TEN_SEC);
+        await element(by.id('channel_list_header.saved_messages.button')).tap();
         await SavedMessagesScreen.toBeVisible();
 
         await GlobalClassificationBanner.toBeVisible();

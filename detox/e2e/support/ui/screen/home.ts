@@ -13,7 +13,7 @@ class HomeScreen {
         channelListTab: 'tab_bar.home.tab',
         searchTab: 'tab_bar.search.tab',
         mentionsTab: 'tab_bar.mentions.tab',
-        savedMessagesTab: 'tab_bar.saved_messages.tab',
+        savedMessagesTab: 'channel_list_header.saved_messages.button',
         accountTab: 'tab_bar.account.tab',
     };
 

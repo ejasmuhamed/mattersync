@@ -16,7 +16,7 @@ import {HOME_PADDING} from '@constants/view';
 import {useServerDisplayName, useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
 import {usePreventDoubleTap} from '@hooks/utils';
-import {bottomSheet} from '@screens/navigation';
+import {bottomSheet, navigateToSavedMessages} from '@screens/navigation';
 import {bottomSheetSnapPoint} from '@utils/helpers';
 import {alertPushProxyError, alertPushProxyUnknown} from '@utils/push_proxy';
 import {alertServerLogout} from '@utils/server';
@@ -82,6 +82,9 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
         justifyContent: 'center',
         alignItems: 'center',
     },
+    savedPressed: {
+        opacity: 0.72,
+    },
     plusIcon: {
         color: changeOpacity(theme.sidebarText, 0.8),
         fontSize: 18,
@@ -135,7 +138,8 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
     },
 }));
 
-const hitSlop: Insets = {top: 10, bottom: 30, left: 20, right: 20};
+const hitSlop: Insets = {top: 10, bottom: 30, left: 4, right: 20};
+const savedHitSlop: Insets = {top: 10, bottom: 10, left: 10, right: 4};
 const teamHitSlop: Insets = {top: 8, bottom: 8, left: 8, right: 8};
 
 const ChannelListHeader = ({
@@ -236,6 +240,10 @@ const ChannelListHeader = ({
         return [styles.ephemeralModeButton, pressed && styles.ephemeralModePressed];
     }, [styles.ephemeralModeButton, styles.ephemeralModePressed]);
 
+    const savedPressableStyle = useCallback(({pressed}: PressableStateCallbackType): StyleProp<ViewStyle> => {
+        return [styles.plusButton, pressed && styles.savedPressed];
+    }, [styles.plusButton, styles.savedPressed]);
+
     const onEphemeralModePress = useCallback(() => {
         if (isZeroPersistenceMode) {
             showSnackBar({barType: SNACK_BAR_TYPE.EPHEMERAL_MODE_ZERO_PERSISTENCE_ACTIVE});
@@ -317,6 +325,19 @@ const ChannelListHeader = ({
                             />
                         </Pressable>
                     )}
+                    <Pressable
+                        accessibilityLabel={intl.formatMessage({id: 'screen.saved_messages.title', defaultMessage: 'Saved Messages'})}
+                        accessibilityRole='button'
+                        hitSlop={savedHitSlop}
+                        onPress={navigateToSavedMessages}
+                        style={savedPressableStyle}
+                        testID='channel_list_header.saved_messages.button'
+                    >
+                        <CompassIcon
+                            name='bookmark-outline'
+                            style={styles.plusIcon}
+                        />
+                    </Pressable>
                     <TouchableWithFeedback
                         hitSlop={hitSlop}
                         onPress={onPress}

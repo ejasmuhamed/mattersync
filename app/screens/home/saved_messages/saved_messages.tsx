@@ -27,6 +27,7 @@ import {useCollapsibleHeader} from '@hooks/header';
 import {useClearViewableItemsOnUnmount} from '@hooks/in_viewport';
 import {observeSavedPostsByIds, queryPostsById} from '@queries/servers/post';
 import {querySavedPostsPreferences} from '@queries/servers/preference';
+import {navigateToHomeTab} from '@screens/navigation';
 import {useCurrentScreen} from '@store/navigation_store';
 import {getFullErrorMessage} from '@utils/errors';
 import {logError} from '@utils/log';
@@ -59,6 +60,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
 });
+
+const navigateToHome = () => navigateToHomeTab();
 
 function observeSavedPosts(database: Database) {
     return querySavedPostsPreferences(database, undefined, 'true').observeWithColumns(['name']).pipe(
@@ -214,7 +217,8 @@ function SavedMessages({appsEnabled, currentUser, customEmojiNames, database}: P
         >
             <NavigationHeader
                 isLargeTitle={true}
-                showBackButton={false}
+                onBackPress={navigateToHome}
+                showBackButton={true}
                 subtitle={subtitle}
                 title={title}
                 hasSearch={false}

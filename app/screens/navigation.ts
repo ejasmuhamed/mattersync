@@ -116,6 +116,10 @@ export function navigateToHomeTab(params?: Record<string, unknown>) {
     });
 }
 
+export function navigateToSavedMessages() {
+    DeviceEventEmitter.emit(Navigation.NAVIGATE_TO_TAB, {screen: Screens.SAVED_MESSAGES});
+}
+
 export async function dismissToStackRoot() {
     if (router && router.canDismiss()) {
         router.dismissAll();

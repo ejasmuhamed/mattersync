@@ -14,7 +14,6 @@ import {typography} from '@utils/typography';
 import Account from './account';
 import Home from './home';
 import Mentions from './mentions';
-import SavedMessages from './saved_messages';
 import Search from './search';
 
 import type {BottomTabBarProps} from '@react-navigation/bottom-tabs';
@@ -66,7 +65,6 @@ const labels = defineMessages({
     [Screens.ACCOUNT]: {id: 'tab_bar.account', defaultMessage: 'You'},
     [Screens.CHANNEL_LIST]: {id: 'tab_bar.chats', defaultMessage: 'Chats'},
     [Screens.MENTIONS]: {id: 'tab_bar.mentions', defaultMessage: 'Mentions'},
-    [Screens.SAVED_MESSAGES]: {id: 'tab_bar.saved', defaultMessage: 'Saved'},
     [Screens.SEARCH]: {id: 'tab_bar.search', defaultMessage: 'Search'},
 });
 
@@ -74,14 +72,18 @@ const TabComponents: Record<string, any> = {
     [Screens.ACCOUNT]: Account,
     [Screens.CHANNEL_LIST]: Home,
     [Screens.MENTIONS]: Mentions,
-    [Screens.SAVED_MESSAGES]: SavedMessages,
     [Screens.SEARCH]: Search,
 };
+
+// Saved is opened from the home header, so it has a route but no tab.
+const HIDDEN_ROUTES = new Set<string>(['index', Screens.SAVED_MESSAGES]);
 
 function TabBar({state, descriptors, navigation, theme}: BottomTabBarProps & {theme: Theme}) {
     const [visible, setVisible] = useState<boolean|undefined>();
     const {formatMessage} = useIntl();
-    const tabs = useMemo(() => state.routes.filter((route) => route.name !== 'index'), [state.routes]);
+    const tabs = useMemo(() => state.routes.filter((route) => !HIDDEN_ROUTES.has(route.name)), [state.routes]);
+    const currentRouteName = state.routes[state.index]?.name;
+    const highlightedRouteName = currentRouteName === Screens.SAVED_MESSAGES ? Screens.CHANNEL_LIST : currentRouteName;
     const style = getStyleSheet(theme);
     const safeareaInsets = useSafeAreaInsets();
 
@@ -143,7 +145,7 @@ function TabBar({state, descriptors, navigation, theme}: BottomTabBarProps & {th
                     {tabs.map((route, index) => {
                         const {options} = descriptors[route.key];
 
-                        const isFocused = state.index === index;
+                        const isFocused = route.name === highlightedRouteName;
                         const message = labels[route.name as keyof typeof labels];
                         const label = message ? formatMessage(message) : options.title;
 
@@ -157,7 +159,7 @@ function TabBar({state, descriptors, navigation, theme}: BottomTabBarProps & {th
                                 canPreventDefault: true,
                             });
                             DeviceEventEmitter.emit(NavigationConstants.TAB_PRESSED);
-                            if (!isFocused && !event.defaultPrevented) {
+                            if (route.name !== currentRouteName && !event.defaultPrevented) {
                             // The `merge: true` option makes sure that the params inside the tab screen are preserved
                                 navigation.navigate({params: {direction}, name: route.name, merge: false});
                             }
