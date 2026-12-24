@@ -125,12 +125,12 @@ const ChatHeader = ({
         [height, insets.top, isTablet, styles.container],
     );
 
-    // Every other screen has the theme's header color behind the status bar.
-    const barColor = currentScreen === Screens.CHANNEL ? theme.centerChannelBg : theme.sidebarBg;
+    // Screens opened over the chat with a colored header manage the status bar themselves.
+    const ownsStatusBar = !isTablet && (currentScreen === Screens.CHANNEL || currentScreen === Screens.THREAD);
 
     return (
         <View style={containerStyle}>
-            {!isTablet && <StatusBar barStyle={tinyColor(barColor).isLight() ? 'dark-content' : 'light-content'}/>}
+            {ownsStatusBar && <StatusBar barStyle={tinyColor(theme.centerChannelBg).isLight() ? 'dark-content' : 'light-content'}/>}
             {showBackButton &&
             <Pressable
                 accessibilityLabel={formatMessage({id: 'generic.back', defaultMessage: 'Back'})}

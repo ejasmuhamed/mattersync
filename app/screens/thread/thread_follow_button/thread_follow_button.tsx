@@ -2,16 +2,15 @@
 // See LICENSE.txt for license information.
 
 import React, {useCallback} from 'react';
-import {defineMessages} from 'react-intl';
-import {Platform, type StyleProp, StyleSheet, TouchableOpacity, View, type ViewStyle} from 'react-native';
+import {defineMessages, useIntl} from 'react-intl';
+import {StyleSheet, View} from 'react-native';
 
 import {updateThreadFollowing} from '@actions/remote/thread';
-import FormattedText from '@components/formatted_text';
+import NavigationButton from '@components/navigation_button';
 import {useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
 import {usePreventDoubleTap} from '@hooks/utils';
-import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
-import {typography} from '@utils/typography';
+import {changeOpacity} from '@utils/theme';
 
 type Props = {
     isFollowing: boolean;
@@ -19,51 +18,26 @@ type Props = {
     threadId: string;
 };
 
-const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
-    return {
-        container: {
-            borderColor: theme.sidebarHeaderTextColor,
-            borderWidth: StyleSheet.hairlineWidth,
-            borderRadius: 4,
-            paddingVertical: 4.5,
-            paddingHorizontal: 10,
-            opacity: 0.72,
-            ...Platform.select({
-                android: {
-                    marginRight: 12,
-                },
-                ios: {
-                    right: -4,
-                },
-            }),
-        },
-        containerActive: {
-            backgroundColor: changeOpacity(theme.sidebarHeaderTextColor, 0.24),
-            borderColor: 'transparent',
-            opacity: 1,
-        },
-        text: {
-            color: theme.sidebarHeaderTextColor,
-            ...typography('Heading', 75),
-        },
-    };
+const styles = StyleSheet.create({
+    container: {
+        marginRight: 8,
+    },
 });
 
 const messages = defineMessages({
     follow: {
-        id: 'threads.follow',
-        defaultMessage: 'Follow',
+        id: 'threads.followThread',
+        defaultMessage: 'Follow Thread',
     },
-    following: {
-        id: 'threads.following',
-        defaultMessage: 'Following',
+    unfollow: {
+        id: 'threads.unfollowThread',
+        defaultMessage: 'Unfollow Thread',
     },
 });
 
 function ThreadFollow({isFollowing, teamId, threadId}: Props) {
+    const intl = useIntl();
     const theme = useTheme();
-    const styles = getStyleSheet(theme);
-
     const serverUrl = useServerUrl();
 
     const onPress = usePreventDoubleTap(useCallback(() => {
@@ -74,27 +48,17 @@ function ThreadFollow({isFollowing, teamId, threadId}: Props) {
         return null;
     }
 
-    const containerStyle: StyleProp<ViewStyle> = [styles.container];
-    let followTextProps = messages.follow;
-    if (isFollowing) {
-        containerStyle.push(styles.containerActive);
-        followTextProps = messages.following;
-    }
-
-    const followThreadButtonTestId = isFollowing ? 'thread.following_thread.button' : 'thread.follow_thread.button';
-
     return (
-        <TouchableOpacity
-            onPress={onPress}
-            testID={followThreadButtonTestId}
-        >
-            <View style={containerStyle}>
-                <FormattedText
-                    {...followTextProps}
-                    style={styles.text}
-                />
-            </View>
-        </TouchableOpacity>
+        <View style={styles.container}>
+            <NavigationButton
+                accessibilityLabel={intl.formatMessage(isFollowing ? messages.unfollow : messages.follow)}
+                color={isFollowing ? theme.buttonBg : changeOpacity(theme.centerChannelColor, 0.72)}
+                iconName={isFollowing ? 'message-check' : 'message-plus-outline'}
+                iconSize={24}
+                onPress={onPress}
+                testID={isFollowing ? 'thread.following_thread.button' : 'thread.follow_thread.button'}
+            />
+        </View>
     );
 }
 

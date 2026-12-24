@@ -59,7 +59,6 @@ const ThreadContent = ({
                         {includeChannelBanner &&
                         <ChannelBanner
                             channelId={rootPost.channelId}
-                            isTopItem={true}
                             skipHeaderOffset={true}
                         />
                         }

@@ -47,13 +47,13 @@ const CodeScreen = ({code, language, textStyle}: CodeScreenProps) => {
                 <NavigationButton
                     iconName='content-copy'
                     iconSize={24}
-                    color={theme.sidebarHeaderTextColor}
+                    color={theme.centerChannelColor}
                     onPress={copyToClipboard}
                     testID='copy-code'
                 />
             ),
         });
-    }, [copyToClipboard, navigation, theme.sidebarHeaderTextColor]);
+    }, [copyToClipboard, navigation, theme.centerChannelColor]);
 
     return (
         <View style={styles.flex}>

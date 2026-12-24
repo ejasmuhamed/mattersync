@@ -554,7 +554,7 @@ const PostList = ({
         <>
             {isBubbleLocation(location) &&
             <ChatWallpaper
-                isRounded={location !== Screens.CHANNEL}
+                isRounded={location === Screens.PERMALINK}
                 theme={theme}
             />
             }

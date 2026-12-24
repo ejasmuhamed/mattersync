@@ -52,10 +52,10 @@ const AgentChatHeader = ({title, subtitle, showSubtitleCompanion, onHistoryPress
             <CompassIcon
                 name='chevron-down'
                 size={12}
-                color={changeOpacity(theme.sidebarText, 0.72)}
+                color={changeOpacity(theme.centerChannelColor, 0.72)}
             />
         );
-    }, [showSubtitleCompanion, theme.sidebarText]);
+    }, [showSubtitleCompanion, theme.centerChannelColor]);
 
     const rightButtons = useMemo<NavigationButtonProps[]>(() => [{
         id: 'history',

@@ -5,10 +5,11 @@ import React, {forwardRef} from 'react';
 import Animated, {useAnimatedStyle, useDerivedValue, type SharedValue} from 'react-native-reanimated';
 
 import {SEARCH_INPUT_HEIGHT, SEARCH_INPUT_MARGIN} from '@constants/view';
-import {useTheme} from '@context/theme';
+import {CustomThemeProvider, useTheme} from '@context/theme';
 import useHeaderHeight, {MAX_OVERSCROLL} from '@hooks/header';
 import {clamp} from '@utils/gallery';
 import {makeStyleSheetFromTheme} from '@utils/theme';
+import {getHomeTheme} from '@utils/theme/home';
 
 import Header from './header';
 import NavigationHeaderLargeTitle from './large';
@@ -68,7 +69,7 @@ const NavigationHeader = forwardRef<SearchRef, Props>(({
     hideHeader,
     ...searchProps
 }: Props, ref) => {
-    const theme = useTheme();
+    const theme = getHomeTheme(useTheme());
     const styles = getStyleSheet(theme);
 
     const {largeHeight, defaultHeight, headerOffset} = useHeaderHeight();
@@ -96,45 +97,47 @@ const NavigationHeader = forwardRef<SearchRef, Props>(({
     }, [lockValue, headerOffset]);
 
     return (
-        <Animated.View style={[styles.container, containerHeight]}>
-            <Header
-                defaultHeight={defaultHeight}
-                hasSearch={hasSearch}
-                isLargeTitle={isLargeTitle}
-                heightOffset={lockValue || headerOffset}
-                leftComponent={leftComponent}
-                onBackPress={onBackPress}
-                onTitlePress={onTitlePress}
-                rightButtons={rightButtons}
-                scrollValue={scrollValue}
-                showBackButton={showBackButton}
-                subtitle={subtitle}
-                subtitleCompanion={subtitleCompanion}
-                subtitleComponent={subtitleComponent}
-                theme={theme}
-                title={title}
-                titleCompanion={titleCompanion}
-            />
-            {isLargeTitle &&
-                <NavigationHeaderLargeTitle
-                    heightOffset={lockValue || headerOffset}
+        <CustomThemeProvider theme={theme}>
+            <Animated.View style={[styles.container, containerHeight]}>
+                <Header
+                    defaultHeight={defaultHeight}
                     hasSearch={hasSearch}
+                    isLargeTitle={isLargeTitle}
+                    heightOffset={lockValue || headerOffset}
+                    leftComponent={leftComponent}
+                    onBackPress={onBackPress}
+                    onTitlePress={onTitlePress}
+                    rightButtons={rightButtons}
+                    scrollValue={scrollValue}
+                    showBackButton={showBackButton}
                     subtitle={subtitle}
+                    subtitleCompanion={subtitleCompanion}
+                    subtitleComponent={subtitleComponent}
                     theme={theme}
                     title={title}
-                    translateY={translateY}
+                    titleCompanion={titleCompanion}
                 />
-            }
-            {hasSearch &&
-                <NavigationSearch
-                    {...searchProps}
-                    hideHeader={hideHeader}
-                    theme={theme}
-                    topStyle={searchTopStyle}
-                    ref={ref}
-                />
-            }
-        </Animated.View>
+                {isLargeTitle &&
+                    <NavigationHeaderLargeTitle
+                        heightOffset={lockValue || headerOffset}
+                        hasSearch={hasSearch}
+                        subtitle={subtitle}
+                        theme={theme}
+                        title={title}
+                        translateY={translateY}
+                    />
+                }
+                {hasSearch &&
+                    <NavigationSearch
+                        {...searchProps}
+                        hideHeader={hideHeader}
+                        theme={theme}
+                        topStyle={searchTopStyle}
+                        ref={ref}
+                    />
+                }
+            </Animated.View>
+        </CustomThemeProvider>
     );
 });
 

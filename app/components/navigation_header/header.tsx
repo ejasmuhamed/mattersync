@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import React, {useMemo} from 'react';
-import {Platform, Pressable, Text, View} from 'react-native';
+import {Platform, Pressable, StyleSheet, Text, View} from 'react-native';
 import Animated, {useAnimatedStyle, withTiming, type SharedValue} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
@@ -10,8 +10,10 @@ import CompassIcon from '@components/compass_icon';
 import NavigationButton, {type NavigationButtonProps} from '@components/navigation_button';
 import TouchableWithFeedback from '@components/touchable_with_feedback';
 import ViewConstants from '@constants/view';
+import {CustomThemeProvider} from '@context/theme';
 import {useIsTablet} from '@hooks/device';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
+import {getHomeTheme} from '@utils/theme/home';
 import {typography} from '@utils/typography';
 
 type Props = {
@@ -50,6 +52,10 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         justifyContent: 'flex-start',
         paddingHorizontal: 16,
         zIndex: 10,
+    },
+    divider: {
+        borderBottomColor: changeOpacity(theme.centerChannelColor, 0.12),
+        borderBottomWidth: StyleSheet.hairlineWidth,
     },
     pressed: {
         opacity: 0.72,
@@ -144,11 +150,13 @@ const Header = ({
     subtitle,
     subtitleCompanion,
     subtitleComponent,
-    theme,
+    theme: baseTheme,
     title,
     titleCompanion,
     titleTestID = 'navigation.header.title',
 }: Props) => {
+    // Same surface as the chats, instead of the theme's sidebar color.
+    const theme = getHomeTheme(baseTheme);
     const styles = getStyleSheet(theme);
     const insets = useSafeAreaInsets();
     const isTablet = useIsTablet();
@@ -179,7 +187,7 @@ const Header = ({
     }), [defaultHeight, isTablet, insets.top]);
 
     const containerStyle = useMemo(() => (
-        [styles.container, containerAnimatedStyle]), [styles, containerAnimatedStyle]);
+        [styles.container, !isLargeTitle && styles.divider, containerAnimatedStyle]), [styles, containerAnimatedStyle, isLargeTitle]);
 
     const additionalTitleStyle = useMemo(() => {
         return {
@@ -192,97 +200,99 @@ const Header = ({
     }, [leftComponent, showBackButton, rightButtons, rightComponent]);
 
     return (
-        <Animated.View style={containerStyle}>
-            {showBackButton &&
-            <Animated.View style={styles.leftContainer}>
-                <TouchableWithFeedback
-                    borderlessRipple={true}
-                    onPress={onBackPress}
-                    rippleRadius={20}
-                    type={Platform.select({android: 'native', default: 'opacity'})}
-                    testID='navigation.header.back'
-                    hitSlop={hitSlop}
-                >
-                    <Animated.View style={styles.leftAction}>
-                        <CompassIcon
-                            size={24}
-                            name={Platform.select({android: 'arrow-left', ios: 'arrow-back-ios'})!}
-                            color={theme.sidebarHeaderTextColor}
+        <CustomThemeProvider theme={theme}>
+            <Animated.View style={containerStyle}>
+                {showBackButton &&
+                <Animated.View style={styles.leftContainer}>
+                    <TouchableWithFeedback
+                        borderlessRipple={true}
+                        onPress={onBackPress}
+                        rippleRadius={20}
+                        type={Platform.select({android: 'native', default: 'opacity'})}
+                        testID='navigation.header.back'
+                        hitSlop={hitSlop}
+                    >
+                        <Animated.View style={styles.leftAction}>
+                            <CompassIcon
+                                size={24}
+                                name={Platform.select({android: 'arrow-left', ios: 'arrow-back-ios'})!}
+                                color={theme.sidebarHeaderTextColor}
+                            />
+                            {leftComponent}
+                        </Animated.View>
+                    </TouchableWithFeedback>
+                </Animated.View>
+                }
+                <Animated.View style={[styles.titleContainer, additionalTitleStyle]}>
+                    <TouchableWithFeedback
+                        disabled={!onTitlePress}
+                        onPress={onTitlePress}
+                        type='opacity'
+                    >
+                        <View style={styles.centered}>
+                            {!hasSearch &&
+                            <View style={styles.titleRow}>
+                                <Animated.Text
+                                    ellipsizeMode='tail'
+                                    numberOfLines={1}
+                                    style={[styles.title, opacity]}
+                                    testID={titleTestID}
+                                >
+                                    {title}
+                                </Animated.Text>
+                                {titleCompanion}
+                            </View>
+                            }
+                            {!isLargeTitle && !subtitleComponent && Boolean(subtitle || subtitleCompanion) &&
+                            <View style={styles.subtitleContainer}>
+                                <Text
+                                    ellipsizeMode='tail'
+                                    numberOfLines={1}
+                                    style={styles.subtitle}
+                                    testID='navigation.header.subtitle'
+                                >
+                                    {subtitle}
+                                </Text>
+                                {subtitleCompanion}
+                            </View>
+                            }
+                        </View>
+                    </TouchableWithFeedback>
+                    {/* Outside the title button so screen readers can reach the buttons inside it, but still opens the same screen when tapped. */}
+                    {!isLargeTitle && Boolean(subtitleComponent) &&
+                    <Pressable
+                        accessible={false}
+                        disabled={!onTitlePress}
+                        onPress={onTitlePress}
+                        style={({pressed}) => [styles.subtitleContainer, pressed && styles.pressed]}
+                        testID='navigation.header.subtitle_component'
+                    >
+                        {subtitleComponent}
+                    </Pressable>
+                    }
+                </Animated.View>
+                <Animated.View style={styles.rightContainer}>
+                    {rightComponent}
+                    {Boolean(rightButtons?.length) &&
+                    rightButtons?.map((r) => (
+                        <NavigationButton
+                            id={r.id}
+                            key={r.id}
+                            accessibilityLabel={r.accessibilityLabel}
+                            borderless={r.borderless}
+                            disabled={r.disabled}
+                            iconName={r.iconName}
+                            isLoading={r.isLoading}
+                            count={r.count}
+                            onPress={r.onPress}
+                            rippleRadius={r.rippleRadius}
+                            testID={r.testID}
                         />
-                        {leftComponent}
-                    </Animated.View>
-                </TouchableWithFeedback>
+                    ))
+                    }
+                </Animated.View>
             </Animated.View>
-            }
-            <Animated.View style={[styles.titleContainer, additionalTitleStyle]}>
-                <TouchableWithFeedback
-                    disabled={!onTitlePress}
-                    onPress={onTitlePress}
-                    type='opacity'
-                >
-                    <View style={styles.centered}>
-                        {!hasSearch &&
-                        <View style={styles.titleRow}>
-                            <Animated.Text
-                                ellipsizeMode='tail'
-                                numberOfLines={1}
-                                style={[styles.title, opacity]}
-                                testID={titleTestID}
-                            >
-                                {title}
-                            </Animated.Text>
-                            {titleCompanion}
-                        </View>
-                        }
-                        {!isLargeTitle && !subtitleComponent && Boolean(subtitle || subtitleCompanion) &&
-                        <View style={styles.subtitleContainer}>
-                            <Text
-                                ellipsizeMode='tail'
-                                numberOfLines={1}
-                                style={styles.subtitle}
-                                testID='navigation.header.subtitle'
-                            >
-                                {subtitle}
-                            </Text>
-                            {subtitleCompanion}
-                        </View>
-                        }
-                    </View>
-                </TouchableWithFeedback>
-                {/* Outside the title button so screen readers can reach the buttons inside it, but still opens the same screen when tapped. */}
-                {!isLargeTitle && Boolean(subtitleComponent) &&
-                <Pressable
-                    accessible={false}
-                    disabled={!onTitlePress}
-                    onPress={onTitlePress}
-                    style={({pressed}) => [styles.subtitleContainer, pressed && styles.pressed]}
-                    testID='navigation.header.subtitle_component'
-                >
-                    {subtitleComponent}
-                </Pressable>
-                }
-            </Animated.View>
-            <Animated.View style={styles.rightContainer}>
-                {rightComponent}
-                {Boolean(rightButtons?.length) &&
-                rightButtons?.map((r) => (
-                    <NavigationButton
-                        id={r.id}
-                        key={r.id}
-                        accessibilityLabel={r.accessibilityLabel}
-                        borderless={r.borderless}
-                        disabled={r.disabled}
-                        iconName={r.iconName}
-                        isLoading={r.isLoading}
-                        count={r.count}
-                        onPress={r.onPress}
-                        rippleRadius={r.rippleRadius}
-                        testID={r.testID}
-                    />
-                ))
-                }
-            </Animated.View>
-        </Animated.View>
+        </CustomThemeProvider>
     );
 };
 
