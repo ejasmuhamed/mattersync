@@ -11,7 +11,6 @@ import ChannelInfoAttributes from './channel_info_attributes';
 import FileQuickAction from './file_quick_action';
 import GlobalClassificationBanner from './global_classification_banner';
 import ImageQuickAction from './image_quick_action';
-import InputQuickAction from './input_quick_action';
 import NavigationHeader from './navigation_header';
 import PlusMenu from './plus_menu';
 import Post from './post';
@@ -34,7 +33,6 @@ export {
     FileQuickAction,
     GlobalClassificationBanner,
     ImageQuickAction,
-    InputQuickAction,
     NavigationHeader,
     PlusMenu,
     Post,

@@ -4,7 +4,7 @@
 import React, {useCallback, useMemo, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {type LayoutChangeEvent, Platform, ScrollView, StyleSheet} from 'react-native';
-import {useAnimatedReaction} from 'react-native-reanimated';
+import Animated, {useAnimatedReaction, useAnimatedStyle} from 'react-native-reanimated';
 import {type Edge, SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {scheduleOnRN} from 'react-native-worklets';
 
@@ -39,13 +39,11 @@ export type Props = {
     channelName?: string;
     rootId?: string;
     currentUserId: string;
-    canShowPostPriority?: boolean;
     location?: AvailableScreens;
 
     // Post Props
     postPriority: PostPriority;
     postBoRConfig?: PostBoRConfig;
-    updatePostPriority: (postPriority: PostPriority) => void;
     updatePostBoRStatus: (config: PostBoRConfig) => void;
     persistentNotificationInterval: number;
     persistentNotificationMaxRecipients: number;
@@ -70,6 +68,8 @@ export type Props = {
     scheduledPostsEnabled: boolean;
 }
 
+const KEYBOARD_GAP = 6;
+
 const SAFE_AREA_VIEW_EDGES: Edge[] = ['left', 'right'];
 
 const getStyleSheet = makeStyleSheetFromTheme((theme) => {
@@ -80,7 +80,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
         },
         inputContentContainer: {
             alignItems: 'stretch',
-            paddingBottom: 6,
+            paddingBottom: KEYBOARD_GAP,
             paddingHorizontal: 8,
             paddingTop: 12,
         },
@@ -104,7 +104,6 @@ function DraftInput({
     channelType,
     channelName,
     currentUserId,
-    canShowPostPriority,
     files,
     maxMessageLength,
     rootId = '',
@@ -118,7 +117,6 @@ function DraftInput({
     cursorPosition,
     updatePostInputTop,
     postPriority,
-    updatePostPriority,
     updatePostBoRStatus,
     persistentNotificationInterval,
     persistentNotificationMaxRecipients,
@@ -214,8 +212,13 @@ function DraftInput({
     const isKeyboardAreaOpen = isInputFocused || showInputAccessoryView;
     const showExtras = isKeyboardAreaOpen || value.length > 0 || files.length > 0;
 
-    // Above a home indicator there is already free space, so the row can sit lower until the keyboard opens.
-    const isLowered = bottom > 0 && !isKeyboardAreaOpen;
+    // Above a home indicator there is already free space, so the row sits lower and moves up as the keyboard
+    // or emoji picker rises. Moved rather than padded, so that the message box never changes height.
+    const isLowered = bottom > 0;
+    const rowStyle = useAnimatedStyle(() => {
+        const keyboardHeight = Math.max(stateContext.postInputTranslateY.value, 0);
+        return {transform: [{translateY: isLowered ? -Math.min(keyboardHeight, KEYBOARD_GAP) : 0}]};
+    }, [isLowered, stateContext.postInputTranslateY]);
 
     useAnimatedReaction(
         () => stateContext.postInputTranslateY.value,
@@ -251,67 +254,66 @@ function DraftInput({
                     overScrollMode={'never'}
                     disableScrollViewPanResponder={true}
                 >
-                    <QuickActions
-                        key={`${serverUrl}:${channelId}:${rootId}`}
-                        testID={quickActionsTestID}
-                        channelId={channelId}
-                        fileCount={files.length}
-                        addFiles={addFiles}
-                        sendVoiceMessage={sendVoiceMessage}
-                        updateValue={updateValue}
-                        value={value}
-                        postPriority={postPriority}
-                        updatePostPriority={updatePostPriority}
-                        canShowPostPriority={canShowPostPriority}
-                        postBoRConfig={postBoRConfig}
-                        updatePostBoRStatus={updatePostBoRStatus}
-                        focus={focus}
-                        location={location}
-                        composer={{
-                            canSend: !sendActionDisabled,
-                            showExtras,
-                            inputHeader: (
-                                <>
-                                    <Header
-                                        noMentionsError={noMentionsError}
-                                        postPriority={postPriority}
-                                        postBoRConfig={postBoRConfig}
-                                    />
-                                    <Uploads
-                                        currentUserId={currentUserId}
-                                        files={files}
-                                        uploadFileError={uploadFileError}
+                    <Animated.View style={rowStyle}>
+                        <QuickActions
+                            key={`${serverUrl}:${channelId}:${rootId}`}
+                            testID={quickActionsTestID}
+                            channelId={channelId}
+                            fileCount={files.length}
+                            addFiles={addFiles}
+                            sendVoiceMessage={sendVoiceMessage}
+                            updateValue={updateValue}
+                            value={value}
+                            postBoRConfig={postBoRConfig}
+                            updatePostBoRStatus={updatePostBoRStatus}
+                            focus={focus}
+                            location={location}
+                            composer={{
+                                canSend: !sendActionDisabled,
+                                showExtras,
+                                inputHeader: (
+                                    <>
+                                        <Header
+                                            noMentionsError={noMentionsError}
+                                            postPriority={postPriority}
+                                            postBoRConfig={postBoRConfig}
+                                        />
+                                        <Uploads
+                                            currentUserId={currentUserId}
+                                            files={files}
+                                            uploadFileError={uploadFileError}
+                                            channelId={channelId}
+                                            rootId={rootId}
+                                        />
+                                    </>
+                                ),
+                                input: (
+                                    <PostInput
+                                        testID={postInputTestID}
                                         channelId={channelId}
+                                        maxMessageLength={maxMessageLength}
                                         rootId={rootId}
+                                        cursorPosition={cursorPosition}
+                                        updateCursorPosition={updateCursorPosition}
+                                        updateValue={updateValue}
+                                        value={value}
+                                        addFiles={addFiles}
+                                        sendMessage={handleSendMessage}
+                                        setIsFocused={handleFocusChange}
                                     />
-                                </>
-                            ),
-                            input: (
-                                <PostInput
-                                    testID={postInputTestID}
-                                    channelId={channelId}
-                                    maxMessageLength={maxMessageLength}
-                                    rootId={rootId}
-                                    cursorPosition={cursorPosition}
-                                    updateCursorPosition={updateCursorPosition}
-                                    updateValue={updateValue}
-                                    value={value}
-                                    addFiles={addFiles}
-                                    sendMessage={handleSendMessage}
-                                    setIsFocused={handleFocusChange}
-                                />
-                            ),
-                            sendAction: (
-                                <SendAction
-                                    testID={sendActionTestID}
-                                    disabled={sendActionDisabled}
-                                    sendMessage={handleSendMessage}
-                                    showScheduledPostOptions={handleShowScheduledPostOptions}
-                                    scheduledPostEnabled={scheduledPostsEnabled}
-                                />
-                            ),
-                        }}
-                    />
+                                ),
+                                sendAction: (
+                                    <SendAction
+                                        testID={sendActionTestID}
+                                        disabled={sendActionDisabled}
+                                        sendMessage={handleSendMessage}
+                                        showScheduledPostOptions={handleShowScheduledPostOptions}
+                                        scheduledPostEnabled={scheduledPostsEnabled}
+                                    />
+                                ),
+                            }}
+                        />
+                    </Animated.View>
                 </ScrollView>
             </SafeAreaView>
         </>

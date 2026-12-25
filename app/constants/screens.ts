@@ -56,7 +56,6 @@ const PDF_VIEWER = 'pdf_viewer';
 const PERMALINK = 'permalink';
 const PINNED_MESSAGES = 'pinned_messages';
 const POST_OPTIONS = 'post_options';
-const POST_PRIORITY_PICKER = 'post_priority_picker';
 const REACTIONS = 'reactions';
 const REPORT_PROBLEM = 'report_problem';
 const RESCHEDULE_DRAFT = 'reschedule_draft';
@@ -143,7 +142,6 @@ export default {
     PERMALINK,
     PINNED_MESSAGES,
     POST_OPTIONS,
-    POST_PRIORITY_PICKER,
     REACTIONS,
     REPORT_PROBLEM,
     RESCHEDULE_DRAFT,
@@ -211,7 +209,6 @@ export const SCREENS_AS_BOTTOM_SHEET = new Set<string>([
     GALLERY,
     GENERIC_BOTTOM_SHEET,
     POST_OPTIONS,
-    POST_PRIORITY_PICKER,
     REACTIONS,
     SCHEDULED_POST_OPTIONS,
     TERMS_OF_SERVICE,

@@ -121,8 +121,8 @@ describe('Messaging - Message Draft', () => {
 
         await ChannelScreen.openPostPriorityPicker();
         await ChannelScreen.clickPostPriorityImportantMessage();
+        await ChannelScreen.openPostPriorityPicker();
         await ChannelScreen.toggleRequestAckPostpriority();
-        await ChannelScreen.applyPostPrioritySettings();
         await verifyDraftonChannelList('1');
         await ChannelListScreen.draftsButton.tap();
         await expect(DraftScreen.requestACKIcon).toBeVisible();
@@ -139,8 +139,8 @@ describe('Messaging - Message Draft', () => {
 
         await ChannelScreen.openPostPriorityPicker();
         await ChannelScreen.clickPostPriorityUrgentMessage();
+        await ChannelScreen.openPostPriorityPicker();
         await ChannelScreen.togglePersistentNotificationPostpriority();
-        await ChannelScreen.applyPostPrioritySettings();
         await verifyDraftonChannelList('1');
         await ChannelListScreen.draftsButton.tap();
         await expect(DraftScreen.persistentNotificationIcon).toBeVisible();

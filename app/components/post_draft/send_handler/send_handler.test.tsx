@@ -129,7 +129,6 @@ describe('components/post_draft/send_handler/SendHandler', () => {
         const wrapper = renderWithEverything(
             <SendHandler
                 {...baseProps}
-                canShowPostPriority={true}
             />, {database},
         );
 

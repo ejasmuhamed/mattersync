@@ -2,6 +2,7 @@
 // See LICENSE.txt for license information.
 
 import React, {useCallback} from 'react';
+import {StyleSheet} from 'react-native';
 
 import CompassIcon from '@components/compass_icon';
 import PressableOpacity from '@components/pressable_opacity';
@@ -9,7 +10,13 @@ import {ICON_SIZE} from '@constants/post_draft';
 import {useTheme} from '@context/theme';
 import {changeOpacity} from '@utils/theme';
 
-import {style} from '../post_priority_action';
+const style = StyleSheet.create({
+    icon: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 10,
+    },
+});
 
 type Props = {
     testId?: string;

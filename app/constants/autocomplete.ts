@@ -23,6 +23,9 @@ export const MENTIONS_REGEX = /(?:\B|\b_+)@([\p{L}0-9.\-_]+)(?<![.])/gui;
 
 export const SPECIAL_MENTIONS_REGEX = /(?:\B|\b_+)@(channel|all|here)(?!(\.|-|_)*[^\W_])/gi;
 
+/** An exclamation mark that starts a word, so not the one that ends a sentence. */
+export const PRIORITY_REGEX = /(^|\s)!([^\s!]*)$/;
+
 export const MAX_LIST_HEIGHT = 230;
 export const MAX_LIST_TABLET_DIFF = 90;
 
@@ -38,5 +41,6 @@ export default {
     DATE_MENTION_SEARCH_REGEX,
     MAX_LIST_HEIGHT,
     MENTIONS_REGEX,
+    PRIORITY_REGEX,
     SPECIAL_MENTIONS_REGEX,
 };

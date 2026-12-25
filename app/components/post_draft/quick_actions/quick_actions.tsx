@@ -13,7 +13,6 @@ import AttachmentAction from './attachment_quick_action';
 import ChatComposer from './chat_composer';
 import EmojiAction from './emoji_quick_action';
 import InputAction from './input_quick_action';
-import PostPriorityAction from './post_priority_action';
 import VoiceMessageAction from './voice_message_action';
 
 import type {AvailableScreens} from '@typings/screens/navigation';
@@ -33,10 +32,7 @@ type Props = {
     canUploadFiles: boolean;
     fileCount: number;
     isAgentsEnabled: boolean;
-    isPostPriorityEnabled: boolean;
     isBoREnabled: boolean;
-    canShowPostPriority?: boolean;
-    canShowSlashCommands?: boolean;
     canShowEmojiPicker?: boolean;
     maxFileCount: number;
     showAttachLogs?: boolean;
@@ -47,13 +43,11 @@ type Props = {
     updateValue: (value: string) => void;
     addFiles: (file: FileInfo[]) => void;
     sendVoiceMessage?: (files: FileInfo[]) => void;
-    postPriority: PostPriority;
-    updatePostPriority: (postPriority: PostPriority) => void;
     postBoRConfig?: PostBoRConfig;
     updatePostBoRStatus?: (config: PostBoRConfig) => void;
     focus: () => void;
 
-    /** Lays the actions out around the message input. Without it (e.g. when editing a post) they render as a plain toolbar. */
+    /** Lays the actions out around the message input, leaving out those that are typed (@, / and !). When not given (e.g. when editing a post) they render as a plain toolbar. */
     composer?: ComposerSlots;
 }
 
@@ -82,18 +76,13 @@ export default function QuickActions({
     value,
     fileCount,
     isAgentsEnabled,
-    isPostPriorityEnabled,
     isBoREnabled,
-    canShowSlashCommands = true,
-    canShowPostPriority,
     canShowEmojiPicker = true,
     maxFileCount,
     showAttachLogs,
     updateValue,
     addFiles,
     sendVoiceMessage,
-    postPriority,
-    updatePostPriority,
     focus,
     updatePostBoRStatus,
     postBoRConfig,
@@ -102,15 +91,12 @@ export default function QuickActions({
 }: Props) {
     const currentCall = useCurrentCall();
     const atDisabled = value.endsWith('@');
-    const slashDisabled = value.length > 0;
     const showBoRAction = isBoREnabled && updatePostBoRStatus && location === Screens.CHANNEL;
 
     const atInputActionTestID = `${testID}.at_input_action`;
-    const slashInputActionTestID = `${testID}.slash_input_action`;
     const emojiActionTestID = `${testID}.emoji_action`;
     const attachmentActionTestID = `${testID}.attachment_action`;
     const aiRewriteActionTestID = `${testID}.ai_rewrite_action`;
-    const postPriorityActionTestID = `${testID}.post_priority_action`;
     const borPriorityActionTestID = `${testID}.bor_action`;
 
     const uploadProps = {
@@ -150,44 +136,24 @@ export default function QuickActions({
             focus={focus}
         />
     );
-    const slashAction = canShowSlashCommands && (
-        <InputAction
-            testID={slashInputActionTestID}
-            disabled={slashDisabled}
-            inputType='slash'
-            updateValue={updateValue}
-            focus={focus}
-        />
-    );
     const emojiAction = canShowEmojiPicker && (
         <EmojiAction
             testID={emojiActionTestID}
         />
     );
-    const messageActions = (
-        <>
-            {isAgentsEnabled && (
-                <AIRewriteAction
-                    testID={aiRewriteActionTestID}
-                    value={value}
-                    updateValue={updateValue}
-                />
-            )}
-            {isPostPriorityEnabled && canShowPostPriority && (
-                <PostPriorityAction
-                    testID={postPriorityActionTestID}
-                    postPriority={postPriority}
-                    updatePostPriority={updatePostPriority}
-                />
-            )}
-            {showBoRAction &&
-                <BoRQuickAction
-                    testId={borPriorityActionTestID}
-                    postBoRConfig={postBoRConfig}
-                    updatePostBoRStatus={updatePostBoRStatus}
-                />
-            }
-        </>
+    const aiRewriteAction = isAgentsEnabled && (
+        <AIRewriteAction
+            testID={aiRewriteActionTestID}
+            value={value}
+            updateValue={updateValue}
+        />
+    );
+    const borAction = showBoRAction && (
+        <BoRQuickAction
+            testId={borPriorityActionTestID}
+            postBoRConfig={postBoRConfig}
+            updatePostBoRStatus={updatePostBoRStatus}
+        />
     );
 
     if (composer) {
@@ -203,13 +169,12 @@ export default function QuickActions({
                 emojiAction={emojiAction}
                 voiceAction={voiceAction}
                 sendAction={composer.sendAction}
-                extraActions={
+                extraActions={(aiRewriteAction || borAction) && (
                     <>
-                        {atAction}
-                        {slashAction}
-                        {messageActions}
+                        {aiRewriteAction}
+                        {borAction}
                     </>
-                }
+                )}
                 showSend={composer.canSend || !isEmpty || !canRecord}
                 showExtras={composer.showExtras}
             />
@@ -228,9 +193,9 @@ export default function QuickActions({
             {attachmentAction}
             {voiceAction}
             {atAction}
-            {slashAction}
             {emojiAction}
-            {messageActions}
+            {aiRewriteAction}
+            {borAction}
         </ScrollView>
     );
 }

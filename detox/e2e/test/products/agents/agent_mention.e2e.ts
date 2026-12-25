@@ -168,12 +168,8 @@ describe('Autocomplete - Agent Mention', () => {
     });
 
     it('should display regular bot in at-mention autocomplete', async () => {
-        // # Tap @ quick action to activate at-mention autocomplete.
-        // typeText('@') on an unfocused input does not fire onSelectionChange on
-        // Android API 35, leaving cursorPosition=0 so matchTerm=null and
-        // autocomplete never appears. The quick action directly sets cursorPosition
-        // in React state, bypassing onSelectionChange.
-        await ChannelScreen.atInputQuickAction.tap();
+        // # Type @ to activate at-mention autocomplete.
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed
@@ -190,8 +186,8 @@ describe('Autocomplete - Agent Mention', () => {
     });
 
     it('should not display AGENT tag for regular bot in at-mention autocomplete', async () => {
-        // # Tap @ quick action to activate at-mention autocomplete
-        await ChannelScreen.atInputQuickAction.tap();
+        // # Type @ to activate at-mention autocomplete
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed
@@ -210,8 +206,8 @@ describe('Autocomplete - Agent Mention', () => {
     });
 
     it('should be able to select regular bot from at-mention autocomplete', async () => {
-        // # Tap @ quick action to activate at-mention autocomplete
-        await ChannelScreen.atInputQuickAction.tap();
+        // # Type @ to activate at-mention autocomplete
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed
@@ -286,10 +282,10 @@ describe('Autocomplete - Agent Mention', () => {
                 return;
             }
 
-            // # Clear input and tap @ quick action to activate at-mention autocomplete
+            // # Clear input and type @ to activate at-mention autocomplete
             await ChannelScreen.postInput.clearText();
             await Autocomplete.toBeVisible(false);
-            await ChannelScreen.atInputQuickAction.tap();
+            await ChannelScreen.openAtMentionList();
             await Autocomplete.toBeVisible();
 
             // * Verify at-mention list is displayed
@@ -312,10 +308,10 @@ describe('Autocomplete - Agent Mention', () => {
                 return;
             }
 
-            // # Clear input and tap @ quick action to activate at-mention autocomplete
+            // # Clear input and type @ to activate at-mention autocomplete
             await ChannelScreen.postInput.clearText();
             await Autocomplete.toBeVisible(false);
-            await ChannelScreen.atInputQuickAction.tap();
+            await ChannelScreen.openAtMentionList();
             await Autocomplete.toBeVisible();
 
             // * Verify at-mention list is displayed
@@ -338,10 +334,10 @@ describe('Autocomplete - Agent Mention', () => {
                 return;
             }
 
-            // # Clear input and tap @ quick action to activate at-mention autocomplete
+            // # Clear input and type @ to activate at-mention autocomplete
             await ChannelScreen.postInput.clearText();
             await Autocomplete.toBeVisible(false);
-            await ChannelScreen.atInputQuickAction.tap();
+            await ChannelScreen.openAtMentionList();
             await Autocomplete.toBeVisible();
 
             // * Verify at-mention list is displayed
@@ -361,10 +357,10 @@ describe('Autocomplete - Agent Mention', () => {
                 return;
             }
 
-            // # Clear input and tap @ quick action to activate at-mention autocomplete
+            // # Clear input and type @ to activate at-mention autocomplete
             await ChannelScreen.postInput.clearText();
             await Autocomplete.toBeVisible(false);
-            await ChannelScreen.atInputQuickAction.tap();
+            await ChannelScreen.openAtMentionList();
             await Autocomplete.toBeVisible();
 
             // * Verify at-mention list is displayed

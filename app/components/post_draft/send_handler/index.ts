@@ -7,6 +7,7 @@ import {distinctUntilChanged, switchMap} from 'rxjs/operators';
 
 import {General, Permissions} from '@constants';
 import {DRAFT_TYPE_SCHEDULED, type DraftType} from '@constants/draft';
+import {INITIAL_PRIORITY} from '@constants/post';
 import {MAX_MESSAGE_LENGTH_FALLBACK} from '@constants/post_draft';
 import {observeChannel, observeChannelInfo} from '@queries/servers/channel';
 import {queryAllCustomEmojis} from '@queries/servers/custom_emoji';
@@ -16,7 +17,7 @@ import {observeFirstScheduledPost, queryScheduledPost} from '@queries/servers/sc
 import {observeConfigBooleanValue, observeConfigIntValue, observeCurrentUserId} from '@queries/servers/system';
 import {observeUser} from '@queries/servers/user';
 
-import SendHandler, {INITIAL_PRIORITY} from './send_handler';
+import SendHandler from './send_handler';
 
 import type {WithDatabaseArgs} from '@typings/database/database';
 

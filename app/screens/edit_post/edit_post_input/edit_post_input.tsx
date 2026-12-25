@@ -8,7 +8,6 @@ import {useIntl} from 'react-intl';
 import {type TextInputSelectionChangeEvent, View} from 'react-native';
 
 import QuickActions from '@components/post_draft/quick_actions/';
-import {INITIAL_PRIORITY} from '@components/post_draft/send_handler/send_handler';
 import Uploads from '@components/post_draft/uploads';
 import {useKeyboardState} from '@context/keyboard_state';
 import {useTheme} from '@context/theme';
@@ -141,10 +140,6 @@ const EditPostInput = ({
                         addFiles={addFiles}
                         updateValue={updateValue}
                         value={message}
-                        updatePostPriority={emptyFunction}
-                        canShowPostPriority={false}
-                        postPriority={INITIAL_PRIORITY}
-                        canShowSlashCommands={false}
                         canShowEmojiPicker={false}
                         focus={focus}
                     />

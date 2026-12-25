@@ -5,7 +5,6 @@ import {
     CameraQuickAction,
     FileQuickAction,
     ImageQuickAction,
-    InputQuickAction,
     NavigationHeader,
     PostDraft,
     PostList,
@@ -37,10 +36,6 @@ class ThreadScreen {
     scheduledPostTooltipCloseButtonAdminAccount = element(by.id(this.testID.scheduledPostTooltipCloseButtonAdminAccount));
 
     // convenience props
-    atInputQuickAction = InputQuickAction.getAtInputQuickAction(this.testID.threadScreenPrefix);
-    atInputQuickActionDisabled = InputQuickAction.getAtInputQuickActionDisabled(this.testID.threadScreenPrefix);
-    slashInputQuickAction = InputQuickAction.getSlashInputQuickAction(this.testID.threadScreenPrefix);
-    slashInputQuickActionDisabled = InputQuickAction.getSlashInputQuickActionDisabled(this.testID.threadScreenPrefix);
     fileQuickAction = FileQuickAction.getFileQuickAction(this.testID.threadScreenPrefix);
     fileQuickActionDisabled = FileQuickAction.getFileQuickActionDisabled(this.testID.threadScreenPrefix);
     imageQuickAction = ImageQuickAction.getImageQuickAction(this.testID.threadScreenPrefix);

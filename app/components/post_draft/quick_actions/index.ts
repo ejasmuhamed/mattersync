@@ -10,7 +10,7 @@ import {observeIsAgentsEnabled} from '@agents/queries/agents';
 import {Preferences} from '@constants';
 import {RenderPermissionAction} from '@constants/access_control';
 import {withServerUrl} from '@context/server';
-import {observeIsBoREnabled, observeIsPostPriorityEnabled} from '@queries/servers/post';
+import {observeIsBoREnabled} from '@queries/servers/post';
 import {queryPreferencesByCategoryAndName} from '@queries/servers/preference';
 import {observeRenderPermission} from '@queries/servers/render_permissions';
 import {observeCanUploadFiles} from '@queries/servers/security';
@@ -53,7 +53,6 @@ const enhanced = withObservables(['channelId'], ({database, channelId, serverUrl
     return {
         canUploadFiles,
         isAgentsEnabled: observeIsAgentsEnabled(serverUrl),
-        isPostPriorityEnabled: observeIsPostPriorityEnabled(database),
         isBoREnabled,
         maxFileCount,
         showAttachLogs: combineLatest([allowDownloadLogs, attachLogsEnabled]).pipe(

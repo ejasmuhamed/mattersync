@@ -87,8 +87,6 @@ describe('Channels - Channel Post List', () => {
         await expect(ChannelScreen.postList.getFlatList()).toExist();
         await expect(ChannelScreen.postDraft).toExist();
         await expect(ChannelScreen.postInput).toExist();
-        await expect(ChannelScreen.atInputQuickAction).toExist();
-        await expect(ChannelScreen.slashInputQuickAction).toExist();
 
         // # Tap on attachment action to open file attachment options
         const attachmentAction = element(by.id('channel.post_draft.quick_actions.attachment_action'));

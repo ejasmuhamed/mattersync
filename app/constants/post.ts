@@ -54,6 +54,12 @@ export enum PostPriorityType {
     IMPORTANT = 'important',
 }
 
+export const INITIAL_PRIORITY: PostPriority = {
+    priority: PostPriorityType.STANDARD,
+    requested_ack: false,
+    persistent_notifications: false,
+};
+
 export const POST_TIME_TO_FAIL = toMilliseconds({seconds: 10});
 
 export const BOR_POST_CLEANUP_MIN_RUN_INTERVAL = toMilliseconds({minutes: 15});

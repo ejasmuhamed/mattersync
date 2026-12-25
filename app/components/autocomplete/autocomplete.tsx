@@ -14,6 +14,7 @@ import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import AtMention from './at_mention/';
 import ChannelMention from './channel_mention/';
 import EmojiSuggestion from './emoji_suggestion/';
+import PrioritySuggestion from './priority_suggestion/';
 import SlashSuggestion from './slash_suggestion/';
 import AppSlashSuggestion from './slash_suggestion/app_slash_suggestion/';
 
@@ -68,6 +69,9 @@ type Props = {
     horizontalPadding?: number;
     portalName?: string;
     usePortal?: boolean;
+
+    /** Whether a priority can be chosen for the message being written. */
+    canSetPriority?: boolean;
 }
 
 type AutocompleteProviders = {
@@ -106,6 +110,7 @@ const Autocomplete = ({
     horizontalPadding = 8,
     usePortal = false,
     portalName = 'autocomplete',
+    canSetPriority = false,
 }: Props) => {
     const theme = useTheme();
     const isTablet = useIsTablet();
@@ -117,10 +122,11 @@ const Autocomplete = ({
     const [showingEmoji, setShowingEmoji] = useState(false);
     const [showingCommand, setShowingCommand] = useState(false);
     const [showingAppCommand, setShowingAppCommand] = useState(false);
+    const [showingPriority, setShowingPriority] = useState(false);
 
     // const [showingDate, setShowingDate] = useState(false);
 
-    const hasElements = showingChannelMention || showingEmoji || showingAtMention || showingCommand || showingAppCommand; // || showingDate;
+    const hasElements = showingChannelMention || showingEmoji || showingAtMention || showingCommand || showingAppCommand || showingPriority; // || showingDate;
     const appsTakeOver = showingAppCommand;
     const showCommands = !(showingChannelMention || showingEmoji || showingAtMention);
 
@@ -217,6 +223,18 @@ const Autocomplete = ({
                         channelId={channelId}
                         rootId={rootId}
                         isAppsEnabled={isAppsEnabled}
+                    />
+                )}
+                {canSetPriority && channelId && (
+                    <PrioritySuggestion
+                        cursorPosition={cursorPosition}
+                        listStyle={style.listStyle}
+                        updateValue={updateValue}
+                        onShowingChange={setShowingPriority}
+                        value={value || ''}
+                        nestedScrollEnabled={nestedScrollEnabled}
+                        channelId={channelId}
+                        rootId={rootId}
                     />
                 )}
                 {/* {(isSearch && enableDateSuggestion) &&

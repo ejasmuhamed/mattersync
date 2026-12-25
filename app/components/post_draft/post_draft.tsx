@@ -112,7 +112,6 @@ function PostDraft({
             cursorPosition={cursorPosition}
             files={files}
             rootId={rootId}
-            canShowPostPriority={canShowPostPriority}
             updateCursorPosition={setCursorPosition}
             updatePostInputTop={setPostInputTop}
             updateValue={setValue}
@@ -137,6 +136,7 @@ function PostDraft({
             serverUrl={serverUrl}
             usePortal={true}
             portalName={portalName}
+            canSetPriority={canShowPostPriority}
         />
     ) : null;
 

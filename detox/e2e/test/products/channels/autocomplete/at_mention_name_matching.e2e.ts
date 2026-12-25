@@ -65,7 +65,7 @@ describe('Autocomplete - At-Mention - Name Matching', () => {
     });
 
     it('MM-T3409_1 - should suggest user based on username', async () => {
-        await ChannelScreen.atInputQuickAction.tap();
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed
@@ -79,8 +79,8 @@ describe('Autocomplete - At-Mention - Name Matching', () => {
     });
 
     it('MM-T3409_2 - should suggest user based on nickname', async () => {
-        // # Tap the @ quick action button to activate at-mention autocomplete
-        await ChannelScreen.atInputQuickAction.tap();
+        // # Type @ to activate at-mention autocomplete
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed
@@ -94,8 +94,8 @@ describe('Autocomplete - At-Mention - Name Matching', () => {
     });
 
     it('MM-T3409_3 - should suggest user based on camel case first name', async () => {
-        // # Tap the @ quick action button to activate at-mention autocomplete
-        await ChannelScreen.atInputQuickAction.tap();
+        // # Type @ to activate at-mention autocomplete
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed
@@ -109,8 +109,8 @@ describe('Autocomplete - At-Mention - Name Matching', () => {
     });
 
     it('MM-T3409_4 - should suggest user based on camel case last name', async () => {
-        // # Tap the @ quick action button to activate at-mention autocomplete
-        await ChannelScreen.atInputQuickAction.tap();
+        // # Type @ to activate at-mention autocomplete
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed
@@ -124,8 +124,8 @@ describe('Autocomplete - At-Mention - Name Matching', () => {
     });
 
     it('MM-T3409_5 - should suggest user based on lower case first name', async () => {
-        // # Tap the @ quick action button to activate at-mention autocomplete
-        await ChannelScreen.atInputQuickAction.tap();
+        // # Type @ to activate at-mention autocomplete
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed
@@ -139,8 +139,8 @@ describe('Autocomplete - At-Mention - Name Matching', () => {
     });
 
     it('MM-T3409_6 - should suggest user based on lower case last name', async () => {
-        // # Tap the @ quick action button to activate at-mention autocomplete
-        await ChannelScreen.atInputQuickAction.tap();
+        // # Type @ to activate at-mention autocomplete
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed
@@ -154,8 +154,8 @@ describe('Autocomplete - At-Mention - Name Matching', () => {
     });
 
     it('MM-T3409_7 - should suggest user based on full name with space', async () => {
-        // # Tap the @ quick action button to activate at-mention autocomplete
-        await ChannelScreen.atInputQuickAction.tap();
+        // # Type @ to activate at-mention autocomplete
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed
@@ -169,8 +169,8 @@ describe('Autocomplete - At-Mention - Name Matching', () => {
     });
 
     it('MM-T3409_8 - should suggest user based on partial full name with space', async () => {
-        // # Tap the @ quick action button to activate at-mention autocomplete
-        await ChannelScreen.atInputQuickAction.tap();
+        // # Type @ to activate at-mention autocomplete
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed
@@ -184,8 +184,8 @@ describe('Autocomplete - At-Mention - Name Matching', () => {
     });
 
     it('MM-T3409_9 - should stop suggesting user after full name with trailing space', async () => {
-        // # Tap the @ quick action button to activate at-mention autocomplete
-        await ChannelScreen.atInputQuickAction.tap();
+        // # Type @ to activate at-mention autocomplete
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed
@@ -200,7 +200,7 @@ describe('Autocomplete - At-Mention - Name Matching', () => {
         // # Add trailing space. Clear and retype full string to ensure cursor
         // ends after the space. replaceText can leave cursor position stale on Android.
         await ChannelScreen.postInput.clearText();
-        await ChannelScreen.atInputQuickAction.tap();
+        await ChannelScreen.openAtMentionList();
         await ChannelScreen.postInput.typeText(`${testUser.first_name} ${testUser.last_name} `);
 
         // * Verify at-mention list disappears — the trailing space makes the matchTerm
@@ -208,8 +208,8 @@ describe('Autocomplete - At-Mention - Name Matching', () => {
     });
 
     it('MM-T3409_10 - should stop suggesting user when keyword is not associated with any user', async () => {
-        // # Tap the @ quick action button to activate at-mention autocomplete
-        await ChannelScreen.atInputQuickAction.tap();
+        // # Type @ to activate at-mention autocomplete
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed
@@ -228,7 +228,7 @@ describe('Autocomplete - At-Mention - Name Matching', () => {
         await expect(Autocomplete.sectionAtMentionList).not.toExist();
 
         // # Tap "@" and type username, then tap user to select
-        await ChannelScreen.atInputQuickAction.tap();
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
         await expect(Autocomplete.sectionAtMentionList).toExist();
         await ChannelScreen.postInput.typeText(testUser.username);
@@ -240,7 +240,7 @@ describe('Autocomplete - At-Mention - Name Matching', () => {
         await ChannelScreen.postInput.clearText();
 
         // # Tap "@" again to re-activate at-mention list
-        await ChannelScreen.atInputQuickAction.tap();
+        await ChannelScreen.openAtMentionList();
         await Autocomplete.toBeVisible();
 
         // * Verify at-mention list is displayed again

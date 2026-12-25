@@ -3,10 +3,9 @@
 
 import React, {useCallback} from 'react';
 
-import {updateDraftBoRConfig, updateDraftPriority} from '@actions/local/draft';
+import {updateDraftBoRConfig} from '@actions/local/draft';
 import SendDraft from '@components/draft_scheduled_post/draft_scheduled_post_actions/send_draft';
 import DraftInput from '@components/post_draft/draft_input/';
-import {PostPriorityType} from '@constants/post';
 import {useServerUrl} from '@context/server';
 import {useHandleSendMessage} from '@hooks/handle_send_message';
 
@@ -20,7 +19,6 @@ type Props = {
     channelType?: ChannelType;
     channelName?: string;
     rootId: string;
-    canShowPostPriority?: boolean;
     setIsFocused: (isFocused: boolean) => void;
 
     // From database
@@ -56,12 +54,6 @@ type Props = {
     location?: AvailableScreens;
 }
 
-export const INITIAL_PRIORITY = {
-    priority: PostPriorityType.STANDARD,
-    requested_ack: false,
-    persistent_notifications: false,
-};
-
 export default function SendHandler({
     testID,
     channelId,
@@ -75,7 +67,6 @@ export default function SendHandler({
     membersCount = 0,
     cursorPosition,
     rootId,
-    canShowPostPriority,
     useChannelMentions,
     userIsOutOfOffice,
     customEmojis,
@@ -99,10 +90,6 @@ export default function SendHandler({
     location,
 }: Props) {
     const serverUrl = useServerUrl();
-
-    const handlePostPriority = useCallback((priority: PostPriority) => {
-        updateDraftPriority(serverUrl, channelId, rootId, priority);
-    }, [serverUrl, channelId, rootId]);
 
     const handlePostBoRStatus = useCallback((config: PostBoRConfig) => {
         updateDraftBoRConfig(serverUrl, channelId, rootId, config);
@@ -162,7 +149,6 @@ export default function SendHandler({
             channelName={channelName}
             currentUserId={currentUserId}
             rootId={rootId}
-            canShowPostPriority={canShowPostPriority}
             cursorPosition={cursorPosition}
             updateCursorPosition={updateCursorPosition}
             value={value}
@@ -176,7 +162,6 @@ export default function SendHandler({
             updatePostInputTop={updatePostInputTop}
             postPriority={postPriority}
             postBoRConfig={postBoRConfig}
-            updatePostPriority={handlePostPriority}
             updatePostBoRStatus={handlePostBoRStatus}
             persistentNotificationInterval={persistentNotificationInterval}
             persistentNotificationMaxRecipients={persistentNotificationMaxRecipients}

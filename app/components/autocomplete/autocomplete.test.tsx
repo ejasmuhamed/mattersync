@@ -9,12 +9,14 @@ import AtMention from './at_mention/';
 import Autocomplete from './autocomplete';
 import ChannelMention from './channel_mention/';
 import EmojiSuggestion from './emoji_suggestion/';
+import PrioritySuggestion from './priority_suggestion/';
 import SlashSuggestion from './slash_suggestion/';
 import AppSlashSuggestion from './slash_suggestion/app_slash_suggestion/';
 
 import type {AtMentionProps} from './at_mention/at_mention';
 import type {ChannelMentionProps} from './channel_mention/channel_mention';
 import type {EmojiSuggestionProps} from './emoji_suggestion/emoji_suggestion';
+import type {PrioritySuggestionProps} from './priority_suggestion/priority_suggestion';
 import type {AppSlashSuggestionPropsProps} from './slash_suggestion/app_slash_suggestion/app_slash_suggestion';
 import type {SlashSuggestionProps} from './slash_suggestion/slash_suggestion';
 import type {SharedValue} from 'react-native-reanimated';
@@ -27,6 +29,9 @@ jest.mocked(ChannelMention).mockImplementation((props: ChannelMentionProps) => R
 
 jest.mock('./emoji_suggestion/');
 jest.mocked(EmojiSuggestion).mockImplementation((props: EmojiSuggestionProps) => React.createElement('EmojiSuggestion', {...props, testID: 'emoji-suggestion-mock'}));
+
+jest.mock('./priority_suggestion/');
+jest.mocked(PrioritySuggestion).mockImplementation((props: PrioritySuggestionProps) => React.createElement('PrioritySuggestion', {...props, testID: 'priority-suggestion-mock'}));
 
 jest.mock('./slash_suggestion/');
 jest.mocked(SlashSuggestion).mockImplementation((props: SlashSuggestionProps) => React.createElement('SlashSuggestion', {...props, testID: 'slash-suggestion-mock'}));
@@ -51,6 +56,20 @@ describe('Autocomplete', () => {
             },
         };
     }
+    it('should only suggest priorities where one can be set', () => {
+        const props = {...getBaseProps(), channelId: 'channel-id'};
+        const {queryByTestId, rerender} = render(<Autocomplete {...props}/>);
+        expect(queryByTestId('priority-suggestion-mock')).toBeNull();
+
+        rerender(
+            <Autocomplete
+                {...props}
+                canSetPriority={true}
+            />,
+        );
+        expect(queryByTestId('priority-suggestion-mock')).toBeTruthy();
+    });
+
     it('should only render the selected autocomplete providers', () => {
         const props = getBaseProps();
         props.autocompleteProviders = {

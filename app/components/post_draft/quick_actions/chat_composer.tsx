@@ -59,7 +59,7 @@ type Props = {
     emojiAction?: ReactNode;
     voiceAction: ReactNode;
     sendAction: ReactNode;
-    extraActions: ReactNode;
+    extraActions?: ReactNode;
     showSend: boolean;
     showExtras: boolean;
 };
@@ -110,15 +110,17 @@ const ChatComposer = ({
             </View>
 
             {/* Stays mounted while hidden, so pickers opened from here survive the input losing focus. */}
-            <ScrollView
-                testID={`${testID}.extras`}
-                horizontal={true}
-                keyboardShouldPersistTaps='handled'
-                showsHorizontalScrollIndicator={false}
-                style={[style.extras, !showExtras && style.extrasHidden]}
-            >
-                {extraActions}
-            </ScrollView>
+            {Boolean(extraActions) && (
+                <ScrollView
+                    testID={`${testID}.extras`}
+                    horizontal={true}
+                    keyboardShouldPersistTaps='handled'
+                    showsHorizontalScrollIndicator={false}
+                    style={[style.extras, !showExtras && style.extrasHidden]}
+                >
+                    {extraActions}
+                </ScrollView>
+            )}
         </View>
     );
 };

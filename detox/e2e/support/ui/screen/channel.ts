@@ -7,7 +7,6 @@ import {
     CameraQuickAction,
     FileQuickAction,
     ImageQuickAction,
-    InputQuickAction,
     NavigationHeader,
     PostDraft,
     PostList,
@@ -65,11 +64,10 @@ class ChannelScreen {
         introChannelInfoAction: 'channel_post_list.intro_options.channel_info.action',
         toastMessage: 'toast.message',
         banner: 'channel.banner',
-        postPriorityPicker: 'channel.post_draft.quick_actions.post_priority_action',
-        postPriorityImportantMessage: 'post_priority_picker_item.important',
-        postPriorityUrgentMessage: 'post_priority_picker_item.urgent',
-        postPriorityRequestAck: 'post_priority_picker_item.requested_ack.toggled.false.button',
-        postPriorityPersistentNotification: 'post_priority_picker_item.persistent_notifications.toggled.undefined.button',
+        postPriorityImportantMessage: 'autocomplete.priority_suggestion_item.important',
+        postPriorityUrgentMessage: 'autocomplete.priority_suggestion_item.urgent',
+        postPriorityRequestAck: 'autocomplete.priority_suggestion_item.requested_ack',
+        postPriorityPersistentNotification: 'autocomplete.priority_suggestion_item.persistent_notifications',
         scheduledPostTooltipCloseButton: 'scheduled_post.tooltip.close.button',
         scheduledPostTooltipCloseButtonAdminAccount: 'scheduled_post_tutorial_tooltip.close',
         scheduleMessageTomorrowOption: 'post_priority_picker_item.scheduledPostOptionTomorrow',
@@ -100,7 +98,6 @@ class ChannelScreen {
     postPriorityUrgentMessage = element(by.id(this.testID.postPriorityUrgentMessage));
     postPriorityRequestAck = element(by.id(this.testID.postPriorityRequestAck));
     postPriorityImportantMessage = element(by.id(this.testID.postPriorityImportantMessage));
-    postPriorityPicker = element(by.id(this.testID.postPriorityPicker));
     channelScreen = element(by.id(this.testID.channelScreen));
     channelQuickActionsButton = element(by.id(this.testID.channelQuickActionsButton));
     quickActions = element(by.id(this.testID.quickActions));
@@ -123,15 +120,10 @@ class ChannelScreen {
     introChannelInfoAction = element(by.id(this.testID.introChannelInfoAction));
     toastMessage = element(by.id(this.testID.toastMessage));
     banner = element(by.id(this.testID.banner));
-    applyPostPriority = element(by.text('Apply'));
 
     // convenience props
     backButton = NavigationHeader.backButton;
     headerTitle = NavigationHeader.headerTitle;
-    atInputQuickAction = InputQuickAction.getAtInputQuickAction(this.testID.channelScreenPrefix);
-    atInputQuickActionDisabled = InputQuickAction.getAtInputQuickActionDisabled(this.testID.channelScreenPrefix);
-    slashInputQuickAction = InputQuickAction.getSlashInputQuickAction(this.testID.channelScreenPrefix);
-    slashInputQuickActionDisabled = InputQuickAction.getSlashInputQuickActionDisabled(this.testID.channelScreenPrefix);
     fileQuickAction = FileQuickAction.getFileQuickAction(this.testID.channelScreenPrefix);
     fileQuickActionDisabled = FileQuickAction.getFileQuickActionDisabled(this.testID.channelScreenPrefix);
     imageQuickAction = ImageQuickAction.getImageQuickAction(this.testID.channelScreenPrefix);
@@ -670,8 +662,15 @@ class ChannelScreen {
         ).toHaveText(postMessage);
     };
 
+    openAtMentionList = async () => {
+        // Focused first: on Android, text typed in an unfocused input does not move the cursor
+        await this.postInput.tap();
+        await this.postInput.typeText('@');
+    };
+
     openPostPriorityPicker = async () => {
-        await this.postPriorityPicker.tap();
+        // The options show when an exclamation mark starts a word
+        await this.postInput.typeText(' !');
     };
 
     clickPostPriorityImportantMessage = async () => {
@@ -688,10 +687,6 @@ class ChannelScreen {
 
     togglePersistentNotificationPostpriority = async () => {
         await this.postPriorityPersistentNotification.tap();
-    };
-
-    applyPostPrioritySettings = async () => {
-        await this.applyPostPriority.tap();
     };
 
     scheduleMessageForTomorrow = async () => {

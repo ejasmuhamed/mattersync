@@ -12,7 +12,6 @@ import {usePreventDoubleTap} from '@hooks/utils';
 import BottomSheet from '@screens/bottom_sheet';
 import {dismissBottomSheet} from '@screens/navigation';
 import PickerOption from '@screens/post_priority_picker/components/picker_option';
-import {FOOTER_HEIGHT} from '@screens/post_priority_picker/footer';
 import ScheduledPostCoreOptions from '@screens/scheduled_post_options/core_options';
 import CallbackStore from '@store/callback_store';
 import {logDebug} from '@utils/log';
@@ -28,6 +27,9 @@ import type {BottomSheetFooterProps} from '@gorhom/bottom-sheet';
 
 const OPTIONS_PADDING = 12;
 const OPTIONS_SEPARATOR_HEIGHT = 1;
+const TEXT_HEIGHT = 24; // typography 200 line height
+const BUTTON_PADDING = 15;
+const FOOTER_HEIGHT = (BUTTON_PADDING * 2) + TEXT_HEIGHT;
 const TITLE_HEIGHT = 54;
 const ITEM_HEIGHT = 48;
 const ERROR_HEIGHT = 16;

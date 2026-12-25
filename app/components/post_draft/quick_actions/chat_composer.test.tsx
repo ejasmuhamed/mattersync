@@ -6,7 +6,6 @@ import {Text} from 'react-native';
 
 import {useCurrentCall} from '@calls/state';
 import {Screens} from '@constants';
-import {PostPriorityType} from '@constants/post';
 import {renderWithIntlAndTheme} from '@test/intl-test-helper';
 
 import QuickActions from './quick_actions';
@@ -28,14 +27,11 @@ describe('ChatComposer', () => {
         canUploadFiles: true,
         fileCount: 0,
         isAgentsEnabled: false,
-        isPostPriorityEnabled: false,
         isBoREnabled: false,
         maxFileCount: 10,
         value: '',
         updateValue: jest.fn(),
         addFiles: jest.fn(),
-        postPriority: {priority: PostPriorityType.STANDARD},
-        updatePostPriority: jest.fn(),
         focus: jest.fn(),
         location: Screens.CHANNEL,
         composer,
@@ -91,20 +87,32 @@ describe('ChatComposer', () => {
         expect(getByTestId('send')).toBeVisible();
     });
 
-    it('should keep the extra actions mounted when they are hidden', () => {
-        const {getByTestId, rerender} = renderWithIntlAndTheme(<QuickActions {...baseProps}/>);
-        const options = {includeHiddenElements: true};
-        const atAction = getByTestId('actions.at_input_action', options);
-        expect(atAction).not.toBeVisible();
-
-        rerender(
+    it('should not show a row of actions when there is nothing for it but what can be typed', () => {
+        const {queryByTestId} = renderWithIntlAndTheme(
             <QuickActions
                 {...baseProps}
                 composer={{...composer, showExtras: true}}
             />,
         );
 
-        expect(getByTestId('actions.at_input_action')).toBe(atAction);
-        expect(atAction).toBeVisible();
+        expect(queryByTestId('actions.extras')).toBeNull();
+        expect(queryByTestId('actions.at_input_action')).toBeNull();
+    });
+
+    it('should keep the extra actions mounted when they are hidden', () => {
+        const props = {...baseProps, isAgentsEnabled: true};
+        const {getByTestId, rerender} = renderWithIntlAndTheme(<QuickActions {...props}/>);
+        const extras = getByTestId('actions.extras', {includeHiddenElements: true});
+        expect(extras).not.toBeVisible();
+
+        rerender(
+            <QuickActions
+                {...props}
+                composer={{...composer, showExtras: true}}
+            />,
+        );
+
+        expect(getByTestId('actions.extras')).toBe(extras);
+        expect(extras).toBeVisible();
     });
 });

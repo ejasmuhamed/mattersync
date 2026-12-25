@@ -3,7 +3,7 @@
 
 import {defineMessages} from 'react-intl';
 
-export const labels = {
+export const postPriorityLabels = {
     standard: defineMessages({
         label: {
             id: 'post_priority.picker.label.standard',

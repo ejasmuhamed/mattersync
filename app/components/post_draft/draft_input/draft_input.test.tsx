@@ -45,7 +45,6 @@ describe('DraftInput', () => {
         channelType: 'O' as ChannelType,
         currentUserId: 'currentUserId',
         postPriority: {priority: ''} as PostPriority,
-        updatePostPriority: jest.fn(),
         updatePostBoRStatus: jest.fn(),
         persistentNotificationInterval: 0,
         persistentNotificationMaxRecipients: 0,
@@ -93,6 +92,24 @@ describe('DraftInput', () => {
         await TestHelper.tearDown();
         NetworkManager.invalidateClient(SERVER_URL);
     });
+
+    const enableBurnOnRead = async () => {
+        await operator.handleConfigs({
+            configs: [
+                {id: 'EnableBurnOnRead', value: 'true'},
+                {id: 'BuildEnterpriseReady', value: 'true'},
+                {id: 'BurnOnReadDurationSeconds', value: '300'},
+                {id: 'BurnOnReadMaximumTimeToLiveSeconds', value: '3600'},
+            ],
+            configsToDelete: [],
+            prepareRecordsOnly: false,
+        });
+
+        await operator.handleSystem({
+            systems: [{id: SYSTEM_IDENTIFIERS.LICENSE, value: {IsLicensed: 'true', SkuShortName: License.SKU_SHORT_NAME.EnterpriseAdvanced}}],
+            prepareRecordsOnly: false,
+        });
+    };
 
     describe('Rendering', () => {
         it('renders all required components', async () => {
@@ -238,7 +255,8 @@ describe('DraftInput', () => {
             expect(baseProps.setIsFocused).toHaveBeenCalledWith(true);
         });
 
-        it('should show the extra actions only while the input is focused or has content', () => {
+        it('should show the extra actions only while the input is focused or has content', async () => {
+            await enableBurnOnRead();
             const {getByTestId, rerender} = render(<DraftInput {...baseProps}/>, {database});
             const extras = () => getByTestId('draft_input.quick_actions.extras', {includeHiddenElements: true});
             expect(extras()).not.toBeVisible();
@@ -305,21 +323,7 @@ describe('DraftInput', () => {
         });
 
         it('calls updatePostBoRStatus when BoR is toggled', async () => {
-            await operator.handleConfigs({
-                configs: [
-                    {id: 'EnableBurnOnRead', value: 'true'},
-                    {id: 'BuildEnterpriseReady', value: 'true'},
-                    {id: 'BurnOnReadDurationSeconds', value: '300'},
-                    {id: 'BurnOnReadMaximumTimeToLiveSeconds', value: '3600'},
-                ],
-                configsToDelete: [],
-                prepareRecordsOnly: false,
-            });
-
-            await operator.handleSystem({
-                systems: [{id: SYSTEM_IDENTIFIERS.LICENSE, value: {IsLicensed: 'true', SkuShortName: License.SKU_SHORT_NAME.EnterpriseAdvanced}}],
-                prepareRecordsOnly: false,
-            });
+            await enableBurnOnRead();
 
             const updatePostBoRStatusMock = jest.fn();
             const props = {

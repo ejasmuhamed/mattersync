@@ -6,7 +6,6 @@ import React from 'react';
 import {License, Screens} from '@constants';
 import {RenderPermissionAction} from '@constants/access_control';
 import {SYSTEM_IDENTIFIERS} from '@constants/database';
-import {PostPriorityType} from '@constants/post';
 import DatabaseManager from '@database/manager';
 import RenderPermissionsStore, {RENDER_PERMISSIONS_TTL_MS} from '@store/render_permissions_store';
 import {renderWithEverything, waitFor} from '@test/intl-test-helper';
@@ -43,8 +42,6 @@ describe('QuickActions upload permission', () => {
             addFiles={jest.fn()}
             updateValue={jest.fn()}
             value=''
-            postPriority={{priority: PostPriorityType.STANDARD}}
-            updatePostPriority={jest.fn()}
             focus={jest.fn()}
             location={Screens.CHANNEL}
         />,
@@ -101,8 +98,6 @@ describe('QuickActions burn-on-read permission', () => {
             addFiles={jest.fn()}
             updateValue={jest.fn()}
             value=''
-            postPriority={{priority: PostPriorityType.STANDARD}}
-            updatePostPriority={jest.fn()}
             updatePostBoRStatus={jest.fn()}
             focus={jest.fn()}
             location={Screens.CHANNEL}
