@@ -10,7 +10,6 @@ import {Alert, View} from 'react-native';
 import {type CameraOptions} from 'react-native-image-picker';
 
 import FormattedText from '@components/formatted_text';
-import SlideUpPanelItem from '@components/slide_up_panel_item';
 import {useTheme} from '@context/theme';
 import {dismissBottomSheet} from '@screens/navigation';
 import {fileMaxWarning, pathWithPrefix, uploadDisabledWarning} from '@utils/file';
@@ -20,11 +19,28 @@ import {logError} from '@utils/log';
 import {makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
+import AttachmentCard, {CARD_GAP, MAIN_CARD_HEIGHT, SMALL_CARD_HEIGHT} from './attachment_card';
+
+const TITLE_HEIGHT = 48;
+const CAMERA_COLOR = '#1c58d9';
+const GALLERY_COLOR = '#7a3fc4';
+
+/** Height of the options, for sizing the sheet that shows them. */
+export const getAttachmentOptionsHeight = (showAttachLogs = false) => {
+    const smallRows = showAttachLogs ? 2 : 1;
+    return TITLE_HEIGHT + MAIN_CARD_HEIGHT + CARD_GAP + (smallRows * (SMALL_CARD_HEIGHT + CARD_GAP));
+};
+
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     title: {
         color: theme.centerChannelColor,
         ...typography('Heading', 600, 'SemiBold'),
-        marginBottom: 8,
+        height: TITLE_HEIGHT,
+    },
+    row: {
+        flexDirection: 'row',
+        gap: CARD_GAP,
+        marginBottom: CARD_GAP,
     },
 }));
 
@@ -181,40 +197,45 @@ const AttachmentOptions: React.FC<Props> = ({
                 defaultMessage='Files and media'
                 style={styles.title}
             />
-            <SlideUpPanelItem
-                leftIcon='image-outline'
-                onPress={onChooseFromPhotoLibrary}
-                testID='file_attachment.photo_library'
-                text={intl.formatMessage({id: 'mobile.file_upload.library', defaultMessage: 'Choose from photo library'})}
-            />
-            <SlideUpPanelItem
-                leftIcon='camera-outline'
-                onPress={onTakePhoto}
-                testID='file_attachment.take_photo'
-                text={intl.formatMessage({id: 'mobile.file_upload.camera_photo', defaultMessage: 'Take a photo'})}
-            />
-            <SlideUpPanelItem
-                leftIcon='video-outline'
-                onPress={onTakeVideo}
-                testID='file_attachment.take_video'
-                text={intl.formatMessage({id: 'mobile.file_upload.camera_video', defaultMessage: 'Take a video'})}
-            />
-            <SlideUpPanelItem
-                leftIcon='paperclip'
-                onPress={onAttachFile}
-                testID='file_attachment.attach_file'
-                text={intl.formatMessage({id: 'mobile.file_upload.browse', defaultMessage: 'Attach a file'})}
-            />
-            {showAttachLogs && (
-                <SlideUpPanelItem
-                    leftIcon='file-text-outline'
-                    onPress={onAttachLogs}
-                    testID='file_attachment.attach_logs'
-                    text={intl.formatMessage({
-                        id: 'mobile.file_upload.attach_logs',
-                        defaultMessage: 'Attach app logs',
-                    })}
+            <View style={styles.row}>
+                <AttachmentCard
+                    color={CAMERA_COLOR}
+                    icon='camera-outline'
+                    onPress={onTakePhoto}
+                    testID='file_attachment.take_photo'
+                    title={intl.formatMessage({id: 'file_attachment.camera', defaultMessage: 'Camera'})}
                 />
+                <AttachmentCard
+                    color={GALLERY_COLOR}
+                    icon='image-outline'
+                    onPress={onChooseFromPhotoLibrary}
+                    testID='file_attachment.photo_library'
+                    title={intl.formatMessage({id: 'file_attachment.gallery', defaultMessage: 'Gallery'})}
+                />
+            </View>
+            <View style={styles.row}>
+                <AttachmentCard
+                    icon='video-outline'
+                    onPress={onTakeVideo}
+                    testID='file_attachment.take_video'
+                    title={intl.formatMessage({id: 'file_attachment.video', defaultMessage: 'Video'})}
+                />
+                <AttachmentCard
+                    icon='paperclip'
+                    onPress={onAttachFile}
+                    testID='file_attachment.attach_file'
+                    title={intl.formatMessage({id: 'file_attachment.file', defaultMessage: 'File'})}
+                />
+            </View>
+            {showAttachLogs && (
+                <View style={styles.row}>
+                    <AttachmentCard
+                        icon='file-text-outline'
+                        onPress={onAttachLogs}
+                        testID='file_attachment.attach_logs'
+                        title={intl.formatMessage({id: 'mobile.file_upload.attach_logs', defaultMessage: 'Attach app logs'})}
+                    />
+                </View>
             )}
         </View>
     );

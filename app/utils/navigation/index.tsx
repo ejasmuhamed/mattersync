@@ -4,9 +4,8 @@
 import {Alert, DeviceEventEmitter} from 'react-native';
 
 import ChannelAccessRevoked, {FIXED_CONTENT_HEIGHT} from '@components/channel_access_revoked';
-import {ITEM_HEIGHT} from '@components/slide_up_panel_item';
 import {Events, Screens, ServerErrors} from '@constants';
-import AttachmentOptions from '@screens/attachment_options';
+import AttachmentOptions, {getAttachmentOptionsHeight} from '@screens/attachment_options';
 import {bottomSheet, navigateToScreen} from '@screens/navigation';
 import CallbackStore from '@store/callback_store';
 import {isErrorWithMessage, isServerError} from '@utils/errors';
@@ -138,10 +137,8 @@ export function openAttachmentOptions(
         fileCount?: number;
         maxFileCount?: number;
     }) {
-
-    const TITLE_HEIGHT = 54;
     const renderContent = () => (<AttachmentOptions {...props}/>);
-    const componentHeight = TITLE_HEIGHT + bottomSheetSnapPoint(4 + (props.showAttachLogs ? 1 : 0), ITEM_HEIGHT);
+    const componentHeight = bottomSheetSnapPoint(1, getAttachmentOptionsHeight(props.showAttachLogs));
     bottomSheet(renderContent, [1, componentHeight]);
 }
 
