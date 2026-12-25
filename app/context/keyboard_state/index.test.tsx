@@ -8,6 +8,18 @@ import {Platform} from 'react-native';
 import {KeyboardStateProvider, useKeyboardState} from '@context/keyboard_state';
 import {InputContainerStateType} from '@keyboard';
 
+const mockScrollHandlers: Array<Record<string, (e: {contentOffset: {y: number}}) => void>> = [];
+jest.mock('react-native-reanimated', () => {
+    const actual = jest.requireActual('react-native-reanimated');
+    return {
+        ...actual,
+        useAnimatedScrollHandler: (handlers: (typeof mockScrollHandlers)[number]) => {
+            mockScrollHandlers.push(handlers);
+            return actual.useAnimatedScrollHandler(handlers);
+        },
+    };
+});
+
 const mockStateContext = {
     isEnabled: {value: false},
     cursorPosition: {value: 0},
@@ -419,5 +431,48 @@ describe('useKeyboardState (outside provider)', () => {
     it('should return inputRef with current=null', () => {
         const {result} = renderHook(() => useKeyboardState());
         expect(result.current.inputRef.current).toBeNull();
+    });
+
+    describe('scroll position while the keyboard is closed', () => {
+        const getHandlers = () => {
+            mockScrollHandlers.length = 0;
+            renderHook(() => useKeyboardState(), {wrapper: makeWrapper({enabled: true})});
+            const handlers = mockScrollHandlers.find((h) => h.onMomentumEnd)!;
+            return handlers;
+        };
+
+        beforeEach(() => {
+            mockStateContext.postInputTranslateY.value = 0;
+            mockStateContext.scrollPosition.value = 0;
+        });
+
+        it('should be back at the latest message once a scroll down settles there', () => {
+            const handlers = getHandlers();
+            handlers.onScroll({contentOffset: {y: 400}});
+            handlers.onScroll({contentOffset: {y: 60}});
+            handlers.onScroll({contentOffset: {y: 0}});
+            handlers.onMomentumEnd({contentOffset: {y: 0}});
+
+            expect(mockStateContext.scrollPosition.value).toBe(0);
+        });
+
+        it('should keep the position when the list settles further up or resets on its own', () => {
+            const handlers = getHandlers();
+            handlers.onScroll({contentOffset: {y: 400}});
+            handlers.onMomentumEnd({contentOffset: {y: 400}});
+            handlers.onScroll({contentOffset: {y: 0}});
+
+            expect(mockStateContext.scrollPosition.value).toBe(400);
+        });
+
+        it('should not change the position while the keyboard is open', () => {
+            const handlers = getHandlers();
+            mockStateContext.scrollPosition.value = 120;
+            mockStateContext.postInputTranslateY.value = 300;
+            handlers.onMomentumEnd({contentOffset: {y: -180}});
+
+            expect(mockStateContext.scrollPosition.value).toBe(120);
+            mockStateContext.postInputTranslateY.value = 0;
+        });
     });
 });

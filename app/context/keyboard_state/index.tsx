@@ -4,7 +4,7 @@
 import React, {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type MutableRefObject, type PropsWithChildren} from 'react';
 import {DeviceEventEmitter, findNodeHandle, Platform} from 'react-native';
 import {useAnimatedKeyboard} from 'react-native-keyboard-controller';
-import Animated, {useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, type AnimatedRef} from 'react-native-reanimated';
+import Animated, {useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, type AnimatedRef, type ScrollEvent as ReanimatedScrollEvent} from 'react-native-reanimated';
 import {scheduleOnRN, scheduleOnUI} from 'react-native-worklets';
 
 import {Events} from '@constants';
@@ -217,6 +217,21 @@ export function KeyboardStateProvider({children, tabBarHeight, enabled = false}:
         [],
     );
 
+    // onScroll ignores an offset of 0 while the keyboard is closed, because iOS can reset the list to 0 on
+    // its own. When the user is the one who scrolled back to the latest message, scrollPosition would keep the
+    // last offset seen on the way down, and opening the keyboard would scroll the list back up to it.
+    const settleAtLatestMessage = (e: ReanimatedScrollEvent) => {
+        'worklet';
+
+        const isKeyboardClosed = stateContext.currentState.value === InputContainerStateType.IDLE &&
+            stateContext.inputAccessoryHeight.value === 0 &&
+            stateContext.postInputTranslateY.value === 0;
+
+        if (stateContext.isEnabled.value && isKeyboardClosed && e.contentOffset.y <= 0) {
+            stateContext.scrollPosition.value = 0;
+        }
+    };
+
     // onScroll handler to track current scroll position
     const onScroll = useAnimatedScrollHandler({
         onScroll: (e) => {
@@ -258,6 +273,8 @@ export function KeyboardStateProvider({children, tabBarHeight, enabled = false}:
                 stateContext.scrollPosition.value = newScrollPosition;
             }
         },
+        onEndDrag: settleAtLatestMessage,
+        onMomentumEnd: settleAtLatestMessage,
     });
 
     const registerPostInputCallbacks = useCallback((
