@@ -793,6 +793,12 @@ export const queryChannelsForAutocomplete = (database: Database, matchTerm: stri
     return database.get<ChannelModel>(CHANNEL).query(...clauses);
 };
 
+export const queryChannelMembersByChannelIds = (database: Database, channelIds: string[]) => {
+    return database.get<ChannelMembershipModel>(CHANNEL_MEMBERSHIP).query(
+        Q.where('channel_id', Q.oneOf(channelIds)),
+    );
+};
+
 export const queryChannelMembers = (database: Database, channelId: string) => {
     return database.get<ChannelMembershipModel>(CHANNEL_MEMBERSHIP).query(
         Q.where('channel_id', channelId),

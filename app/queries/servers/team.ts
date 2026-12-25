@@ -22,6 +22,7 @@ import type ServerDataOperator from '@database/operator/server_data_operator';
 import type MyTeamModel from '@typings/database/models/servers/my_team';
 import type TeamModel from '@typings/database/models/servers/team';
 import type TeamChannelHistoryModel from '@typings/database/models/servers/team_channel_history';
+import type TeamMembershipModel from '@typings/database/models/servers/team_membership';
 import type TeamSearchHistoryModel from '@typings/database/models/servers/team_search_history';
 
 const {
@@ -29,8 +30,16 @@ const {
     MY_TEAM,
     TEAM,
     TEAM_CHANNEL_HISTORY,
+    TEAM_MEMBERSHIP,
     TEAM_SEARCH_HISTORY,
 } = DatabaseConstants.MM_TABLES.SERVER;
+
+export const queryTeamMemberships = (database: Database, teamId: string, userIds: string[]) => {
+    return database.get<TeamMembershipModel>(TEAM_MEMBERSHIP).query(
+        Q.where('team_id', teamId),
+        Q.where('user_id', Q.oneOf(userIds)),
+    );
+};
 
 export const getCurrentTeam = async (database: Database) => {
     const currentTeamId = await getCurrentTeamId(database);

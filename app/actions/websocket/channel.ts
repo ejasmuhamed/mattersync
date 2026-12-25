@@ -20,6 +20,7 @@ import {Events, General} from '@constants';
 import DatabaseManager from '@database/manager';
 import {deleteChannelMembership, getChannelById, getMyChannel, prepareMyChannelsForTeam, getCurrentChannel} from '@queries/servers/channel';
 import {canViewArchivedChannels, getCurrentChannelId, getCurrentTeamId, getCurrentUserId, setCurrentTeamId} from '@queries/servers/system';
+import {queryTeamMemberships} from '@queries/servers/team';
 import {getCurrentUser, getTeammateNameDisplay, getUserById} from '@queries/servers/user';
 import EphemeralStore from '@store/ephemeral_store';
 import MyChannelModel from '@typings/database/models/servers/my_channel';
@@ -366,6 +367,14 @@ export async function handleUserAddedToChannelEvent(serverUrl: string, msg: any)
             if (channel) {
                 models.push(...await operator.handleChannelMembership({
                     channelMemberships: [{channel_id: channelId, user_id: userId}],
+                    prepareRecordsOnly: true,
+                }));
+            }
+
+            // The server only announces that someone joined a team through the channels they are added to
+            if (teamId && !(await queryTeamMemberships(database, teamId, [userId]).fetchCount())) {
+                models.push(...await operator.handleTeamMemberships({
+                    teamMemberships: [{team_id: teamId, user_id: userId, delete_at: 0, scheme_admin: false} as TeamMembership],
                     prepareRecordsOnly: true,
                 }));
             }

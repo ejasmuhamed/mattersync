@@ -6,8 +6,8 @@ import {combineLatest, of as of$} from 'rxjs';
 import {switchMap} from 'rxjs/operators';
 
 import {Preferences} from '@constants';
-import {getDisplayNamePreferenceAsBool} from '@helpers/api/preference';
-import {queryDisplayNamePreferences} from '@queries/servers/preference';
+import {getDisplayNamePreferenceAsBool, getSidebarPreferenceAsBool} from '@helpers/api/preference';
+import {queryDisplayNamePreferences, querySidebarPreferences} from '@queries/servers/preference';
 import {observeAllowedThemesKeys, observeConfigBooleanValue} from '@queries/servers/system';
 import {observeCRTUserPreferenceDisplay, observeIsCRTEnabled} from '@queries/servers/thread';
 import {observeCurrentUser} from '@queries/servers/user';
@@ -30,6 +30,10 @@ const enhanced = withObservables([], ({database}: WithDatabaseArgs) => {
         isThemeSwitchingEnabled,
         isCRTEnabled: observeIsCRTEnabled(database),
         isCRTSwitchEnabled: observeCRTUserPreferenceDisplay(database),
+        isTeamMembersOnly: querySidebarPreferences(database, Preferences.CHANNEL_SIDEBAR_TEAM_MEMBERS_ONLY).
+            observeWithColumns(['value']).pipe(
+                switchMap((preferences) => of$(getSidebarPreferenceAsBool(preferences, Preferences.CHANNEL_SIDEBAR_TEAM_MEMBERS_ONLY))),
+            ),
         hasMilitaryTimeFormat: queryDisplayNamePreferences(database).
             observeWithColumns(['value']).pipe(
                 switchMap(

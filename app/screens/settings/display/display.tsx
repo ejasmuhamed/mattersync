@@ -1,13 +1,16 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-import React, {useCallback} from 'react';
+import React, {useCallback, useState} from 'react';
 import {defineMessage, useIntl} from 'react-intl';
 
+import {savePreference} from '@actions/remote/preference';
 import SettingBlock from '@components/settings/block';
 import SettingContainer from '@components/settings/container';
 import SettingItem from '@components/settings/item';
-import {Screens} from '@constants';
+import SettingOption from '@components/settings/option';
+import {Preferences, Screens} from '@constants';
+import {useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
 import useAndroidHardwareBackHandler from '@hooks/android_back_handler';
 import useUserTimezoneProps from '@hooks/user_timezone';
@@ -50,17 +53,26 @@ const TIMEZONE_FORMAT = [
     }),
 ];
 
+const TEAM_MEMBERS_ONLY_FOOTER = defineMessage({
+    id: 'settings_display.team_members_only.desc',
+    defaultMessage: 'Hides direct messages with people outside the selected team, and groups without anyone from it.',
+});
+
 type DisplayProps = {
     currentUser?: UserModel;
     hasMilitaryTimeFormat: boolean;
     isCRTEnabled: boolean;
     isCRTSwitchEnabled: boolean;
+    isTeamMembersOnly: boolean;
     isThemeSwitchingEnabled: boolean;
 }
 
-const Display = ({currentUser, hasMilitaryTimeFormat, isCRTEnabled, isCRTSwitchEnabled, isThemeSwitchingEnabled}: DisplayProps) => {
+const Display = ({currentUser, hasMilitaryTimeFormat, isCRTEnabled, isCRTSwitchEnabled, isTeamMembersOnly, isThemeSwitchingEnabled}: DisplayProps) => {
     const intl = useIntl();
     const theme = useTheme();
+
+    const serverUrl = useServerUrl();
+    const [teamMembersOnly, setTeamMembersOnly] = useState(isTeamMembersOnly);
 
     const timezone = useUserTimezoneProps(currentUser);
 
@@ -79,6 +91,24 @@ const Display = ({currentUser, hasMilitaryTimeFormat, isCRTEnabled, isCRTSwitchE
     const goToCRTSettings = usePreventDoubleTap(useCallback(() => {
         navigateToSettingsScreen(Screens.SETTINGS_DISPLAY_CRT);
     }, []));
+
+    const currentUserId = currentUser?.id;
+    const toggleTeamMembersOnly = useCallback(async (enabled: boolean) => {
+        if (!currentUserId) {
+            return;
+        }
+
+        setTeamMembersOnly(enabled);
+        const {error} = await savePreference(serverUrl, [{
+            category: Preferences.CATEGORIES.SIDEBAR_SETTINGS,
+            name: Preferences.CHANNEL_SIDEBAR_TEAM_MEMBERS_ONLY,
+            user_id: currentUserId,
+            value: String(enabled),
+        }]);
+        if (error) {
+            setTeamMembersOnly(!enabled);
+        }
+    }, [currentUserId, serverUrl]);
 
     useAndroidHardwareBackHandler(Screens.SETTINGS_DISPLAY, navigateBack);
 
@@ -113,6 +143,15 @@ const Display = ({currentUser, hasMilitaryTimeFormat, isCRTEnabled, isCRTSwitchE
                         testID='display_settings.crt.option'
                     />
                 )}
+            </SettingBlock>
+            <SettingBlock footerText={TEAM_MEMBERS_ONLY_FOOTER}>
+                <SettingOption
+                    action={toggleTeamMembersOnly}
+                    label={intl.formatMessage({id: 'settings_display.team_members_only.label', defaultMessage: "Only show the team's members in chats"})}
+                    selected={teamMembersOnly}
+                    testID='display_settings.team_members_only.toggle'
+                    type='toggle'
+                />
             </SettingBlock>
         </SettingContainer>
     );

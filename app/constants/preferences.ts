@@ -59,6 +59,7 @@ const Preferences = {
     CHANNEL_SIDEBAR_LIMIT_DMS: 'limit_visible_dms_gms',
     CHANNEL_SIDEBAR_LIMIT_DMS_DEFAULT: 20,
     CHANNEL_SIDEBAR_GROUP_UNREADS: 'show_unread_section',
+    CHANNEL_SIDEBAR_TEAM_MEMBERS_ONLY: 'mattersync_team_members_only',
     AUTOCLOSE_DMS_ENABLED: 'after_seven_days',
     ADVANCED_FILTER_JOIN_LEAVE: 'join_leave',
     ADVANCED_CODE_BLOCK_ON_CTRL_ENTER: 'code_block_ctrl_enter',

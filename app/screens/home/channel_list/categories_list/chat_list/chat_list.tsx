@@ -7,6 +7,7 @@ import {DeviceEventEmitter, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {fetchDirectChannelsInfo, makeDirectChannel, switchToChannelById} from '@actions/remote/channel';
+import {syncTeamMembers} from '@actions/remote/team_members';
 import {fetchAIBots} from '@agents/actions/remote/bots';
 import FormattedText from '@components/formatted_text';
 import Loading from '@components/loading';
@@ -60,7 +61,10 @@ type Props = {
     chats: Chat[];
     currentUserId: string;
     header: ReactElement;
+    isConnected: boolean;
     isMilitaryTime: boolean;
+    peopleIds: string[];
+    teamId: string;
     timezone: UserTimezone | string;
     unreadIds: Set<string>;
 };
@@ -68,7 +72,7 @@ type Props = {
 const keyExtractor = (row: Row) => ('agent' in row ? row.agent.id : row.channel.id);
 const getItemType = (row: Row) => ('agent' in row ? 'agent' : 'chat');
 
-const ChatList = ({agents, agentsEnabled, categories, chats, currentUserId, header, isMilitaryTime, timezone, unreadIds}: Props) => {
+const ChatList = ({agents, agentsEnabled, categories, chats, currentUserId, header, isConnected, isMilitaryTime, peopleIds, teamId, timezone, unreadIds}: Props) => {
     const theme = useTheme();
     const styles = getStyleSheet(theme);
     const serverUrl = useServerUrl();
@@ -117,6 +121,13 @@ const ChatList = ({agents, agentsEnabled, categories, chats, currentUserId, head
             fetchAIBots(serverUrl);
         }
     }, [agentsEnabled, isInitialSync, serverUrl]);
+
+    // Runs again after reconnecting, as people may have joined or left meanwhile
+    useEffect(() => {
+        if (isConnected && peopleIds.length && teamId && !isInitialSync && !switchingTeam) {
+            syncTeamMembers(serverUrl, teamId, peopleIds);
+        }
+    }, [isConnected, isInitialSync, peopleIds, serverUrl, switchingTeam, teamId]);
 
     useEffect(() => {
         if (isInitialSync || switchingTeam) {

@@ -1670,6 +1670,8 @@
   "settings_display.crt.desc": "When enabled, reply messages are not shown in the channel and you'll be notified about threads you're following in the \"Threads\" view.",
   "settings_display.crt.label": "Collapsed Reply Threads",
   "settings_display.custom_theme": "Custom Theme",
+  "settings_display.team_members_only.desc": "Hides direct messages with people outside the selected team, and groups without anyone from it.",
+  "settings_display.team_members_only.label": "Only show the team's members in chats",
   "settings_display.theme.dark": "Dark",
   "settings_display.theme.light": "Light",
   "settings_display.timezone.automatically": "Set automatically",

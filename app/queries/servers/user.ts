@@ -108,6 +108,13 @@ export const queryUsersByIdsOrUsernames = (database: Database, ids: string[], us
         ));
 };
 
+export const queryBotsByIds = (database: Database, ids: string[]) => {
+    return database.get<UserModel>(USER).query(
+        Q.where('id', Q.oneOf(ids)),
+        Q.where('is_bot', true),
+    );
+};
+
 export const observeUserIsTeamAdmin = (database: Database, userId: string, teamId: string) => {
     const id = `${teamId}-${userId}`;
     return database.get<TeamMembershipModel>(TEAM_MEMBERSHIP).query(

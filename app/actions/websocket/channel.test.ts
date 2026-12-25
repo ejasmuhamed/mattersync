@@ -3,7 +3,7 @@
 
 import {addChannelToDefaultCategory, handleConvertedGMCategories} from '@actions/local/category';
 import {markChannelAsViewed, removeCurrentUserFromChannel, setChannelDeleteAt, storeMyChannelsForTeam, updateChannelInfoFromChannel, updateMyChannelFromWebsocket, deletePostsForChannel} from '@actions/local/channel';
-import {storePostsForChannel} from '@actions/local/post';
+import {batchRecordsAndDeleteRevokedFiles, storePostsForChannel} from '@actions/local/post';
 import {fetchMyChannel, fetchChannelById, fetchMissingDirectChannelsInfo} from '@actions/remote/channel';
 import {fetchPostsForChannel} from '@actions/remote/post';
 import {fetchRolesIfNeeded} from '@actions/remote/role';
@@ -15,6 +15,7 @@ import {General} from '@constants';
 import DatabaseManager from '@database/manager';
 import {deleteChannelMembership, getChannelById, getCurrentChannel, getMyChannel, prepareMyChannelsForTeam} from '@queries/servers/channel';
 import {setCurrentTeamId, getCurrentChannelId, getCurrentTeamId, getCurrentUserId, canViewArchivedChannels} from '@queries/servers/system';
+import {queryTeamMemberships} from '@queries/servers/team';
 import {getCurrentUser, getTeammateNameDisplay, getUserById} from '@queries/servers/user';
 import EphemeralStore from '@store/ephemeral_store';
 import TestHelper from '@test/test_helper';
@@ -526,6 +527,20 @@ describe('WebSocket Channel Actions', () => {
             expect(getUserById).toHaveBeenCalled();
             expect(fetchUsersByIds).toHaveBeenCalledWith(serverUrl, [userId], true);
             expect(getChannelById).toHaveBeenCalled();
+        });
+
+        it('should know that another user added to a channel is in its team', async () => {
+            (getCurrentUser as jest.Mock).mockResolvedValue({id: 'other_user_id'});
+            (getUserById as jest.Mock).mockResolvedValue({id: userId});
+            mockedGetChannelById.mockResolvedValue(channelModel);
+            jest.mocked(batchRecordsAndDeleteRevokedFiles).mockImplementation(async (_, models) => {
+                await operator.batchRecords(models, 'test');
+            });
+
+            await handleUserAddedToChannelEvent(serverUrl, msg);
+            await handleUserAddedToChannelEvent(serverUrl, msg);
+
+            expect(await queryTeamMemberships(operator.database, teamId, [userId]).fetchCount()).toBe(1);
         });
     });
 

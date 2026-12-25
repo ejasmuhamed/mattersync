@@ -10,7 +10,7 @@ import DatabaseManager from '@database/manager';
 import NetworkManager from '@managers/network_manager';
 import {prepareCategoriesAndCategoriesChannels} from '@queries/servers/categories';
 import {prepareMyChannelsForTeam} from '@queries/servers/channel';
-import {getCurrentTeam, prepareMyTeams, queryMyTeamsByIds} from '@queries/servers/team';
+import {getCurrentTeam, prepareMyTeams, queryMyTeamsByIds, queryTeamMemberships} from '@queries/servers/team';
 import {getCurrentUser} from '@queries/servers/user';
 import EphemeralStore from '@store/ephemeral_store';
 import {setTeamLoading} from '@store/team_load_store';
@@ -80,7 +80,7 @@ export async function handleTeamRestored(serverUrl: string, msg: WebSocketMessag
 
 export async function handleLeaveTeamEvent(serverUrl: string, msg: WebSocketMessage) {
     try {
-        const {database} = DatabaseManager.getServerDatabaseAndOperator(serverUrl);
+        const {database, operator} = DatabaseManager.getServerDatabaseAndOperator(serverUrl);
 
         const user = await getCurrentUser(database);
         if (!user) {
@@ -99,6 +99,11 @@ export async function handleLeaveTeamEvent(serverUrl: string, msg: WebSocketMess
 
             if (user.isGuest) {
                 updateUsersNoLongerVisible(serverUrl);
+            }
+        } else {
+            const memberships = await queryTeamMemberships(database, teamId, [userId]).fetch();
+            if (memberships.length) {
+                await operator.batchRecords(memberships.map((m) => m.prepareDestroyPermanently()), 'handleLeaveTeamEvent');
             }
         }
     } catch (error) {

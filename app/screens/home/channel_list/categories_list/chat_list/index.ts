@@ -8,15 +8,18 @@ import {distinctUntilChanged, map, shareReplay, switchMap} from 'rxjs/operators'
 import {queryAIBots} from '@agents/database/queries/bot';
 import {observeIsAgentsEnabled} from '@agents/database/queries/version';
 import {Preferences} from '@constants';
-import {getDisplayNamePreferenceAsBool} from '@helpers/api/preference';
+import DatabaseManager from '@database/manager';
+import {getDisplayNamePreferenceAsBool, getSidebarPreferenceAsBool} from '@helpers/api/preference';
 import {DEFAULT_LOCALE} from '@i18n';
-import {queryDisplayNamePreferences} from '@queries/servers/preference';
+import WebsocketManager from '@managers/websocket_manager';
+import {queryDisplayNamePreferences, querySidebarPreferences} from '@queries/servers/preference';
 import {observeCurrentTeamId} from '@queries/servers/system';
 import {observeCurrentUser} from '@queries/servers/user';
 import {getUserTimezone} from '@utils/user';
 
 import ChatList from './chat_list';
 import {observeChats} from './observe_chats';
+import {observePeopleIds, observeTeamChats, withoutTeamLimit} from './observe_team_chats';
 
 import type {WithDatabaseArgs} from '@typings/database/database';
 
@@ -27,8 +30,15 @@ const enhanced = withObservables([], ({database}: WithDatabaseArgs) => {
         distinctUntilChanged((a, b) => a.id === b.id && a.locale === b.locale),
     );
     const teamId = observeCurrentTeamId(database);
-    const data = combineLatest([user, teamId]).pipe(
-        switchMap(([{id, locale}, team]) => observeChats(database, id, locale, team)),
+    const isTeamMembersOnly = querySidebarPreferences(database, Preferences.CHANNEL_SIDEBAR_TEAM_MEMBERS_ONLY).observeWithColumns(['value']).pipe(
+        map((prefs) => getSidebarPreferenceAsBool(prefs, Preferences.CHANNEL_SIDEBAR_TEAM_MEMBERS_ONLY)),
+        distinctUntilChanged(),
+    );
+    const data = combineLatest([user, teamId, isTeamMembersOnly]).pipe(
+        switchMap(([{id, locale}, team, isLimited]) => {
+            const chats = observeChats(database, id, locale, team);
+            return isLimited ? observeTeamChats(database, id, team, chats) : withoutTeamLimit(chats);
+        }),
         shareReplay({bufferSize: 1, refCount: true}),
     );
 
@@ -43,11 +53,17 @@ const enhanced = withObservables([], ({database}: WithDatabaseArgs) => {
         chats: data.pipe(map((d) => d.chats)),
         categories: data.pipe(map((d) => d.categories)),
         unreadIds: data.pipe(map((d) => d.unreadIds)),
+        isConnected: WebsocketManager.observeWebsocketState(DatabaseManager.getServerUrlForDatabase(database) ?? '').pipe(
+            map((state) => state === 'connected'),
+            distinctUntilChanged(),
+        ),
         isMilitaryTime: queryDisplayNamePreferences(database).observeWithColumns(['value']).pipe(
             switchMap((prefs) => of$(getDisplayNamePreferenceAsBool(prefs, Preferences.USE_MILITARY_TIME))),
         ),
         timezone: currentUser.pipe(map((u) => getUserTimezone(u))),
         currentUserId: user.pipe(map((u) => u.id)),
+        peopleIds: observePeopleIds(data),
+        teamId,
     };
 });
 
