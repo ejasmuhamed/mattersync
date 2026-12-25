@@ -159,13 +159,13 @@ export function blendColors(background: string, foreground: string, opacity: num
 
 const themeTypeMap: ThemeTypeMap = {
     Mattermost: 'denim',
-    Organization: 'sapphire',
-    'Mattermost Dark': 'indigo',
+    Organization: 'denim',
+    'Mattermost Dark': 'onyx',
     'Windows Dark': 'onyx',
     Denim: 'denim',
-    Sapphire: 'sapphire',
-    Quartz: 'quartz',
-    Indigo: 'indigo',
+    Sapphire: Preferences.REPLACED_THEMES.sapphire,
+    Quartz: Preferences.REPLACED_THEMES.quartz,
+    Indigo: Preferences.REPLACED_THEMES.indigo,
     Onyx: 'onyx',
     custom: 'custom',
 };

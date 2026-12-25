@@ -120,9 +120,9 @@ describe('Account - Theme Color Settings', () => {
         await ThemeDisplaySettingsScreen.back();
 
         // * Verify on display settings screen and custom theme is shown
-        // The theme.type value for a custom theme is 'custom' (lowercase) which is what the info field displays
+        // The info field shows the name of the selected theme
         await DisplaySettingsScreen.toBeVisible();
-        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('custom');
+        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('Custom Theme');
 
         // # Go back into theme settings and restore Denim (default)
         await ThemeDisplaySettingsScreen.open();
@@ -131,7 +131,7 @@ describe('Account - Theme Color Settings', () => {
 
         // * Verify Denim is restored
         await DisplaySettingsScreen.toBeVisible();
-        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('Denim');
+        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('Light');
 
         // # Navigate back to channel list
         await DisplaySettingsScreen.back();
@@ -192,15 +192,15 @@ describe('Account - Theme Color Settings', () => {
         // * Verify "Custom Theme" is listed with a check mark at the bottom
         await expect(ThemeDisplaySettingsScreen.customOptionSelected).toBeVisible();
 
-        // # Go back into theme settings and select one of the default themes (Sapphire)
-        await ThemeDisplaySettingsScreen.sapphireOption.tap();
+        // # Go back into theme settings and select one of the default themes (Dark)
+        await ThemeDisplaySettingsScreen.onyxOption.tap();
 
         // # Tap the back arrow to save
         await ThemeDisplaySettingsScreen.back();
 
-        // * Verify the default theme (Sapphire) that was selected in the last step displays
+        // * Verify the default theme (Dark) that was selected in the last step displays
         await DisplaySettingsScreen.toBeVisible();
-        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('Sapphire');
+        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('Dark');
 
         // # Restore Denim (default) for clean state
         await ThemeDisplaySettingsScreen.open();
@@ -209,7 +209,7 @@ describe('Account - Theme Color Settings', () => {
 
         // * Verify Denim is set
         await DisplaySettingsScreen.toBeVisible();
-        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('Denim');
+        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('Light');
 
         // # Navigate back to channel list
         await DisplaySettingsScreen.back();

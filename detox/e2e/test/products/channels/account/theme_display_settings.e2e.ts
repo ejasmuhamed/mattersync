@@ -56,26 +56,23 @@ describe('Account - Settings - Theme Display Settings', () => {
     it('MM-T5111_1 - should match elements on theme display settings screen', async () => {
         // * Verify basic elements on theme display settings screen
         await expect(ThemeDisplaySettingsScreen.denimOption).toBeVisible();
-        await expect(ThemeDisplaySettingsScreen.sapphireOption).toBeVisible();
-        await expect(ThemeDisplaySettingsScreen.quartzOption).toBeVisible();
-        await expect(ThemeDisplaySettingsScreen.indigoOption).toBeVisible();
         await expect(ThemeDisplaySettingsScreen.onyxOption).toBeVisible();
     });
 
     it('MM-T5111_2 - should be able to select a theme and save by tapping navigation back button', async () => {
-        // # Tap on a sapphire option and tap on back button
-        await ThemeDisplaySettingsScreen.sapphireOption.tap();
+        // # Tap on a onyx option and tap on back button
+        await ThemeDisplaySettingsScreen.onyxOption.tap();
         await ThemeDisplaySettingsScreen.back();
 
-        // * Verify on display settings screen and sapphire is set
+        // * Verify on display settings screen and onyx is set
         await DisplaySettingsScreen.toBeVisible();
-        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('Sapphire');
+        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('Dark');
 
         // # Go back to theme display settings screen
         await ThemeDisplaySettingsScreen.open();
 
-        // * Verify sapphire option is selected
-        await expect(ThemeDisplaySettingsScreen.sapphireOptionSelected).toBeVisible();
+        // * Verify onyx option is selected
+        await expect(ThemeDisplaySettingsScreen.onyxOptionSelected).toBeVisible();
 
         // # Tap on denim option and tap on back button
         await ThemeDisplaySettingsScreen.denimOption.tap();
@@ -83,7 +80,7 @@ describe('Account - Settings - Theme Display Settings', () => {
 
         // * Verify on display settings screen and denim is set
         await DisplaySettingsScreen.toBeVisible();
-        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('Denim');
+        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('Light');
 
         // # Go back to theme display settings screen
         await ThemeDisplaySettingsScreen.open();

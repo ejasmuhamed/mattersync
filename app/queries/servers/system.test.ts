@@ -785,6 +785,12 @@ describe('system observe functions', () => {
         expect(keys).toEqual(['denim']);
     });
 
+    it('observeAllowedThemesKeys offers the closest theme for the ones the app no longer has', async () => {
+        await operator.handleConfigs({configs: [{id: 'AllowedThemes', value: 'quartz,indigo'}], configsToDelete: [], prepareRecordsOnly: false});
+        const keys = await firstValueFrom(observeAllowedThemesKeys(database));
+        expect(keys).toEqual(['denim', 'onyx']);
+    });
+
     it('observeOnlyUnreads emits false when not set', async () => {
         expect(await firstValueFrom(observeOnlyUnreads(database))).toBe(false);
     });

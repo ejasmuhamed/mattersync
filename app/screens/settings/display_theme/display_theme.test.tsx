@@ -1,7 +1,7 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-import {fireEvent, render, screen, waitFor} from '@testing-library/react-native';
+import {fireEvent, screen, waitFor} from '@testing-library/react-native';
 import React from 'react';
 import {BackHandler} from 'react-native';
 
@@ -38,17 +38,19 @@ describe('DisplayTheme', () => {
     });
 
     it('should render with a few themes, denim selected', () => {
-        render(
+        renderWithIntl(
             <DisplayTheme
-                allowedThemeKeys={['denim', 'sapphire']}
+                allowedThemeKeys={['denim', 'onyx']}
                 {...displayThemeOtherProps}
             />);
 
+        expect(screen.getByText('Light')).toBeTruthy();
+        expect(screen.getByText('Dark')).toBeTruthy();
         expect(screen.getByTestId('theme_display_settings.denim.option')).toBeTruthy();
         expect(screen.getByTestId('theme_display_settings.denim.option.selected')).toBeTruthy();
 
-        expect(screen.getByTestId('theme_display_settings.sapphire.option')).toBeTruthy();
-        expect(screen.queryByTestId('theme_display_settings.sapphire.option.selected')).toBeFalsy();
+        expect(screen.getByTestId('theme_display_settings.onyx.option')).toBeTruthy();
+        expect(screen.queryByTestId('theme_display_settings.onyx.option.selected')).toBeFalsy();
     });
 
     it('should render with custom theme, current theme is custom', () => {
@@ -169,26 +171,26 @@ describe('DisplayTheme', () => {
     it('should not call popTopScreen (closes the screen) when changing theme', async () => {
         renderWithIntl(
             <DisplayTheme
-                allowedThemeKeys={['denim', 'sapphire']}
+                allowedThemeKeys={['denim', 'onyx']}
                 {...displayThemeOtherProps}
             />,
         );
 
-        const sapphireTile = screen.getByTestId('theme_display_settings.sapphire.option');
+        const onyxTile = screen.getByTestId('theme_display_settings.onyx.option');
 
-        fireEvent.press(sapphireTile);
+        fireEvent.press(onyxTile);
 
-        jest.mocked(useTheme).mockImplementation(() => ({...Preferences.THEMES.sapphire, type: 'Sapphire'}));
+        jest.mocked(useTheme).mockImplementation(() => ({...Preferences.THEMES.onyx, type: 'Onyx'}));
 
         screen.rerender(
             <DisplayTheme
-                allowedThemeKeys={['denim', 'sapphire']}
+                allowedThemeKeys={['denim', 'onyx']}
                 {...displayThemeOtherProps}
             />,
         );
 
         await waitFor(() => {
-            expect(screen.getByTestId('theme_display_settings.sapphire.option.selected')).toBeTruthy();
+            expect(screen.getByTestId('theme_display_settings.onyx.option.selected')).toBeTruthy();
         });
 
         expect(navigateBack).toHaveBeenCalledTimes(0);
@@ -217,14 +219,14 @@ describe('DisplayTheme', () => {
         const numOfSavePreferenceCalls = 2;
         renderWithIntl(
             <DisplayTheme
-                allowedThemeKeys={['denim', 'sapphire']}
+                allowedThemeKeys={['denim', 'onyx']}
                 {...displayThemeOtherProps}
             />,
         );
 
-        const sapphireTile = screen.getByTestId('theme_display_settings.sapphire.option');
+        const onyxTile = screen.getByTestId('theme_display_settings.onyx.option');
 
-        fireEvent.press(sapphireTile);
+        fireEvent.press(onyxTile);
 
         jest.advanceTimersByTime(750);
         jest.useRealTimers();
@@ -235,7 +237,7 @@ describe('DisplayTheme', () => {
                 expect.arrayContaining([
                     expect.objectContaining({
                         category: 'theme',
-                        value: expect.stringContaining('"type":"Sapphire"'),
+                        value: expect.stringContaining('"type":"Onyx"'),
                     }),
                 ]),
             );
@@ -259,14 +261,14 @@ describe('DisplayTheme', () => {
         const numOfSavePreferenceCalls = 1;
         renderWithIntl(
             <DisplayTheme
-                allowedThemeKeys={['denim', 'sapphire']}
+                allowedThemeKeys={['denim', 'onyx']}
                 {...displayThemeOtherProps}
             />,
         );
 
-        const sapphireTile = screen.getByTestId('theme_display_settings.sapphire.option');
+        const onyxTile = screen.getByTestId('theme_display_settings.onyx.option');
 
-        fireEvent.press(sapphireTile);
+        fireEvent.press(onyxTile);
 
         await waitFor(() => {
             expect(savePreference).toHaveBeenCalledWith(
@@ -274,7 +276,7 @@ describe('DisplayTheme', () => {
                 expect.arrayContaining([
                     expect.objectContaining({
                         category: 'theme',
-                        value: expect.stringContaining('"type":"Sapphire"'),
+                        value: expect.stringContaining('"type":"Onyx"'),
                     }),
                 ]),
             );

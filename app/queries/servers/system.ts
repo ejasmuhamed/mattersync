@@ -600,7 +600,7 @@ export const observeAllowedThemesKeys = (database: Database) => {
         switchMap((allowedThemes) => {
             let acceptableThemes = defaultThemeKeys;
             if (allowedThemes) {
-                const allowedThemeKeys = (allowedThemes ?? '').split(',').filter(String);
+                const allowedThemeKeys: string[] = (allowedThemes ?? '').split(',').filter(String).map((k) => Preferences.REPLACED_THEMES[k] ?? k);
                 if (allowedThemeKeys.length) {
                     acceptableThemes = defaultThemeKeys.filter((k) => allowedThemeKeys.includes(k));
                 }

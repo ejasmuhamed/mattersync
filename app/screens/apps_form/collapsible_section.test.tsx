@@ -35,7 +35,7 @@ function getProps(overrides: Partial<React.ComponentProps<typeof CollapsibleSect
     };
 }
 
-// The five core themes the PR checklist requires us to verify against.
+// The themes the app ships with.
 const CORE_THEME_KEYS = Object.keys(Preferences.THEMES) as Array<keyof typeof Preferences.THEMES>;
 
 // renderWithIntlAndTheme is pinned to the default theme, so drive the theme
@@ -353,9 +353,9 @@ describe('CollapsibleSection theme consistency', () => {
     });
 
     // Fails loudly if the shipped set of core themes changes, so this suite can't
-    // silently stop covering all five.
-    it('exercises the five core themes', () => {
-        expect(CORE_THEME_KEYS).toEqual(['denim', 'sapphire', 'quartz', 'indigo', 'onyx']);
+    // silently stop covering all of them.
+    it('exercises every core theme', () => {
+        expect(CORE_THEME_KEYS).toEqual(['denim', 'onyx']);
     });
 
     it.each(CORE_THEME_KEYS)('renders with theme-derived colors in the %s theme', (key) => {

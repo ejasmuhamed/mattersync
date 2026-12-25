@@ -5,7 +5,7 @@ type LegacyThemeKey = 'default' | 'organization' | 'mattermostDark' | 'windows10
 
 type LegacyThemeType = 'Mattermost' | 'Organization' | 'Mattermost Dark' | 'Windows Dark';
 
-type ThemeKey = 'denim' | 'sapphire' | 'quartz' | 'indigo' | 'onyx' | 'custom';
+type ThemeKey = 'denim' | 'onyx' | 'custom';
 
 type ThemeType = 'Denim' | 'Sapphire' | 'Quartz' | 'Indigo' | 'Onyx' | 'custom';
 

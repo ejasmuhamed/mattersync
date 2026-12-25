@@ -2,271 +2,142 @@
 // See LICENSE.txt for license information.
 
 import React from 'react';
-import Svg, {Rect, G, Circle} from 'react-native-svg';
+import Svg, {Circle, ClipPath, Defs, G, Rect} from 'react-native-svg';
 
+import {getBubbleTheme, getWallpaperColors} from '@components/post_list/post/bubble/utils';
 import {changeOpacity} from '@utils/theme';
 
 type ThemeThumbnailProps = {
-    borderColorBase: string;
-    borderColorMix: string;
+    borderColor: string;
     theme: Theme;
     width: number;
 }
 
-const ThemeThumbnail = ({borderColorBase, borderColorMix, theme, width}: ThemeThumbnailProps): React.JSX.Element => {
-    // the original height of the thumbnail
-    const baseWidth = 180;
-    const baseHeight = 134;
+const BASE_WIDTH = 160;
+const BASE_HEIGHT = 190;
+const RADIUS = 12;
+const HEADER_HEIGHT = 30;
+const FOOTER_HEIGHT = 26;
+const LINE_HEIGHT = 5;
+const CLIP_ID = 'theme_thumbnail';
 
-    // calculate actual height proportionally to base size
-    const height = Math.round((width * baseHeight) / baseWidth);
+type Bubble = {
+    isOwn: boolean;
+    lines: number[];
+    y: number;
+}
 
-    // convenience values of various sub elements of the thumbnail
-    const sidebarWidth = 80;
-    const postsContainerWidth = 100;
-    const spacing = 8;
-    const rowHeight = 6;
-    const rowRadius = rowHeight / 2;
-    const postInputHeight = 10;
-    const postWidth = postsContainerWidth - (spacing * 2);
-    const channelNameWidth = sidebarWidth - (spacing * 3) - (rowHeight * 2);
-    const buttonWidth = postsContainerWidth - (spacing * 8);
+const BUBBLES: Bubble[] = [
+    {isOwn: false, lines: [72, 48], y: 40},
+    {isOwn: true, lines: [56], y: 74},
+    {isOwn: false, lines: [60], y: 98},
+    {isOwn: true, lines: [76, 40], y: 122},
+];
+
+/** A small drawing of a chat in the given theme. */
+const ThemeThumbnail = ({borderColor, theme, width}: ThemeThumbnailProps) => {
+    const height = Math.round((width * BASE_HEIGHT) / BASE_WIDTH);
+    const text = changeOpacity(theme.centerChannelColor, 0.32);
+    const faint = changeOpacity(theme.centerChannelColor, 0.12);
+    const footerY = BASE_HEIGHT - FOOTER_HEIGHT;
 
     return (
         <Svg
-            width={width}
-            height={height}
-            viewBox={`-2 -2 ${baseWidth + 4} ${baseHeight + 4}`}
             fill='none'
+            height={height}
+            viewBox={`-2 -2 ${BASE_WIDTH + 4} ${BASE_HEIGHT + 4}`}
+            width={width}
         >
-            <Rect
-                fill={theme.centerChannelBg}
-                x='0'
-                y='0'
-                width={baseWidth}
-                height={baseHeight}
-            />
-            <Rect
-                fill={theme.newMessageSeparator}
-                x={sidebarWidth}
-                y={(spacing * 4) + (rowHeight * 3)}
-                width={postsContainerWidth}
-                height='1'
-            />
-            <Rect
-                fill={theme.buttonBg}
-                x={sidebarWidth + (spacing * 4)}
-                y={(spacing * 8) + (rowHeight * 6) + 1}
-                width={buttonWidth}
-                height={rowHeight}
-                rx={rowRadius}
-            />
-            <Rect
-                fill={changeOpacity(theme.centerChannelColor, 0.16)}
-                x={sidebarWidth + spacing}
-                y={(spacing * 9) + (rowHeight * 7) + 1}
-                width={postWidth}
-                height={postInputHeight}
-                rx={postInputHeight / 2}
-            />
-            <Rect
-                fill={theme.centerChannelBg}
-                x={sidebarWidth + spacing + 1}
-                y={(spacing * 9) + (rowHeight * 7) + 2}
-                width={postWidth - 2}
-                height={postInputHeight - 2}
-                rx={(postInputHeight - 2) / 2}
-            />
-            <G fill={changeOpacity(theme.centerChannelColor, 0.16)}>
+            <Defs>
+                <ClipPath id={CLIP_ID}>
+                    <Rect
+                        height={BASE_HEIGHT}
+                        rx={RADIUS}
+                        width={BASE_WIDTH}
+                    />
+                </ClipPath>
+            </Defs>
+            <G clipPath={`url(#${CLIP_ID})`}>
                 <Rect
-                    x={sidebarWidth + spacing}
-                    y={spacing}
-                    width={postWidth}
-                    height={rowHeight}
-                    rx={rowRadius}
+                    fill={getWallpaperColors(theme).background}
+                    height={BASE_HEIGHT}
+                    width={BASE_WIDTH}
                 />
                 <Rect
-                    x={sidebarWidth + spacing}
-                    y={(spacing * 2) + rowHeight}
-                    width={postWidth}
-                    height={rowHeight}
-                    rx={rowRadius}
+                    fill={theme.centerChannelBg}
+                    height={HEADER_HEIGHT}
+                    width={BASE_WIDTH}
                 />
-                <Rect
-                    x={sidebarWidth + spacing}
-                    y={(spacing * 3) + (rowHeight * 2)}
-                    width={postWidth}
-                    height={rowHeight}
-                    rx={rowRadius}
-                />
-                <Rect
-                    x={sidebarWidth + spacing}
-                    y={(spacing * 5) + (rowHeight * 3) + 1}
-                    width={postWidth}
-                    height={rowHeight}
-                    rx={rowRadius}
-                />
-                <Rect
-                    x={sidebarWidth + spacing}
-                    y={(spacing * 6) + (rowHeight * 4) + 1}
-                    width={postWidth}
-                    height={rowHeight}
-                    rx={rowRadius}
-                />
-                <Rect
-                    x={sidebarWidth + spacing}
-                    y={(spacing * 7) + (rowHeight * 5) + 1}
-                    width={postWidth}
-                    height={rowHeight}
-                    rx={rowRadius}
-                />
-            </G>
-            <G>
-                <Rect
-                    fill={theme.sidebarBg}
-                    x='0'
-                    y='0'
-                    width={sidebarWidth}
-                    height={baseHeight}
-                />
-                <G fill={changeOpacity(theme.sidebarText, 0.48)}>
-                    <Circle
-                        cx={spacing + rowRadius}
-                        cy={spacing + rowRadius}
-                        r={rowRadius}
-                    />
-                    <Circle
-                        cx={spacing + rowRadius}
-                        cy={(spacing * 2) + rowHeight + rowRadius}
-                        r={rowRadius}
-                    />
-                    <Circle
-                        cx={spacing + rowRadius}
-                        cy={(spacing * 4) + (rowHeight * 3) + rowRadius}
-                        r={rowRadius}
-                    />
-                    <Circle
-                        cx={spacing + rowRadius}
-                        cy={(spacing * 5) + (rowHeight * 4) + rowRadius}
-                        r={rowRadius}
-                    />
-                    <Circle
-                        cx={spacing + rowRadius}
-                        cy={(spacing * 7) + (rowHeight * 6) + rowRadius}
-                        r={rowRadius}
-                    />
-                    <Circle
-                        cx={spacing + rowRadius}
-                        cy={(spacing * 8) + (rowHeight * 7) + rowRadius}
-                        r={rowRadius}
-                    />
-                    <Rect
-                        x={(spacing * 1.5) + rowHeight}
-                        y={spacing}
-                        width={channelNameWidth}
-                        height={rowHeight}
-                        rx={rowRadius}
-                    />
-                    <Rect
-                        x={(spacing * 1.5) + rowHeight}
-                        y={(spacing * 2) + rowHeight}
-                        width={channelNameWidth}
-                        height={rowHeight}
-                        rx={rowRadius}
-                    />
-                    <Rect
-                        x={(spacing * 1.5) + rowHeight}
-                        y={(spacing * 4) + (rowHeight * 3)}
-                        width={channelNameWidth}
-                        height={rowHeight}
-                        rx={rowRadius}
-                    />
-                    <Rect
-                        x={(spacing * 1.5) + rowHeight}
-                        y={(spacing * 5) + (rowHeight * 4)}
-                        width={channelNameWidth}
-                        height={rowHeight}
-                        rx={rowRadius}
-                    />
-                    <Rect
-                        x={(spacing * 1.5) + rowHeight}
-                        y={(spacing * 6) + (rowHeight * 5)}
-                        width={channelNameWidth}
-                        height={rowHeight}
-                        rx={rowRadius}
-                    />
-                    <Rect
-                        x={(spacing * 1.5) + rowHeight}
-                        y={(spacing * 7) + (rowHeight * 6)}
-                        width={channelNameWidth}
-                        height={rowHeight}
-                        rx={rowRadius}
-                    />
-                    <Rect
-                        x={(spacing * 1.5) + rowHeight}
-                        y={(spacing * 8) + (rowHeight * 7)}
-                        width={channelNameWidth}
-                        height={rowHeight}
-                        rx={rowRadius}
-                    />
-                    <Rect
-                        x={(spacing * 1.5) + rowHeight}
-                        y={(spacing * 9) + (rowHeight * 8)}
-                        width={channelNameWidth}
-                        height={rowHeight}
-                        rx={rowRadius}
-                    />
-                </G>
                 <Circle
+                    cx={20}
+                    cy={HEADER_HEIGHT / 2}
                     fill={theme.onlineIndicator}
-                    cx={spacing + rowRadius}
-                    cy={(spacing * 3) + (rowHeight * 2) + rowRadius}
-                    r={rowRadius}
+                    r={8}
+                />
+                <Rect
+                    fill={text}
+                    height={LINE_HEIGHT}
+                    rx={LINE_HEIGHT / 2}
+                    width={56}
+                    x={36}
+                    y={(HEADER_HEIGHT - LINE_HEIGHT) / 2}
+                />
+                {BUBBLES.map(({isOwn, lines, y}) => {
+                    const bubbleWidth = Math.max(...lines) + 16;
+                    const x = isOwn ? BASE_WIDTH - bubbleWidth - 10 : 10;
+                    return (
+                        <G key={y}>
+                            <Rect
+                                fill={getBubbleTheme(theme, isOwn).centerChannelBg}
+                                height={(lines.length * 10) + 8}
+                                rx={8}
+                                width={bubbleWidth}
+                                x={x}
+                                y={y}
+                            />
+                            {lines.map((lineWidth, index) => (
+                                <Rect
+                                    key={lineWidth}
+                                    fill={text}
+                                    height={LINE_HEIGHT}
+                                    rx={LINE_HEIGHT / 2}
+                                    width={lineWidth}
+                                    x={x + 8}
+                                    y={y + 7 + (index * 10)}
+                                />
+                            ))}
+                        </G>
+                    );
+                })}
+                <Rect
+                    fill={theme.centerChannelBg}
+                    height={FOOTER_HEIGHT}
+                    width={BASE_WIDTH}
+                    y={footerY}
+                />
+                <Rect
+                    fill={faint}
+                    height={14}
+                    rx={7}
+                    width={BASE_WIDTH - 44}
+                    x={10}
+                    y={footerY + 6}
                 />
                 <Circle
-                    fill={theme.awayIndicator}
-                    cx={spacing + rowRadius}
-                    cy={(spacing * 6) + (rowHeight * 5) + rowRadius}
-                    r={rowRadius}
+                    cx={BASE_WIDTH - 18}
+                    cy={footerY + 13}
+                    fill={theme.buttonBg}
+                    r={8}
                 />
-                <Circle
-                    fill={theme.dndIndicator}
-                    cx={spacing + rowRadius}
-                    cy={(spacing * 9) + (rowHeight * 8) + rowRadius}
-                    r={rowRadius}
-                />
-                <G fill={theme.sidebarUnreadText}>
-                    <Circle
-                        cx={(spacing * 2.5) + rowHeight + channelNameWidth}
-                        cy={(spacing * 3) + (rowHeight * 2) + rowRadius}
-                        r={rowRadius}
-                    />
-                    <Rect
-                        x={(spacing * 1.5) + rowHeight}
-                        y={(spacing * 3) + (rowHeight * 2)}
-                        width={channelNameWidth}
-                        height={rowHeight}
-                        rx={rowRadius}
-                    />
-                </G>
             </G>
             <Rect
-                x='-1'
-                y='-1'
-                width={baseWidth + 2}
-                height={baseHeight + 2}
-                rx='4'
-                stroke={borderColorBase}
-                strokeWidth='2'
-            />
-            <Rect
-                x='-1'
-                y='-1'
-                width={baseWidth + 2}
-                height={baseHeight + 2}
-                rx='4'
-                stroke={borderColorMix}
-                strokeWidth='2'
+                height={BASE_HEIGHT + 2}
+                rx={RADIUS + 1}
+                stroke={borderColor}
+                strokeWidth={2}
+                width={BASE_WIDTH + 2}
+                x={-1}
+                y={-1}
             />
         </Svg>
     );

@@ -13,6 +13,7 @@ import useAndroidHardwareBackHandler from '@hooks/android_back_handler';
 import useUserTimezoneProps from '@hooks/user_timezone';
 import {usePreventDoubleTap} from '@hooks/utils';
 import {navigateBack, navigateToSettingsScreen} from '@screens/navigation';
+import {getThemeName} from '@screens/settings/display_theme/theme_name';
 
 import type UserModel from '@typings/database/models/servers/user';
 
@@ -88,7 +89,7 @@ const Display = ({currentUser, hasMilitaryTimeFormat, isCRTEnabled, isCRTSwitchE
                     <SettingItem
                         optionName='theme'
                         onPress={goToThemeSettings}
-                        info={theme.type!}
+                        info={getThemeName(intl, theme.type)}
                         testID='display_settings.theme.option'
                     />
                 )}

@@ -2,6 +2,7 @@
 // See LICENSE.txt for license information.
 
 import React, {useCallback, useMemo} from 'react';
+import {useIntl} from 'react-intl';
 import {Text, TouchableOpacity, useWindowDimensions, View} from 'react-native';
 
 import CompassIcon from '@components/compass_icon';
@@ -11,6 +12,7 @@ import {useIsTablet} from '@hooks/device';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
+import {getThemeName} from './theme_name';
 import ThemeThumbnail from './theme_thumbnail';
 
 const TILE_PADDING = 16;
@@ -25,19 +27,16 @@ const getStyleSheet = makeStyleSheetFromTheme((theme) => {
             position: 'relative',
             alignItems: 'flex-start',
         },
-        thumbnail: {
-            resizeMode: 'stretch',
-        },
         check: {
             position: 'absolute',
-            right: 5,
-            bottom: 5,
-            color: theme.sidebarTextActiveBorder,
+            right: 8,
+            top: 8,
+            color: theme.buttonBg,
         },
         label: {
             color: theme.centerChannelColor,
             ...typography('Body', 200),
-            textTransform: 'capitalize',
+            textAlign: 'center',
         },
         tilesContainer: {
             marginBottom: 30,
@@ -90,14 +89,15 @@ export const ThemeTile = ({
 
     return (
         <TouchableOpacity
+            accessibilityRole='radio'
+            accessibilityState={{selected}}
             onPress={onPressHandler}
             style={[styles.container, layoutStyle.container]}
             testID={testID}
         >
             <View style={[styles.imageWrapper, layoutStyle.thumbnail]}>
                 <ThemeThumbnail
-                    borderColorBase={selected ? activeTheme.buttonBg : activeTheme.centerChannelBg}
-                    borderColorMix={selected ? activeTheme.buttonBg : changeOpacity(activeTheme.centerChannelColor, 0.16)}
+                    borderColor={selected ? activeTheme.buttonBg : changeOpacity(activeTheme.centerChannelColor, 0.16)}
                     theme={theme}
                     width={layoutStyle.thumbnail.width}
                 />
@@ -121,6 +121,7 @@ type ThemeTilesProps = {
     selectedTheme: string | undefined;
 }
 export const ThemeTiles = ({allowedThemeKeys, onThemeChange, selectedTheme}: ThemeTilesProps) => {
+    const intl = useIntl();
     const theme = useTheme();
 
     const styles = getStyleSheet(theme);
@@ -137,7 +138,7 @@ export const ThemeTiles = ({allowedThemeKeys, onThemeChange, selectedTheme}: The
                             key={themeKey}
                             label={(
                                 <Text style={styles.label}>
-                                    {themeKey}
+                                    {getThemeName(intl, themeKey)}
                                 </Text>
                             )}
                             action={onThemeChange}

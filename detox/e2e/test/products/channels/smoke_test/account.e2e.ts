@@ -227,7 +227,7 @@ describe('Smoke Test - Account', () => {
 
         // * Verify on display settings screen and denim is set
         await DisplaySettingsScreen.toBeVisible();
-        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('Denim');
+        await expect(DisplaySettingsScreen.themeOptionInfo).toHaveText('Light');
 
         // # Open clock display settings screen, select twelve hour option, and tap on back button
         await ClockDisplaySettingsScreen.open();

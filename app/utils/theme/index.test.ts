@@ -23,21 +23,6 @@ describe('getKeyboardAppearanceFromTheme', () => {
         expect(keyboardAppearance).toBe('light');
     });
 
-    it('should return "light" keyboard appearance for sapphire theme', () => {
-        const keyboardAppearance = getKeyboardAppearanceFromTheme(themes.sapphire);
-        expect(keyboardAppearance).toBe('light');
-    });
-
-    it('should return "dark" keyboard appearance for quartz theme', () => {
-        const keyboardAppearance = getKeyboardAppearanceFromTheme(themes.quartz);
-        expect(keyboardAppearance).toBe('light');
-    });
-
-    it('should return "dark" keyboard appearance for indigo theme', () => {
-        const keyboardAppearance = getKeyboardAppearanceFromTheme(themes.indigo);
-        expect(keyboardAppearance).toBe('dark');
-    });
-
     it('should return "dark" keyboard appearance for onyx theme', () => {
         const keyboardAppearance = getKeyboardAppearanceFromTheme(themes.onyx);
         expect(keyboardAppearance).toBe('dark');
@@ -166,6 +151,16 @@ describe('blendColors', () => {
 });
 
 describe('setThemeDefaults', () => {
+    it.each([
+        ['Sapphire', 'denim'],
+        ['Quartz', 'denim'],
+        ['Organization', 'denim'],
+        ['Indigo', 'onyx'],
+        ['Mattermost Dark', 'onyx'],
+    ] as const)('should show a saved %s theme as %s', (type, key) => {
+        expect(setThemeDefaults({...themes.denim, type})).toBe(themes[key]);
+    });
+
     it('should set theme defaults', () => {
         const theme = {sidebarBg: '#000000'} as ExtendedTheme;
         const result = setThemeDefaults(theme);
