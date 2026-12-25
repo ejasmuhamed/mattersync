@@ -16,6 +16,7 @@ import {getViewPortWidth} from '@utils/images';
 
 import File from './file';
 import Files from './files';
+import UploadProgress from './upload_progress';
 
 import type {PostConfig} from '@context/post_config';
 import type FileModel from '@typings/database/models/servers/file';
@@ -44,7 +45,9 @@ jest.mock('@hooks/utils', () => ({
     usePreventDoubleTap: (fn: () => void) => fn,
 }));
 
+jest.mock('./upload_progress');
 jest.mock('@utils/file', () => ({
+    ...jest.requireActual('@utils/file'),
     fileExists: jest.fn().mockResolvedValue(true),
     isImage: jest.fn().mockReturnValue(true),
     isVideo: jest.fn().mockReturnValue(false),
@@ -823,5 +826,33 @@ describe('Files', () => {
             expect(fileExists).toHaveBeenCalledWith('/path/to/file1.png');
             expect(fileExists).toHaveBeenCalledWith('/path/to/file3.png');
         });
+    });
+
+    it('should show the progress only on the files still uploading, and not once the message failed', () => {
+        const filesInfo = [
+            TestHelper.fakeFileInfo({id: 'uploading:client1'}),
+            TestHelper.fakeFileInfo({id: 'uploaded'}),
+        ];
+        jest.mocked(useImageAttachments).mockReturnValue({images: filesInfo, nonImages: []});
+        jest.mocked(UploadProgress).mockClear();
+
+        const {rerender} = render(
+            <Files
+                {...getBaseProps()}
+                filesInfo={filesInfo}
+            />,
+        );
+        const clientIds = jest.mocked(UploadProgress).mock.calls.map(([props]) => props.clientId);
+        expect([...new Set(clientIds)]).toEqual(['client1']);
+
+        jest.mocked(UploadProgress).mockClear();
+        rerender(
+            <Files
+                {...getBaseProps()}
+                failed={true}
+                filesInfo={filesInfo}
+            />,
+        );
+        expect(UploadProgress).not.toHaveBeenCalled();
     });
 });

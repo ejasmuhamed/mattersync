@@ -76,6 +76,7 @@ describe('draft upload manager', () => {
     });
 
     afterEach(async () => {
+        (mockClient.apiClient.upload as jest.Mock).mockClear();
         await DatabaseManager.destroyServerDatabase(url);
     });
 
@@ -101,6 +102,52 @@ describe('draft upload manager', () => {
         expect(draft?.files[0].id).toBe(fileServerId);
 
         expect(manager.isUploading(fileClientId)).toBe(false);
+    });
+
+    it('should keep uploading a file whose message was sent, without touching the draft', async () => {
+        const manager = new DraftEditPostUploadManagerSingleton();
+        const uploadMocks = mockUpload();
+        const file = {clientId: 'clientId', localPath: 'path1'} as FileInfo;
+        await addFilesToDraft(url, channelId, rootId, [file]);
+        manager.prepareUpload(url, file, channelId, rootId, 0);
+
+        const uploads = manager.uploadDetached(url, [file], channelId, rootId);
+        uploadMocks.resolvePromise!({ok: true, code: 201, data: {file_infos: [{id: 'serverId'}]}});
+
+        expect(await uploads).toEqual([expect.objectContaining({id: 'serverId', clientId: 'clientId', localPath: 'path1'})]);
+        expect(mockClient.apiClient.upload).toHaveBeenCalledTimes(1);
+        const draft = await getDraft(operator.database, channelId, rootId);
+        expect(draft?.files[0].id).toBeUndefined();
+    });
+
+    it('should return a file that finished uploading right before its message was sent', async () => {
+        const manager = new DraftEditPostUploadManagerSingleton();
+        const uploadMocks = mockUpload();
+        const file = {clientId: 'clientId', localPath: 'path1'} as FileInfo;
+        manager.prepareUpload(url, file, channelId, rootId, 0);
+        uploadMocks.resolvePromise!({ok: true, code: 201, data: {file_infos: [{id: 'serverId'}]}});
+        await manager.waitForUpload('clientId');
+
+        expect(await manager.uploadDetached(url, [file], channelId, rootId)).toEqual([expect.objectContaining({id: 'serverId'})]);
+
+        manager.forgetUploads(['clientId']);
+        expect(await manager.waitForUpload('clientId')).toBeUndefined();
+    });
+
+    it('should settle without a file when the upload fails or is cancelled', async () => {
+        const manager = new DraftEditPostUploadManagerSingleton();
+        const failing = mockUpload();
+        mockUpload();
+        const uploads = manager.uploadDetached(url, [
+            {clientId: 'failing', localPath: 'path1'} as FileInfo,
+            {clientId: 'cancelled', localPath: 'path2'} as FileInfo,
+        ], channelId, rootId);
+
+        failing.rejectPromise!({message: 'error'});
+        manager.cancel('cancelled');
+
+        expect(await uploads).toEqual([undefined, undefined]);
+        expect(manager.isUploading('cancelled')).toBe(false);
     });
 
     it('Progress is not stored on progress, but stored on fail', async () => {

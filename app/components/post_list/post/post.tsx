@@ -308,9 +308,9 @@ const Post = ({
             }
         };
 
-    // Timer only needs to reset when post.id changes, not on other prop updates
+    // Timer only needs to reset when the post changes or is sent again (updateAt), not on other prop updates
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [post.id]);
+    }, [post.id, post.updateAt]);
 
     useDidMount(() => {
         if (!isLastPost) {

@@ -7,14 +7,16 @@ import {ActionType, General, Post, ServerErrors} from '@constants';
 import {SYSTEM_IDENTIFIERS} from '@constants/database';
 import DatabaseManager from '@database/manager';
 import PostModel from '@database/models/server/post';
+import DraftUploadManager from '@managers/draft_upload_manager';
 import NetworkManager from '@managers/network_manager';
-import {getFilesByIds} from '@queries/servers/file';
+import {getFilesByIds, queryFilesForPost} from '@queries/servers/file';
 import {getPostById, getRecentPostsInChannel, queryPostsById, queryPostsInChannel} from '@queries/servers/post';
 import EphemeralStore from '@store/ephemeral_store';
 import RenderPermissionsStore from '@store/render_permissions_store';
 import TestHelper from '@test/test_helper';
 import {getFullErrorMessage} from '@utils/errors';
 import {deleteDownloadedFiles} from '@utils/file';
+import {isPostFailed} from '@utils/post';
 
 import * as LocalChannelActions from '../local/channel';
 import {RedactionInvalidationReason, invalidateRedactionGlobally} from '../local/redaction';
@@ -225,6 +227,77 @@ describe('create, update & delete posts', () => {
         expect(result).toBeDefined();
         expect(result.error).toBeUndefined();
         expect(result.data).toBe(false);
+    });
+
+    describe('createPost with files that are still uploading', () => {
+        const uploadingFile = {clientId: 'client1', localPath: 'path1', name: 'image.png', extension: 'png', mime_type: 'image/png', size: 10, width: 200, height: 100} as FileInfo;
+        const uploadedFile = {...uploadingFile, id: 'serverfile1'};
+        const pendingPost = {...post1, id: '', pending_post_id: 'pending1', message: 'with a picture'};
+        let settle: (file?: FileInfo) => void;
+
+        beforeEach(async () => {
+            mockClient.createPost.mockClear();
+            mockAddRecentReaction.mockReturnValue([]);
+            jest.spyOn(DraftUploadManager, 'uploadDetached').mockImplementation(() => new Promise((resolve) => {
+                settle = (file) => resolve([file]);
+            }));
+            await operator.handleSystem({systems: [{id: SYSTEM_IDENTIFIERS.CURRENT_USER_ID, value: user1.id}], prepareRecordsOnly: false});
+        });
+
+        afterEach(() => {
+            jest.mocked(DraftUploadManager.uploadDetached).mockRestore();
+            mockAddRecentReaction.mockReturnValue([{user_id: 'userid1', emoji_name: 'smile'}]);
+        });
+
+        const getPending = async () => {
+            const post = await getPostById(operator.database, 'pending1');
+            const files = await queryFilesForPost(operator.database, 'pending1').fetch();
+            return {post, files};
+        };
+
+        it('should show the message right away and post it once the files are uploaded', async () => {
+            const request = createPost(serverUrl, pendingPost, [uploadingFile]);
+            await TestHelper.wait(50);
+
+            const {post, files} = await getPending();
+            expect(post?.message).toBe('with a picture');
+            expect(files).toHaveLength(1);
+            expect(files[0]).toMatchObject({id: 'uploading:client1', localPath: 'path1', width: 200, height: 100});
+            expect(mockClient.createPost).not.toHaveBeenCalled();
+
+            // Uploading can take longer than a message normally has to be sent
+            const later = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 60000);
+            expect(isPostFailed(post!)).toBe(false);
+            later.mockRestore();
+
+            settle(uploadedFile);
+            const result = await request;
+
+            expect(result.post?.id).toBe('newid');
+            expect(mockClient.createPost).toHaveBeenCalledWith(expect.objectContaining({file_ids: ['serverfile1']}));
+            expect(await getFilesByIds(operator.database, ['uploading:client1'])).toHaveLength(0);
+        });
+
+        it('should keep the message as failed when an upload fails, and upload again on retry', async () => {
+            const request = createPost(serverUrl, pendingPost, [uploadingFile]);
+            await TestHelper.wait(50);
+            settle(undefined);
+            await request;
+
+            const {post, files} = await getPending();
+            expect(mockClient.createPost).not.toHaveBeenCalled();
+            expect(isPostFailed(post!)).toBe(true);
+            expect(files.map((f) => f.id)).toEqual(['uploading:client1']);
+
+            const retry = retryFailedPost(serverUrl, post!);
+            await TestHelper.wait(50);
+            expect(isPostFailed(post!)).toBe(false);
+            expect(DraftUploadManager.uploadDetached).toHaveBeenLastCalledWith(serverUrl, [expect.objectContaining({clientId: 'client1', localPath: 'path1', id: undefined})], channelId, '');
+
+            settle(uploadedFile);
+            expect(await retry).toEqual({});
+            expect(mockClient.createPost).toHaveBeenCalledWith(expect.objectContaining({file_ids: ['serverfile1']}));
+        });
     });
 
     it('createPost - fail create', async () => {

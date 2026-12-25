@@ -12,11 +12,12 @@ import {useIsTablet} from '@hooks/device';
 import {useImageAttachments} from '@hooks/files';
 import {useIsInViewPort} from '@hooks/in_viewport';
 import {usePreventDoubleTap} from '@hooks/utils';
-import {fileExists, isImage, isVideo} from '@utils/file';
+import {fileExists, getClientIdFromUploadingFileId, isImage, isUploadingFileId, isVideo} from '@utils/file';
 import {fileToGalleryItem, openGalleryAtIndex} from '@utils/gallery';
 import {getViewPortWidth} from '@utils/images';
 
 import File from './file';
+import UploadProgress from './upload_progress';
 
 type FilesProps = {
     failed?: boolean;
@@ -138,6 +139,13 @@ const Files = ({
                         wrapperWidth={layoutWidth || wrapperWidth}
                         inViewPort={inViewPort}
                     />
+                    {!failed && Boolean(postId) && isUploadingFileId(file.id) &&
+                    <UploadProgress
+                        clientId={getClientIdFromUploadingFileId(file.id!)}
+                        isOverMedia={isImage(file) || isVideo(file)}
+                        postId={postId!}
+                    />
+                    }
                 </View>
             );
         });

@@ -14,6 +14,7 @@ import {ActionType, General, Post, ServerErrors} from '@constants';
 import DatabaseManager from '@database/manager';
 import {filterPostsInOrderedArray} from '@helpers/api/post';
 import {getNeededAtMentionedUsernames} from '@helpers/api/user';
+import DraftUploadManager from '@managers/draft_upload_manager';
 import NetworkManager from '@managers/network_manager';
 import {getMyChannel, prepareMissingChannelsForAllTeams, queryAllMyChannel} from '@queries/servers/channel';
 import {queryAllCustomEmojis} from '@queries/servers/custom_emoji';
@@ -25,16 +26,19 @@ import {queryAllUsers} from '@queries/servers/user';
 import EphemeralStore from '@store/ephemeral_store';
 import {setFetchingThreadState} from '@store/fetching_thread_store';
 import RenderPermissionsStore from '@store/render_permissions_store';
+import UploadingPostsStore from '@store/uploading_posts_store';
 import {isBoRPost} from '@utils/bor';
 import {expireChannelDecisionsOnDenial} from '@utils/channel_policy';
 import {getValidEmojis, matchEmoticons} from '@utils/emoji/helpers';
 import {getFullErrorMessage, isServerError} from '@utils/errors';
+import {getUploadingFileId} from '@utils/file';
 import {hasArrayChanged} from '@utils/helpers';
 import {logDebug, logError, logWarning} from '@utils/log';
 import {processPostsFetched} from '@utils/post';
 import {getPostIdsForCombinedUserActivityPost} from '@utils/post_list';
 
 import {processChannelPostsByTeam} from './post.auxiliary';
+import {finishPostUploads, getLocalFiles, retryPostUploads} from './post_uploads';
 import {forceLogoutIfNecessary} from './session';
 
 import type {Client} from '@client/rest';
@@ -71,6 +75,23 @@ type AuthorsRequest = {
     error?: unknown;
 }
 
+/** Marks a pending post as failed or as being sent, which also restarts the time it has to be sent. */
+const updatePendingPost = async (serverUrl: string, postId: string, failed: boolean) => {
+    try {
+        const {database, operator} = DatabaseManager.getServerDatabaseAndOperator(serverUrl);
+        const post = await getPostById(database, postId);
+        if (post) {
+            post.prepareUpdate((p) => {
+                p.props = {...p.props, failed};
+                p.updateAt = Date.now();
+            });
+            await operator.batchRecords([post], 'updatePendingPost');
+        }
+    } catch (error) {
+        logDebug('error on updatePendingPost', getFullErrorMessage(error));
+    }
+};
+
 export async function createPost(serverUrl: string, post: Partial<Post>, files: FileInfo[] = []): Promise<{data?: boolean; post?: Post; error?: unknown}> {
     const operator = DatabaseManager.serverDatabases[serverUrl]?.operator;
     if (!operator) {
@@ -84,6 +105,10 @@ export async function createPost(serverUrl: string, post: Partial<Post>, files: 
     } catch (error) {
         return {error};
     }
+
+    // Taken over before anything is awaited: the caller removes the draft these files belong to right away.
+    const filesToUpload = files.filter((file) => !file.id);
+    const uploads = filesToUpload.length ? DraftUploadManager.uploadDetached(serverUrl, filesToUpload, post.channel_id!, post.root_id ?? '') : undefined;
 
     const currentUserId = await getCurrentUserId(database);
     const timestamp = Date.now();
@@ -104,7 +129,7 @@ export async function createPost(serverUrl: string, post: Partial<Post>, files: 
     } as Post;
 
     if (files.length) {
-        const fileIds = files.map((file) => file.id);
+        const fileIds = files.map((file) => file.id || getUploadingFileId(file.clientId!));
 
         newPost = {
             ...newPost,
@@ -120,11 +145,8 @@ export async function createPost(serverUrl: string, post: Partial<Post>, files: 
     const initialPostModels: Model[] = [];
 
     if (files.length) {
-        for (const f of files) {
-            // Set the pending post Id
-            f.post_id = pendingPostId;
-        }
-        const filesModels = await operator.handleFiles({files, prepareRecordsOnly: true});
+        const localFiles = await getLocalFiles(files, pendingPostId);
+        const filesModels = await operator.handleFiles({files: localFiles, prepareRecordsOnly: true});
         initialPostModels.push(...filesModels);
     }
 
@@ -143,9 +165,31 @@ export async function createPost(serverUrl: string, post: Partial<Post>, files: 
         initialPostModels.push(...reactionModels);
     }
 
+    if (uploads) {
+        UploadingPostsStore.add(pendingPostId, filesToUpload.map((file) => file.clientId!));
+    }
+
     await operator.batchRecords(initialPostModels, 'createPost - initial');
 
     const isCRTEnabled = await getIsCRTEnabled(database);
+
+    if (uploads) {
+        let uploadedFiles;
+        try {
+            uploadedFiles = await finishPostUploads(serverUrl, pendingPostId, files, uploads);
+        } catch (error) {
+            logDebug('error uploading the files of a post', getFullErrorMessage(error));
+        } finally {
+            UploadingPostsStore.remove(pendingPostId);
+        }
+
+        await updatePendingPost(serverUrl, pendingPostId, !uploadedFiles);
+        if (!uploadedFiles) {
+            return {data: true};
+        }
+
+        newPost.file_ids = uploadedFiles.map((file) => file.id!);
+    }
 
     // The server returns the created post sanitized for its author, so it can be stamped; left
     // unstamped, the author's own attachments would sit behind the unverified placeholder.
@@ -242,6 +286,12 @@ export const retryFailedPost = async (serverUrl: string, post: PostModel) => {
     const isCRTEnabled = await getIsCRTEnabled(database);
 
     try {
+        const isUploaded = await retryPostUploads(serverUrl, post.id, post.channelId, post.rootId, post.userId, () => updatePendingPost(serverUrl, post.id, false));
+        if (!isUploaded) {
+            await updatePendingPost(serverUrl, post.id, true);
+            return {error: 'files not uploaded'};
+        }
+
         const timestamp = Date.now();
         const apiPost = await post.toApi();
         const newPost = {

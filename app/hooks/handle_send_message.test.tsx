@@ -165,16 +165,49 @@ describe('useHandleSendMessage', () => {
         expect(DeviceEventEmitter.emit).toHaveBeenCalledWith(Events.POST_LIST_SCROLL_TO_BOTTOM, Screens.THREAD);
     });
 
-    it('should not allow sending with uploading files', () => {
+    it('should send right away while the files are still uploading', async () => {
+        const files = [{clientId: 'file1', loading: true, failed: false}];
         const props = {
             ...defaultProps,
-            files: [{clientId: 'file1', loading: true, failed: false}],
+            value: '',
+            files,
         };
 
-        jest.spyOn(DraftUploadManager, 'isUploading').mockReturnValueOnce(true);
+        jest.spyOn(DraftUploadManager, 'isUploading').mockReturnValue(true);
 
         const {result} = renderHook(() => useHandleSendMessage(props), {wrapper});
-        expect(result.current.canSend).toBe(false);
+        expect(result.current.canSend).toBe(true);
+
+        await act(async () => {
+            result.current.handleSendMessage();
+        });
+
+        expect(createPost).toHaveBeenCalledWith(expect.any(String), expect.anything(), files);
+        expect(defaultProps.clearDraft).toHaveBeenCalled();
+    });
+
+    it('should wait for the uploads before scheduling a message, and keep the draft when one fails', async () => {
+        const mockCreateScheduledPost = jest.mocked(createScheduledPost);
+        mockCreateScheduledPost.mockClear();
+        mockCreateScheduledPost.mockResolvedValueOnce({data: true});
+        const clearDraft = jest.fn();
+        const waitForUpload = jest.spyOn(DraftUploadManager, 'waitForUpload').mockResolvedValueOnce(undefined);
+        const props = {...defaultProps, clearDraft, files: [{clientId: 'file1'}]};
+        const schedulingInfo = {scheduled_at: 1234567890, timezone: 'UTC'};
+
+        const {result} = renderHook(() => useHandleSendMessage(props), {wrapper});
+        await act(async () => {
+            await result.current.handleSendMessage(schedulingInfo);
+        });
+        expect(mockCreateScheduledPost).not.toHaveBeenCalled();
+        expect(clearDraft).not.toHaveBeenCalled();
+
+        waitForUpload.mockResolvedValueOnce({id: 'server1', clientId: 'file1'} as FileInfo);
+        await act(async () => {
+            await result.current.handleSendMessage(schedulingInfo);
+        });
+        expect(mockCreateScheduledPost).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({file_ids: ['server1']}));
+        expect(clearDraft).toHaveBeenCalled();
     });
 
     it('should handle failed file attachments', async () => {
@@ -562,7 +595,7 @@ describe('useHandleSendMessage', () => {
             expect(result.current.canSend).toBe(true);
         });
 
-        it('should block sending during file upload', () => {
+        it('should allow sending during file upload', () => {
             jest.spyOn(DraftUploadManager, 'isUploading').mockReturnValue(true);
             const props = {
                 ...defaultProps,
@@ -570,7 +603,7 @@ describe('useHandleSendMessage', () => {
                 files: [{clientId: 'file1', loading: true}],
             };
             const {result} = renderHook(() => useHandleSendMessage(props), {wrapper});
-            expect(result.current.canSend).toBe(false);
+            expect(result.current.canSend).toBe(true);
         });
     });
 

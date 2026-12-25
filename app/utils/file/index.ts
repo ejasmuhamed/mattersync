@@ -469,6 +469,10 @@ export async function extractFileInfo(files: Array<Asset | DocumentPickerRespons
         if ('fileSize' in file) {
             outFile.size = file.fileSize || 0;
             outFile.name = file.fileName || '';
+            if ('width' in file) {
+                outFile.width = file.width || 0;
+                outFile.height = file.height || 0;
+            }
         } else {
             const localPath = file.uri || '';
             try {
@@ -639,6 +643,15 @@ export const pathWithPrefix = (prefix: string, path: string) => {
     const p = path.startsWith(prefix) ? '' : prefix;
     return `${p}${path}`;
 };
+
+const UPLOADING_FILE_PREFIX = 'uploading:';
+
+/** The id of a file in a pending post until the server gives it one. */
+export const getUploadingFileId = (clientId: string) => `${UPLOADING_FILE_PREFIX}${clientId}`;
+
+export const isUploadingFileId = (fileId?: string) => Boolean(fileId?.startsWith(UPLOADING_FILE_PREFIX));
+
+export const getClientIdFromUploadingFileId = (fileId: string) => fileId.slice(UPLOADING_FILE_PREFIX.length);
 
 export const deleteFile = (path: string) => {
     try {

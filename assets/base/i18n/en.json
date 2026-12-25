@@ -544,6 +544,7 @@
   "extension.no_servers.title": "Not connected to any servers",
   "extension.zero_persistence_servers.description": "Sharing is unavailable because this server is configured in zero persistence mode.",
   "extension.zero_persistence_servers.title": "Sharing unavailable",
+  "file_upload.cancel": "Cancel upload",
   "file_upload.fileAbove": "Files must be less than {max}",
   "find_channels.directory": "Directory",
   "find_channels.new_channel": "New Channel",

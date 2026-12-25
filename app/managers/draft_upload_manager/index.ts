@@ -24,11 +24,18 @@ type FileHandler = {
         onProgress: Array<(p: number, b: number) => void>;
         isEditPost?: boolean;
         updateFileCallback?: (fileInfo: FileInfo) => void;
+        onSettled: Array<(fileInfo?: FileInfo) => void>;
+
+        // The file left the draft with its message, so the draft must not be updated anymore
+        isDetached?: boolean;
     };
 }
 
 class DraftEditPostUploadManagerSingleton {
     private handlers: FileHandler = {};
+
+    // Files that finished uploading while the caller still held a copy without the server's id
+    private uploadedFiles = new Map<string, FileInfo>();
     private previousAppState: AppStateStatus;
 
     constructor() {
@@ -45,6 +52,7 @@ class DraftEditPostUploadManagerSingleton {
         isEditPost = false,
         updateFileCallback?: (fileInfo: FileInfo) => void,
     ) => {
+        this.uploadedFiles.delete(file.clientId!);
         this.handlers[file.clientId!] = {
             fileInfo: file,
             serverUrl,
@@ -53,6 +61,7 @@ class DraftEditPostUploadManagerSingleton {
             lastTimeStored: 0,
             onError: [],
             onProgress: [],
+            onSettled: [],
             isEditPost,
             updateFileCallback,
         };
@@ -80,10 +89,47 @@ class DraftEditPostUploadManagerSingleton {
     };
 
     public cancel = (clientId: string) => {
-        if (this.handlers[clientId]?.cancel) {
-            this.handlers[clientId].cancel?.();
+        this.uploadedFiles.delete(clientId);
+        const h = this.handlers[clientId];
+        if (h?.cancel) {
+            h.cancel();
             delete this.handlers[clientId];
+            h.onSettled.forEach((c) => c());
         }
+    };
+
+    /** Resolves with the uploaded file, or with undefined when it failed, was cancelled or never started. */
+    public waitForUpload = (clientId: string) => {
+        const h = this.handlers[clientId];
+        if (!h) {
+            return Promise.resolve(this.uploadedFiles.get(clientId));
+        }
+
+        return new Promise<FileInfo | undefined>((resolve) => {
+            h.onSettled.push(resolve);
+        });
+    };
+
+    /**
+     * Uploads files that no longer belong to a draft, joining the uploads already in progress.
+     * The uploads are taken over before this returns, so removing the draft right after is safe.
+     */
+    public uploadDetached = (serverUrl: string, files: FileInfo[], channelId: string, rootId: string) => {
+        return Promise.all(files.map((file) => {
+            const clientId = file.clientId!;
+            if (!this.handlers[clientId] && !this.uploadedFiles.has(clientId)) {
+                this.prepareUpload(serverUrl, file, channelId, rootId);
+            }
+            if (this.handlers[clientId]) {
+                this.handlers[clientId].isDetached = true;
+            }
+
+            return this.waitForUpload(clientId);
+        }));
+    };
+
+    public forgetUploads = (clientIds: string[]) => {
+        clientIds.forEach((clientId) => this.uploadedFiles.delete(clientId));
     };
 
     public isUploading = (clientId: string) => {
@@ -167,6 +213,11 @@ class DraftEditPostUploadManagerSingleton {
         fileInfo.clientId = h.fileInfo.clientId;
         fileInfo.localPath = h.fileInfo.localPath;
 
+        if (!h.isEditPost) {
+            this.uploadedFiles.set(clientId, fileInfo);
+        }
+        h.onSettled.forEach((c) => c(fileInfo));
+
         await this.handleUpdateDraftFile(h, fileInfo, h.isEditPost || false);
     };
 
@@ -179,6 +230,7 @@ class DraftEditPostUploadManagerSingleton {
         delete this.handlers[clientId];
 
         h.onError.forEach((c) => c(errorMessage, errorName));
+        h.onSettled.forEach((c) => c());
 
         const fileInfo = {...h.fileInfo};
         fileInfo.failed = true;
@@ -186,6 +238,10 @@ class DraftEditPostUploadManagerSingleton {
     };
 
     private handleUpdateDraftFile = async (handler: FileHandler[string], fileInfo: FileInfo, isEditPost: boolean) => {
+        if (handler.isDetached) {
+            return;
+        }
+
         if (isEditPost && handler.updateFileCallback) {
             handler.updateFileCallback(fileInfo);
         } else {

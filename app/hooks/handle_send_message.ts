@@ -96,12 +96,8 @@ export const useHandleSendMessage = ({
             return false;
         }
 
-        if (files.length) {
-            const loadingComplete = !files.some((file) => DraftUploadManager.isUploading(file.clientId!));
-            return loadingComplete;
-        }
-
-        return messageLength > 0;
+        // Files that are still uploading go out with the message, which shows their progress.
+        return files.length > 0 || messageLength > 0;
     }, [sendingMessage, value, files, maxMessageLength]);
 
     const handleReaction = useCallback((emoji: string, add: boolean) => {
@@ -111,7 +107,7 @@ export const useHandleSendMessage = ({
     }, [serverUrl, rootId, clearDraft]);
 
     const doSubmitMessage = useCallback(async (schedulingInfo?: SchedulingInfo) => {
-        const postFiles = files.filter((f) => !f.failed);
+        let postFiles = files.filter((f) => !f.failed);
         const post = {
             user_id: currentUserId,
             channel_id: channelId,
@@ -135,6 +131,15 @@ export const useHandleSendMessage = ({
 
         let response: CreateResponse;
         if (schedulingInfo) {
+            // A scheduled post is stored by the server, so it needs the ids of its files.
+            const uploadedFiles = await Promise.all(postFiles.map((f) => (f.id ? f : DraftUploadManager.waitForUpload(f.clientId!))));
+            postFiles = uploadedFiles.filter((f): f is FileInfo => Boolean(f?.id));
+            if (postFiles.length !== uploadedFiles.length) {
+                // The files that failed stay in the draft with their retry button.
+                setSendingMessage(false);
+                return;
+            }
+
             response = await createScheduledPost(serverUrl, scheduledPostFromPost(post, schedulingInfo, postPriority, postFiles));
             if (response.error) {
                 showSnackBar({

@@ -10,6 +10,7 @@ import {POST_TIME_TO_FAIL} from '@constants/post';
 import DatabaseManager from '@database/manager';
 import {DEFAULT_LOCALE} from '@i18n';
 import {getUserById} from '@queries/servers/user';
+import UploadingPostsStore from '@store/uploading_posts_store';
 import {toMilliseconds} from '@utils/datetime';
 import {ensureString, includes} from '@utils/types';
 import {displayUsername, getUserIdFromChannelName} from '@utils/user';
@@ -95,6 +96,10 @@ export function restoreEphemeralIdentityFieldsForEdit(incoming: Post, stored: Ep
 }
 
 export function isPostFailed(post: PostModel): boolean {
+    if (UploadingPostsStore.has(post.id)) {
+        return false;
+    }
+
     return Boolean(post.props?.failed) || ((post.pendingPostId === post.id) && (Date.now() > post.updateAt + POST_TIME_TO_FAIL));
 }
 
