@@ -10,6 +10,7 @@ import {getServer} from '@queries/app/servers';
 import {dismissBottomSheet} from '@screens/navigation';
 import {renderWithEverything} from '@test/intl-test-helper';
 import TestHelper from '@test/test_helper';
+import {alertServerRemove, editServer} from '@utils/server';
 import {confirmLeaveTeam, openJoinTeamModal} from '@utils/team_menu';
 
 import TeamMenu from './index';
@@ -25,10 +26,15 @@ jest.mock('@actions/remote/team', () => ({
     handleTeamChange: jest.fn(),
 }));
 
-jest.mock('@screens/home/channel_list/servers/servers_list/server_item', () => jest.fn(() => null));
-
 jest.mock('@screens/navigation', () => ({
     dismissBottomSheet: jest.fn().mockResolvedValue(undefined),
+    updateParams: jest.fn(),
+}));
+
+jest.mock('@utils/server', () => ({
+    ...jest.requireActual('@utils/server'),
+    alertServerRemove: jest.fn(),
+    editServer: jest.fn(),
 }));
 
 jest.mock('@utils/team_menu', () => ({
@@ -134,6 +140,35 @@ describe('TeamMenu', () => {
         expect(getByText('Servers')).toBeTruthy();
         expect(getByText('Teams')).toBeTruthy();
         expect(queryByTestId('team_menu.add_server')).toBeTruthy();
+    });
+
+    it('opens the options of a server from its card and goes back to the cards', async () => {
+        const server = (await getServer(serverUrl))!;
+        const item = `server_list.server_item.${server.displayName.replace(/ /g, '_').toLocaleLowerCase()}`;
+        const {findByTestId, getByTestId, queryByTestId} = renderWithEverything(<TeamMenu {...getBaseProps({servers: [server]})}/>, {database, serverUrl});
+
+        fireEvent.press(await findByTestId(`${item}.options`));
+        fireEvent.press(await findByTestId(`${item}.remove.option`));
+        expect(alertServerRemove).toHaveBeenCalledTimes(1);
+
+        await act(async () => {
+            fireEvent.press(getByTestId(`${item}.edit.option`));
+        });
+        expect(dismissBottomSheet).toHaveBeenCalledTimes(1);
+        expect(editServer).toHaveBeenCalledWith(expect.anything(), server.id);
+
+        fireEvent.press(getByTestId('team_menu.server_options.back'));
+        expect(await findByTestId(`${item}.active`)).toBeTruthy();
+        expect(queryByTestId(`${item}.edit.option`)).toBeNull();
+    });
+
+    it('closes the sheet when the card of the current server is pressed', async () => {
+        const server = (await getServer(serverUrl))!;
+        const item = `server_list.server_item.${server.displayName.replace(/ /g, '_').toLocaleLowerCase()}`;
+        const {findByTestId} = renderWithEverything(<TeamMenu {...getBaseProps({servers: [server]})}/>, {database, serverUrl});
+
+        fireEvent.press(await findByTestId(`${item}.active`));
+        expect(dismissBottomSheet).toHaveBeenCalledTimes(1);
     });
 
     describe('switching teams', () => {

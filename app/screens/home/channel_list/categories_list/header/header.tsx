@@ -18,7 +18,6 @@ import {useServerDisplayName, useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
 import {useWindowDimensions} from '@hooks/device';
 import {usePreventDoubleTap} from '@hooks/utils';
-import {PUSH_ALERT_TEXT_HEIGHT, SERVER_ITEM_HEIGHT} from '@screens/home/channel_list/servers';
 import {useServers} from '@screens/home/channel_list/servers/use_servers';
 import {bottomSheet, navigateToSavedMessages} from '@screens/navigation';
 import {bottomSheetSnapPoint} from '@utils/helpers';
@@ -32,7 +31,7 @@ import LoadingUnreads from './loading_unreads';
 import PlusMenu from './plus_menu';
 import {SEPARATOR_HEIGHT} from './plus_menu/separator';
 import TeamMenu, {SECTION_TITLE_HEIGHT} from './team_menu';
-import {TEAM_ROW_HEIGHT} from './team_menu/team_row';
+import {CARD_ROW_HEIGHT, CARDS_PER_ROW} from './team_menu/menu_card';
 
 const PLUS_BUTTON_SIZE = 28;
 const CHEVRON_SIZE = 24;
@@ -96,6 +95,16 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
         justifyContent: 'center',
         alignItems: 'center',
     },
+    savedButton: {
+        height: PLUS_BUTTON_SIZE,
+        width: PLUS_BUTTON_SIZE,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    savedIcon: {
+        color: changeOpacity(theme.sidebarText, 0.8),
+        fontSize: 24,
+    },
     savedPressed: {
         opacity: 0.72,
     },
@@ -107,7 +116,6 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
         flexDirection: 'row',
         flexShrink: 0,
         gap: 8,
-        marginTop: PLUS_BUTTON_SIZE / 4,
     },
     ephemeralModeButton: {
         backgroundColor: changeOpacity(theme.sidebarTextActiveBorder, 0.16),
@@ -144,6 +152,7 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
     },
     outsideBox: {
         flexDirection: 'row',
+        alignItems: 'center',
         justifyContent: 'space-between',
     },
     firstBox: {
@@ -155,6 +164,9 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
 const hitSlop: Insets = {top: 10, bottom: 30, left: 4, right: 20};
 const savedHitSlop: Insets = {top: 10, bottom: 10, left: 10, right: 4};
 const teamHitSlop: Insets = {top: 8, bottom: 8, left: 8, right: 8};
+
+// No room above, so it doesn't take taps meant for the push alert next to the server name
+const teamBelowServerHitSlop: Insets = {...teamHitSlop, top: 0};
 
 const ChannelListHeader = ({
     canCreateChannels,
@@ -227,19 +239,16 @@ const ChannelListHeader = ({
             />
         );
 
-        let actions = (canJoinOtherTeams ? 1 : 0) + (hasMoreThanOneTeam ? 1 : 0);
-        let height = 0;
+        const cardsHeight = (cards: number) => SECTION_TITLE_HEIGHT + (Math.ceil(cards / CARDS_PER_ROW) * CARD_ROW_HEIGHT);
+        const teamCards = (currentTeamId ? teamCount : 0) + (canJoinOtherTeams ? 1 : 0);
+
+        let height = bottomSheetSnapPoint(hasMoreThanOneTeam ? 1 : 0, ITEM_HEIGHT);
         if (listedServers.length) {
-            actions += 1;
-            height += SECTION_TITLE_HEIGHT + (listedServers.length * SERVER_ITEM_HEIGHT);
-            if (pushProxyStatus !== PUSH_PROXY_STATUS_VERIFIED) {
-                height += PUSH_ALERT_TEXT_HEIGHT;
-            }
+            height += cardsHeight(listedServers.length + 1);
         }
-        if (currentTeamId) {
-            height += SECTION_TITLE_HEIGHT + (teamCount * TEAM_ROW_HEIGHT);
+        if (teamCards) {
+            height += cardsHeight(teamCards);
         }
-        height += bottomSheetSnapPoint(actions, ITEM_HEIGHT);
 
         const maxHeight = Math.ceil(MAX_SHEET_HEIGHT_RATIO * windowHeight);
         const snapPoints: Array<string | number> = [1, Math.min(height, maxHeight)];
@@ -248,7 +257,7 @@ const ChannelListHeader = ({
         }
 
         bottomSheet(renderContent, snapPoints);
-    }, [canJoinOtherTeams, canSwitchServers, currentTeamId, displayName, hasMoreThanOneTeam, pushProxyStatus, servers, teamCount, windowHeight]));
+    }, [canJoinOtherTeams, canSwitchServers, currentTeamId, displayName, hasMoreThanOneTeam, servers, teamCount, windowHeight]));
 
     const onPushAlertPress = useCallback(() => {
         if (pushProxyStatus === PUSH_PROXY_STATUS_NOT_AVAILABLE) {
@@ -271,8 +280,8 @@ const ChannelListHeader = ({
     }, [styles.ephemeralModeButton, styles.ephemeralModePressed]);
 
     const savedPressableStyle = useCallback(({pressed}: PressableStateCallbackType): StyleProp<ViewStyle> => {
-        return [styles.plusButton, pressed && styles.savedPressed];
-    }, [styles.plusButton, styles.savedPressed]);
+        return [styles.savedButton, pressed && styles.savedPressed];
+    }, [styles.savedButton, styles.savedPressed]);
 
     const onEphemeralModePress = useCallback(() => {
         if (isZeroPersistenceMode) {
@@ -310,25 +319,6 @@ const ChannelListHeader = ({
         header = (
             <View style={styles.outsideBox}>
                 <View style={styles.firstBox}>
-                    <View style={styles.headerRow}>
-                        <Pressable
-                            onPress={hasTeamMenuItems ? onTeamPress : undefined}
-                            disabled={!hasTeamMenuItems}
-                            hitSlop={teamHitSlop}
-                            style={teamPressableStyle}
-                            testID='channel_list_header.team.button'
-                        >
-                            <Text
-                                numberOfLines={2}
-                                ellipsizeMode='tail'
-                                style={styles.headingStyles}
-                                testID='channel_list_header.team_display_name'
-                            >
-                                {displayName}
-                            </Text>
-                            {menuIndicator}
-                        </Pressable>
-                    </View>
                     <View style={styles.subHeadingView}>
                         <Text
                             numberOfLines={1}
@@ -354,6 +344,25 @@ const ChannelListHeader = ({
                         )}
                         <LoadingUnreads/>
                     </View>
+                    <View style={styles.headerRow}>
+                        <Pressable
+                            onPress={hasTeamMenuItems ? onTeamPress : undefined}
+                            disabled={!hasTeamMenuItems}
+                            hitSlop={teamBelowServerHitSlop}
+                            style={teamPressableStyle}
+                            testID='channel_list_header.team.button'
+                        >
+                            <Text
+                                numberOfLines={2}
+                                ellipsizeMode='tail'
+                                style={styles.headingStyles}
+                                testID='channel_list_header.team_display_name'
+                            >
+                                {displayName}
+                            </Text>
+                            {menuIndicator}
+                        </Pressable>
+                    </View>
                 </View>
                 <View style={styles.headerActions}>
                     {ephemeralModeEnabled && (
@@ -378,7 +387,7 @@ const ChannelListHeader = ({
                     >
                         <CompassIcon
                             name='bookmark-outline'
-                            style={styles.plusIcon}
+                            style={styles.savedIcon}
                         />
                     </Pressable>
                     <TouchableWithFeedback

@@ -2,21 +2,22 @@
 // See LICENSE.txt for license information.
 
 import {BottomSheetScrollView} from '@gorhom/bottom-sheet';
-import React, {useCallback} from 'react';
+import React, {useCallback, useState} from 'react';
 import {useIntl} from 'react-intl';
-import {Text} from 'react-native';
+import {Text, View} from 'react-native';
 
 import SlideUpPanelItem from '@components/slide_up_panel_item';
 import {useServerUrl} from '@context/server';
 import {useTheme} from '@context/theme';
-import {TutorialProvider} from '@context/tutorial';
-import ServerItem from '@screens/home/channel_list/servers/servers_list/server_item';
 import {dismissBottomSheet} from '@screens/navigation';
 import {addNewServer} from '@utils/server';
 import {confirmLeaveTeam, openJoinTeamModal} from '@utils/team_menu';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 
+import {AddCard} from './menu_card';
+import ServerCard from './server_card';
+import ServerOptions from './server_options';
 import TeamSwitcher from './team_switcher';
 
 import type ServersModel from '@typings/database/models/app/servers';
@@ -40,6 +41,11 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         height: SECTION_TITLE_HEIGHT,
         paddingTop: 8,
     },
+    grid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        marginHorizontal: -6,
+    },
 }));
 
 const TeamMenu = ({canJoinOtherTeams, hasMoreThanOneTeam, currentTeamId, currentTeamDisplayName, servers}: Props) => {
@@ -47,6 +53,9 @@ const TeamMenu = ({canJoinOtherTeams, hasMoreThanOneTeam, currentTeamId, current
     const serverUrl = useServerUrl();
     const theme = useTheme();
     const styles = getStyleSheet(theme);
+    const [optionsServer, setOptionsServer] = useState<ServersModel>();
+
+    const closeOptions = useCallback(() => setOptionsServer(undefined), []);
 
     const onAddServer = useCallback(async () => {
         await dismissBottomSheet();
@@ -63,47 +72,66 @@ const TeamMenu = ({canJoinOtherTeams, hasMoreThanOneTeam, currentTeamId, current
         confirmLeaveTeam(intl, serverUrl, currentTeamId, currentTeamDisplayName);
     }, [intl, serverUrl, currentTeamId, currentTeamDisplayName]);
 
+    if (optionsServer) {
+        return (
+            <BottomSheetScrollView
+                showsVerticalScrollIndicator={false}
+                testID='team_menu.server_options'
+            >
+                <ServerOptions
+                    isActive={optionsServer.url === serverUrl}
+                    onBack={closeOptions}
+                    server={optionsServer}
+                />
+            </BottomSheetScrollView>
+        );
+    }
+
     return (
         <BottomSheetScrollView
             showsVerticalScrollIndicator={false}
             testID='team_menu.scroll_view'
         >
             {servers.length > 0 && (
-                <TutorialProvider>
+                <>
                     <Text style={styles.title}>
                         {intl.formatMessage({id: 'team_menu.servers', defaultMessage: 'Servers'})}
                     </Text>
-                    {servers.map((server, index) => (
-                        <ServerItem
-                            key={server.url}
-                            highlight={index === 0}
-                            isActive={server.url === serverUrl}
-                            server={server}
+                    <View style={styles.grid}>
+                        {servers.map((server) => (
+                            <ServerCard
+                                key={server.url}
+                                isActive={server.url === serverUrl}
+                                onOptions={setOptionsServer}
+                                server={server}
+                            />
+                        ))}
+                        <AddCard
+                            icon='plus'
+                            onPress={onAddServer}
+                            testID='team_menu.add_server'
+                            title={intl.formatMessage({id: 'servers.create_button', defaultMessage: 'Add a server'})}
                         />
-                    ))}
-                    <SlideUpPanelItem
-                        leftIcon='plus'
-                        onPress={onAddServer}
-                        testID='team_menu.add_server'
-                        text={intl.formatMessage({id: 'servers.create_button', defaultMessage: 'Add a server'})}
-                    />
-                </TutorialProvider>
+                    </View>
+                </>
             )}
-            {Boolean(currentTeamId) && (
+            {(Boolean(currentTeamId) || canJoinOtherTeams) && (
                 <>
                     <Text style={styles.title}>
                         {intl.formatMessage({id: 'team_menu.teams', defaultMessage: 'Teams'})}
                     </Text>
-                    <TeamSwitcher/>
+                    <View style={styles.grid}>
+                        {Boolean(currentTeamId) && <TeamSwitcher/>}
+                        {canJoinOtherTeams && (
+                            <AddCard
+                                icon='account-multiple-plus-outline'
+                                onPress={onJoinAnotherTeam}
+                                testID='team_menu.join_another_team'
+                                title={intl.formatMessage({id: 'mobile.add_team.join_team', defaultMessage: 'Join Another Team'})}
+                            />
+                        )}
+                    </View>
                 </>
-            )}
-            {canJoinOtherTeams && (
-                <SlideUpPanelItem
-                    leftIcon='account-multiple-plus-outline'
-                    onPress={onJoinAnotherTeam}
-                    testID='team_menu.join_another_team'
-                    text={intl.formatMessage({id: 'mobile.add_team.join_team', defaultMessage: 'Join Another Team'})}
-                />
             )}
             {hasMoreThanOneTeam && (
                 <SlideUpPanelItem

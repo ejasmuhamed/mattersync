@@ -8,8 +8,7 @@ import {RectButton} from 'react-native-gesture-handler';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 
 import {storeMultiServerTutorial} from '@actions/app/global';
-import {switchToServer, switchToServerAndLogin} from '@actions/app/server';
-import {logout} from '@actions/remote/session';
+import {switchToServerAndLogin} from '@actions/app/server';
 import CompassIcon from '@components/compass_icon';
 import Loading from '@components/loading';
 import ServerIcon from '@components/server_icon';
@@ -18,21 +17,19 @@ import TutorialSwipeLeft from '@components/tutorial_highlight/swipe_left';
 import {Events} from '@constants';
 import {PUSH_PROXY_STATUS_NOT_AVAILABLE, PUSH_PROXY_STATUS_VERIFIED} from '@constants/push_proxy';
 import {useTheme} from '@context/theme';
-import {subscribeServerUnreadAndMentions, type UnreadObserverArgs} from '@database/subscription/unreads';
 import {useIsTablet} from '@hooks/device';
 import useDidMount from '@hooks/did_mount';
-import {dismissBottomSheet, updateParams} from '@screens/navigation';
-import {alertServerLogout, alertServerRemove, editServer, loginToServer} from '@utils/server';
+import {editServer} from '@utils/server';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 import {typography} from '@utils/typography';
 import {removeProtocol, stripTrailingSlashes} from '@utils/url';
 
 import Options from './options';
+import {useServerActions} from './use_server_actions';
+import {useServerUnreads} from './use_server_unreads';
 import WebSocket from './websocket';
 
-import type {ConfigAndLicenseRequest} from '@actions/remote/systems';
 import type ServersModel from '@typings/database/models/app/servers';
-import type {Subscription} from 'rxjs';
 
 type Props = {
     highlight: boolean;
@@ -40,11 +37,6 @@ type Props = {
     server: ServersModel;
     tutorialWatched: boolean;
     pushProxyStatus: string;
-}
-
-type BadgeValues = {
-    isUnread: boolean;
-    mentions: number;
 }
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
@@ -139,11 +131,10 @@ const ServerItem = ({
     const intl = useIntl();
     const theme = useTheme();
     const isTablet = useIsTablet();
-    const [switching, setSwitching] = useState(false);
-    const [badge, setBadge] = useState<BadgeValues>({isUnread: false, mentions: 0});
+    const badge = useServerUnreads(server, isActive);
+    const {onLogout, onOpen, onRemove, setSwitching, switching} = useServerActions(server, isActive);
     const styles = getStyleSheet(theme);
     const swipeable = useRef<Swipeable>(null);
-    const subscription = useRef<Subscription | undefined>(undefined);
     const viewRef = useRef<View>(null);
     const tutorialTimerRef = useRef<NodeJS.Timeout | null>(null);
     const [showTutorial, setShowTutorial] = useState(false);
@@ -153,37 +144,6 @@ const ServerItem = ({
     if (server.url === server.displayName) {
         displayName = intl.formatMessage({id: 'servers.default', defaultMessage: 'Default Server'});
     }
-
-    const unreadsSubscription = ({myChannels, settings, threadMentionCount, threadUnreads}: UnreadObserverArgs) => {
-        let mentions = 0;
-        let isUnread = Boolean(threadUnreads);
-        for (const myChannel of myChannels) {
-            const isMuted = settings?.[myChannel.id]?.mark_unread === 'mention';
-            mentions += isMuted ? 0 : myChannel.mentionsCount;
-            isUnread = isUnread || (myChannel.isUnread && !isMuted);
-        }
-        mentions += threadMentionCount;
-
-        setBadge({isUnread, mentions});
-    };
-
-    const logoutServer = useCallback(async () => {
-        updateParams({extra: undefined});
-        if (isActive) {
-            await dismissBottomSheet();
-        } else {
-            DeviceEventEmitter.emit(Events.SWIPEABLE, '');
-        }
-
-        await logout(server.url, intl);
-    }, [intl, isActive, server.url]);
-
-    const removeServer = useCallback(async () => {
-        const skipServerLogout = server.lastActiveAt === 0;
-        await dismissBottomSheet();
-        updateParams({extra: undefined});
-        await logout(server.url, intl, {skipServerLogout, removeServer: true});
-    }, [intl, server.lastActiveAt, server.url]);
 
     const onLayout = useCallback(() => {
         if (highlight && !tutorialWatched) {
@@ -215,7 +175,7 @@ const ServerItem = ({
         swipeable.current?.close();
         setSwitching(true);
         await switchToServerAndLogin(server.url, intl, () => setSwitching(false));
-    }, [server.url, intl]);
+    }, [server.url, intl, setSwitching]);
 
     const handleDismissTutorial = useCallback(() => {
         swipeable.current?.close();
@@ -228,38 +188,9 @@ const ServerItem = ({
         editServer(theme, server.id);
     }, [server.id, theme]);
 
-    const handleLogout = useCallback(async () => {
-        alertServerLogout(server.displayName, logoutServer, intl);
-    }, [server.displayName, logoutServer, intl]);
-
-    const handleRemove = useCallback(() => {
-        alertServerRemove(server.displayName, removeServer, intl);
-    }, [server.displayName, removeServer, intl]);
-
     const handleShowTutorial = useCallback(() => {
         swipeable.current?.openRight();
     }, []);
-
-    const onServerPressed = useCallback(async () => {
-        if (isActive) {
-            dismissBottomSheet();
-            return;
-        }
-
-        setSwitching(true);
-        if (server.lastActiveAt) {
-            await dismissBottomSheet();
-            await switchToServer(server.url);
-            return;
-        }
-        await switchToServerAndLogin(server.url, intl, async (data?: ConfigAndLicenseRequest) => {
-            setSwitching(false);
-            await dismissBottomSheet();
-            if (data?.config && data.license) {
-                loginToServer(theme, server.url, server.displayName, data.config, data.license);
-            }
-        });
-    }, [intl, isActive, server.displayName, server.lastActiveAt, server.url, theme]);
 
     const onSwipeableWillOpen = useCallback(() => {
         DeviceEventEmitter.emit(Events.SWIPEABLE, server.url);
@@ -270,13 +201,13 @@ const ServerItem = ({
             <Options
                 onEdit={handleEdit}
                 onLogin={handleLogin}
-                onLogout={handleLogout}
-                onRemove={handleRemove}
+                onLogout={onLogout}
+                onRemove={onRemove}
                 progress={progress}
                 server={server}
             />
         );
-    }, [handleEdit, handleLogin, handleLogout, handleRemove, server]);
+    }, [handleEdit, handleLogin, onLogout, onRemove, server]);
 
     useEffect(() => {
         const listener = DeviceEventEmitter.addListener(Events.SWIPEABLE, (url: string) => {
@@ -287,23 +218,6 @@ const ServerItem = ({
 
         return () => listener.remove();
     }, [server]);
-
-    useEffect(() => {
-        if (!isActive) {
-            if (server.lastActiveAt && !subscription.current) {
-                subscription.current = subscribeServerUnreadAndMentions(server.url, unreadsSubscription);
-            } else if (!server.lastActiveAt) {
-                subscription.current?.unsubscribe();
-                subscription.current = undefined;
-                setBadge({isUnread: false, mentions: 0});
-            }
-        }
-
-        return () => {
-            subscription.current?.unsubscribe();
-            subscription.current = undefined;
-        };
-    }, [server.lastActiveAt, isActive, server.url]);
 
     const serverItem = `server_list.server_item.${server.displayName.replace(/ /g, '_').toLocaleLowerCase()}`;
     const serverItemTestId = isActive ? `${serverItem}.active` : `${serverItem}.inactive`;
@@ -339,7 +253,7 @@ const ServerItem = ({
                     onLayout={onLayout}
                 >
                     <RectButton
-                        onPress={onServerPressed}
+                        onPress={onOpen}
                         style={styles.button}
                         rippleColor={processColor(changeOpacity(theme.centerChannelColor, 0.16))}
                     >
